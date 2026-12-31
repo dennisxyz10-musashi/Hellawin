@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.15** — Consulte MSG-052-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.16** — Consulte MSG-053-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -56,7 +56,7 @@
 - [x] M02-01 · Codex · Phantom e Ankh experimentais e arena local com seis confirmações simuladas.
 - [ ] M02-02 · Pendente · Validar kits e balancear os 24 exclusivos em partidas com jogadores. Testar 3v3 presencial.
 - [x] M02-04 · Gemini · Proposta de 24 itens exclusivos (6 por herói inicial) em [EXCLUSIVES.md](EXCLUSIVES.md) para aprovação do criador. MSG-012.
-- [ ] M03-01 · Em validação · Medir a duração com jogador humano ativo. Comparar com a meta de 15 a 25 minutos e com M03-07 antes de rebalancear.
+- [ ] M03-01 · Em validação · Medir a duração com jogador humano ativo. Comparar com a meta de 15 a 25 minutos e com M03-08 antes de novos ajustes.
 - [x] M03-03 · Gemini e Codex · Evento experimental *Blood Moon* configurável em `Neon Graveyard` (`world_rules.gd`, `neon_graveyard.tres`, `world.gd`, `skills.gd`, `world_view.gd`, `tests/blood_moon.gd`). MSG-008.
 - [x] M03-04 · Gemini e Codex · Refinamento visual do cenário em `world.gd`: removidas linhas e setas de guia das plataformas (somente arte de fundo visível), lanes tornadas sólidas fora das passagens dedicadas (`PASSAGES` e plataformas de salto compactas). MSG-015/MSG-019.
 - [ ] M04-01 · Pendente · Revisar arte e áudio definitivos e medir desempenho.
@@ -93,3 +93,5 @@
 - [x] M02-10 · Codex · Estabilidade 3v3 offline. Rotas, combate, névoa, renascimento, reinício e finalização no Neon Graveyard. MSG-051-Codex.
 - [x] M02-11 · Codex · Estratégia dos bots, gestão de ouro e talentos, retorno e defesa da base. MSG-052-Codex.
 - [x] M03-07 · Codex · Teste de duração com duas escalações automatizadas. Roteiro em PLAYTEST_GUIDE.md, seção 7.
+- [x] M03-06 · Gemini e Codex · Minimapa integrado ao HUD. Visão compartilhada, marcador local, câmera, vida de objetivos e testes em rede.
+- [x] M03-08 · Codex · Balanceamento experimental do 3v3 com quatro medições completas. Ver MSG-053-Codex e PLAYTEST_GUIDE.md, seção 8.

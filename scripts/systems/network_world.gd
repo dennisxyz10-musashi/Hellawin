@@ -18,6 +18,11 @@ var paused_for_peer := false
 var link
 
 func prepare(heroes: Array, slot: int, server: bool) -> void:
+	if heroes.size()==6:
+		# A cena compartilha o recurso com os modos menores. Nunca acumular bônus.
+		rules = rules.duplicate()
+		rules.tower_hp = roundi(rules.tower_hp*rules.tower_hp_3v3)
+		rules.core_hp = roundi(rules.core_hp*rules.core_hp_3v3)
 	local_slot = slot
 	authority = server
 	for i in heroes.size():

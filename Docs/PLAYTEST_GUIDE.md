@@ -73,3 +73,18 @@ godot --headless --disable-render-loop --path . --fixed-fps 60 --script res://te
 | extra | 2min14s | 3min38s | 6min01s | Vermelho |
 
 Elenco normal com Lycan, Frank e Phantom contra Vesper, Saci e Ankh. Elenco extra com Phantom, Cerberus e Vesper contra Banshee, Jack e Frank. O controlador de teste ocupa a vaga humana e usa as mesmas regras de vida e dano. A primeira versão da estratégia, antes do retorno defensivo à distância, terminou em 5min01s e 5min07s respectivamente. As duas medições finais continuam abaixo da faixa desejada de 15 a 25 minutos. Repetir a seção 6 com pessoas antes de concluir sobre balanceamento.
+
+## 8. Duração e minimapa na v0.0.16
+
+Repita os dois comandos da seção 7 para a configuração publicada. Para comparar a alternativa, acrescente `hp=4,5` depois de `normal` ou `extra`. O primeiro número multiplica a vida das torres e o segundo a das bases. O argumento opcional afeta só o ensaio. A simulação desliga a interface e mantém a física a 60 passos por segundo. Uma execução por combinação, semente 312026.
+
+| Vida inicial de torre e base | Elenco | Primeira torre | Primeira rota aberta | Fim | Vitória |
+| --- | --- | --- | --- | --- | --- |
+| 7.200 e 22.000 | normal | 3min42s | 4min49s | 20min02s | Azul |
+| 7.200 e 22.000 | extra | 3min44s | 5min46s | 17min12s | Vermelho |
+| 9.600 e 27.500 | normal | 4min25s | 7min34s | 21min11s | Azul |
+| 9.600 e 27.500 | extra | 4min42s | 9min11s | 19min27s | Vermelho |
+
+A primeira configuração atingiu a meta com menor aumento de vida. A média dos dois tempos foi 18min37s. Validar com jogadores pela seção 6 e anotar se atacar a base continua interessante após a abertura da rota.
+
+No canto inferior direito, o aro dourado identifica o jogador. Círculos indicam os demais heróis, quadrados representam torres e losangos representam as bases. Pontos roxos indicam criaturas neutras. Confira a barra de vida após dano, o desaparecimento da torre destruída e a área da câmera. Em uma sala privada, compare a visão das duas equipes quando alguém entra e sai de uma ponte. O minimapa deve sumir na loja, no resultado e na visão geral com M.

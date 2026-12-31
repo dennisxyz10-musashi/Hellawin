@@ -101,3 +101,7 @@ Por solicitação do criador, ampliar a seleção de seis para nove personagens 
 ## 31/12/2026 — v0.0.15 experimental
 
 A prioridade do teste foi observar como a estratégia altera o tempo de partida. Mantenha por enquanto os parâmetros aprovados de estruturas e heróis. O cronômetro usa tempo de simulação. A sexta IA só é inserida por tests/bot_duration.gd. Não usar o tempo desses confrontos automatizados como estimativa de uma partida com pessoas. A faixa desejada continua em 15 a 25 minutos.
+
+## 31/12/2026 — v0.0.16 experimental
+
+O criador autorizou o balanceamento da duração. Para o 3v3 em Neon Graveyard, adotamos multiplicadores de vida de 3 para torres e 4 para bases. Os dois elencos atingiram a meta e mantiveram a abertura de rota mais cedo que na alternativa 4 e 5. As propriedades tower_hp_3v3 e core_hp_3v3 ficam no recurso do mapa e são aplicadas a uma cópia para seis participantes. O reforço da segunda torre, as proteções, o dano, a economia e os valores dos modos menores permanecem iguais. Reavaliar com pessoas conforme M03-01.

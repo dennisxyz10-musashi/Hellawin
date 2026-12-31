@@ -15,6 +15,8 @@ extends Resource
 @export_range(0.01, 2000, 0.01) var neutral_range := 175.00
 @export_range(0.01, 2000, 0.01) var neutral_return := 42.00
 @export_range(1, 10000) var tower_hp := 2400
+@export_range(1.0, 8.0, 0.1) var tower_hp_3v3 := 1.0
+@export_range(1.0, 8.0, 0.1) var core_hp_3v3 := 1.0
 @export_range(1, 10000) var tower_damage := 32
 @export_range(1.0, 10.0, 0.1) var tower_creep_multiplier := 2.5
 @export_range(0.0, 1.0, 0.05) var tower_splash_ratio := 0.30

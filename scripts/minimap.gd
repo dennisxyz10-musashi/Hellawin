@@ -5,16 +5,22 @@ const MAP_W := 3344.0
 const MAP_H := 1880.0
 const PAD := 6.0
 
-var world: Node2D
+const SELF := 99
+const HERO := 98
+const INK := Color("100d22")
+const TEAMS := [Color("55dcff"),Color("ff647e"),Color("c58bff")]
+var world
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(216, 122)
+	custom_minimum_size = Vector2(234, 132)
 	size = custom_minimum_size
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 func _process(_delta: float) -> void:
 	if is_instance_valid(world):
-		queue_redraw()
+		visible = not (world.overview or world.finished or world.get_node("Display/BuildMenu").visible)
+		if visible:
+			queue_redraw()
 
 func map_to_mini(pos: Vector2) -> Vector2:
 	var inner := size - Vector2(PAD * 2.0, PAD * 2.0)
@@ -23,54 +29,85 @@ func map_to_mini(pos: Vector2) -> Vector2:
 		PAD + clampf(pos.y / MAP_H, 0.0, 1.0) * inner.y
 	)
 
+func _known(unit,side: int) -> bool:
+	if side==world.progress.local_team:
+		return true
+	if world.has_method("team_sees"):
+		# O convidado usa apenas os dados que o anfitrião liberou.
+		if not world.authority:
+			return unit.visible
+		return world.team_sees(world.progress.local_team,unit.position)
+	return world.hero.visible and world.sees(world.hero.position,unit.position)
+
 func visible_markers() -> Array:
 	var markers := []
-	if not is_instance_valid(world):
+	if not is_instance_valid(world) or not is_instance_valid(world.hero):
 		return markers
-	var hero = world.get("hero")
-	var viewer: Vector2 = hero.position if is_instance_valid(hero) else Vector2.ZERO
 	for unit in world.units:
-		if not is_instance_valid(unit) or unit.hp <= 0:
+		if is_instance_valid(unit) and unit.hp>0 and _known(unit,unit.team):
+			var icon := {"pos":map_to_mini(unit.position),"kind":unit.kind,"team":unit.team}
+			if unit.is_structure():
+				icon.health = clampf(float(unit.hp)/maxi(1,unit.max_hp),0,1)
+			markers.append(icon)
+	for p in world.players_in_world():
+		if p==world.hero or not p.visible or p.hp<=0:
 			continue
-		if unit.team != 0 and not world.sees(viewer, unit.position):
-			continue
-		markers.append({
-			"pos": map_to_mini(unit.position),
-			"kind": unit.kind,
-			"team": unit.team,
-		})
-	if is_instance_valid(hero) and hero.visible:
-		markers.append({"pos": map_to_mini(hero.position), "kind": 99, "team": 0})
+		var side: int = world.progress.teams[p]
+		if _known(p,side):
+			markers.append({"pos":map_to_mini(p.position),"kind":HERO,"team":side})
+	if world.hero.visible and world.skills.hp>0:
+		markers.append({"pos":map_to_mini(world.hero.position),"kind":SELF,"team":world.progress.local_team})
 	return markers
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("100d22d8"))
-	draw_rect(Rect2(Vector2.ZERO, size), Color("6a4d94"), false, 2.0)
-	if not is_instance_valid(world):
+	if not is_instance_valid(world) or not is_instance_valid(world.hero):
 		return
-	for y in [720.0, 1180.0, 1620.0]:
-		var a := map_to_mini(Vector2(120, y))
-		var b := map_to_mini(Vector2(MAP_W - 120, y))
-		draw_line(a, b, Color("3c2f59"), 2.0)
+	var bounds := Rect2(Vector2.ZERO,size)
+	draw_rect(bounds,Color("100d22f2"))
+	draw_rect(bounds,Color("79639b"),false,1.5)
+	var font := ThemeDB.fallback_font
+	draw_string(font,Vector2(10,19),"NEON GRAVEYARD",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e5def8"))
+	draw_circle(Vector2(size.x-55,15),4,Color("ffd262"))
+	draw_string(font,Vector2(size.x-46,19),"VOCÊ",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("ffd262"))
+	draw_line(Vector2(8,26),Vector2(size.x-8,26),Color("483960"))
+	for y in world.FLOORS:
+		draw_line(map_to_mini(Vector2(120,y)),map_to_mini(Vector2(MAP_W-120,y)),Color("695483"),3)
+	for side in 2:
+		var x: float = world._mirror(side,755)
+		draw_line(map_to_mini(Vector2(x,720)),map_to_mini(Vector2(x,1620)),Color("524368"),2)
+		draw_line(map_to_mini(Vector2(world._mirror(side,120),1180)),map_to_mini(Vector2(world._mirror(side,1240),1180)),Color("695483"),2)
 	for fog in world.FOG:
 		var tl := map_to_mini(fog.position)
-		var br := map_to_mini(fog.position + fog.size)
-		draw_rect(Rect2(tl, br - tl), Color("8a55c444"))
+		draw_rect(Rect2(tl,map_to_mini(fog.end)-tl),Color("ac65fb7a"))
+	var camera: Camera2D = world.hero.get_node("Camera2D")
+	var half := get_viewport_rect().size/camera.zoom*0.5
+	var center := camera.get_screen_center_position()
+	var corner := map_to_mini(center-half)
+	var frame := Rect2(corner,map_to_mini(center+half)-corner).intersection(Rect2(5,29,size.x-10,size.y-34))
+	if frame.has_area():
+		draw_rect(frame,Color("dfecff12"))
+		draw_rect(frame,Color("dfecff70"),false,1)
 	for m in visible_markers():
-		var col := Color("ffdf73")
-		var r := 2.5
-		if m.kind == 99:
-			col = Color("ffdf73")
-			r = 4.2
-		elif m.kind == world.Kind.CORE:
-			col = Color("52ddff") if m.team == 0 else Color("ff526b")
-			r = 5.0
-		elif m.kind == world.Kind.TOWER:
-			col = Color("52ddff") if m.team == 0 else Color("ff526b")
-			r = 3.5
-		elif m.kind == world.Kind.NEUTRAL:
-			col = Color("c58bff")
-			r = 3.0
-		else:
-			col = Color("52ddff") if m.team == 0 else Color("ff526b")
-		draw_circle(m.pos, r, col)
+		var col: Color = TEAMS[m.team]
+		var pos: Vector2 = m.pos
+		if m.has("health") and m.health<1.0:
+			var bar := Rect2(pos-Vector2(6,11),Vector2(12,3))
+			draw_rect(bar.grow(1),INK)
+			draw_rect(bar,Color("49344e"))
+			bar.size.x = maxf(1.0,roundf(12*m.health))
+			draw_rect(bar,col)
+		match m.kind:
+			SELF,HERO:
+				draw_circle(pos,6,INK)
+				draw_circle(pos,5,col)
+				draw_circle(pos,3.5,Color("ffd262") if m.kind==SELF else INK)
+				if m.kind==SELF:
+					draw_arc(pos,7,0,TAU,24,Color("ffd262"),1.5)
+			world.Kind.CORE:
+				draw_colored_polygon(PackedVector2Array([pos+Vector2.UP*7,pos+Vector2.RIGHT*6,pos+Vector2.DOWN*7,pos+Vector2.LEFT*6]),col)
+				draw_circle(pos,2,INK)
+			world.Kind.TOWER:
+				draw_rect(Rect2(pos-Vector2(4,5),Vector2(8,10)),INK)
+				draw_rect(Rect2(pos-Vector2(3,4),Vector2(6,8)),col)
+			_:
+				draw_circle(pos,3 if m.team==2 else 1.8,col)

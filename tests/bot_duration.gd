@@ -10,7 +10,20 @@ func run() -> void:
 	var picks := [4,6,7,8,1,2] if extra else [0,1,2,3,4,5]
 	root.get_node("Music").set_meta("bot_picks",picks)
 	var w = load("res://scenes/maps/bot_graveyard.tscn").instantiate()
+	# Permite comparar cenários sem editar o recurso compartilhado.
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("hp="):
+			var factors := arg.trim_prefix("hp=").split(",")
+			if factors.size()!=2 or not factors[0].is_valid_float() or not factors[1].is_valid_float() or not (float(factors[0])>=1 and float(factors[0])<=8 and float(factors[1])>=1 and float(factors[1])<=8):
+				print("FALHA use hp=torres,bases com valores entre 1 e 8")
+				quit(1)
+				return
+			w.rules = w.rules.duplicate()
+			w.rules.tower_hp_3v3 = float(factors[0])
+			w.rules.core_hp_3v3 = float(factors[1])
 	root.add_child(w)
+	print("HP torres=",w.rules.tower_hp," bases=",w.rules.core_hp)
+	w.get_node("Display").process_mode = Node.PROCESS_MODE_DISABLED
 	current_scene = w
 	w.brains[0] = w.Brain.new(0)
 	var first := -1

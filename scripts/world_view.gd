@@ -9,6 +9,12 @@ func _clock(seconds: float) -> String:
 	return "%02d:%02d" % [int(seconds/60),int(seconds)%60]
 
 func _ready() -> void:
+	var mini := preload("res://scripts/minimap.gd").new()
+	mini.name = "Minimap"
+	mini.world = world
+	add_child(mini)
+	mini.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT,Control.PRESET_MODE_KEEP_SIZE)
+	mini.position -= Vector2(14,80)
 	skills.feedback.connect(_notice)
 	var frame := StyleBoxFlat.new()
 	frame.bg_color = Color("100e22f8")

@@ -1,5 +1,11 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.16 experimental
+
+- Neon Graveyard 3v3 com bots ou em rede inicia com 7.200 de vida por torre e 22.000 no Guardião e no Coveiro. Modos menores preservam 2.400 e 5.500.
+- Minimapa integrado ao HUD do mapa. Mostra equipes, jogador, tropas, criaturas neutras, estruturas, danos, pontes e enquadramento da câmera. Respeita a visão compartilhada.
+- Quatro simulações completas, novas verificações de névoa no cliente vermelho e testes do minimapa. Resultados na seção 8 de PLAYTEST_GUIDE.md.
+
 ## 31/12/2026 — v0.0.15 experimental
 
 - Bots priorizam alvos vulneráveis, ignoram torres bloqueadas, avaliam ameaças e retornam para proteger a base. Feridos, recuam e usam o mesmo retorno canalizado dos jogadores.

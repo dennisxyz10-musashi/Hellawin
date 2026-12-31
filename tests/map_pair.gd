@@ -50,6 +50,7 @@ func run() -> void:
 	a._start()
 	await until(func(): return a.duel and b.duel and not a.duel.waiting and b.duel.last_packet>0,"mapa nos dois lados")
 	var w = a.duel.arena
+	var standard_hp := Vector2i(w.rules.tower_hp,w.rules.core_hp)
 	var v = b.duel.arena
 	await frames(20)
 	check(w.units.size()==25 and v.units.size()==25 and v.towers(0)==4,"primeira onda e torres")
@@ -146,6 +147,7 @@ func run() -> void:
 			a._start()
 			await until(func(): return group.all(func(c): return c.duel and not c.duel.waiting and c.duel.arena.fighters.size()==4),"2v2 iniciado")
 			await until(func(): return client.duel.last_packet>0,"estado recebido no 2v2")
+			check(Vector2i(client.duel.arena.rules.tower_hp,client.duel.arena.rules.core_hp)==standard_hp,"2v2 preserva a vida do 1v1")
 			client.leave_round()
 			await until(func(): return group.all(func(c): return not c.duel),"retorno do 2v2")
 	await frames(8)
@@ -169,14 +171,21 @@ func run() -> void:
 		roster[scene.skills.hero.kit]=true
 		check(scene.fighters.size()==6 and scene.local_slot==i and scene.hero==scene.fighters[i] and scene.progress.local_team==i%2,"equipe e câmera de J%d"%(i+1))
 	check(roster.size()==6,"seis heróis únicos")
+	var red_map: Minimap = group[1].duel.arena.get_node("Display/Minimap")
+	check(red_map.visible_markers().any(func(m): return m.kind==Minimap.SELF and m.team==1),"minimapa identifica jogador vermelho")
+	check(w.rules.tower_hp==roundi(standard_hp.x*w.rules.tower_hp_3v3) and w.rules.core_hp==roundi(standard_hp.y*w.rules.core_hp_3v3),"escala de vida exclusiva do 3v3")
+	check(group[1].duel.arena.units.all(func(u): return (u.kind!=w.Kind.CORE or u.max_hp==w.rules.core_hp) and (u.kind!=w.Kind.TOWER or u.max_hp==w.rules.tower_hp)),"vida das estruturas replicada")
 	var ally = w.fighters[2]
 	w.hero.position = Vector2(1260,696)
 	ally.position = Vector2(1320,696)
 	check(w.skills._deal(ally,100)==0 and ally.hp==ally.max_hp,"sem fogo amigo")
 	check(not w.snapshot(1).actors.has(0),"oculto dos três inimigos")
+	await frames(10)
+	check(red_map.visible_markers().filter(func(m): return m.kind==Minimap.HERO and m.team==0).size()==1,"minimapa remoto descarta as posições ocultas")
 	w.fighters[5].position = Vector2(1340,696)
 	await frames(10)
 	check(group[1].duel.arena.fighters[0].visible and group[3].duel.arena.fighters[0].visible,"visão da ponte compartilhada por equipe")
+	check(red_map.visible_markers().filter(func(m): return m.kind==Minimap.HERO and m.team==0).size()==3,"visão da equipe chega ao minimapa vermelho")
 	w.progress.xp[0]=w.progress.rules.xp_step*3
 	w.progress.changed.emit()
 	await frames(9)

@@ -23,6 +23,11 @@ func run() -> void:
 			for i in 330:
 				await physics_frame
 			await snap("bot_battle")
+			level.overview = false
+			for unit in level.units:
+				if unit.kind==level.Kind.TOWER and unit.outer and unit.lane==0:
+					unit.take_damage(roundi(unit.hp*0.6),false)
+			await snap("minimap")
 		if scene=="ui/private_lobby":
 			level.bind_address = "127.0.0.1"
 			level.port_input.text = "27525"
