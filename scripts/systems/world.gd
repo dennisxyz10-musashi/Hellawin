@@ -14,6 +14,7 @@ const BRIDGES := [1270,2074]
 const FOG := [Rect2(1100,595,340,129),Rect2(1904,595,340,129),
 	Rect2(1100,1495,340,129),Rect2(1904,1495,340,129)]
 const JUNGLE := [Vector2(1460,1320),Vector2(1672,1320),Vector2(1884,1320)]
+var online_match := false
 var overview := false
 var recall := 0.0
 var healing := 0.0
@@ -36,7 +37,6 @@ var finished := false
 var winner := -1
 var respawn := 0.0
 var camps: Dictionary = {}
-var bots: Array = []
 var blood_moon_active := false
 var blood_moon_warning := false
 var blood_moon_timer := 0.0
@@ -44,22 +44,11 @@ var blood_moon_timer := 0.0
 func _ready() -> void:
 	blood_moon_timer = rules.blood_moon_interval
 	progress.register(hero, 0)
-	if Music.has_meta("selected_hero"):
-		var pick := int(Music.get_meta("selected_hero"))
-		Music.remove_meta("selected_hero")
-		var combat = hero.get_node("Combat")
-		var index := _hero_index(combat.roster, pick)
-		if index >= 0:
-			combat._select(index)
 	skills.progress = progress
 	skills.damaged.connect(_interrupt)
 	progress.changed.connect(skills.update_stats)
 	skills.update_stats()
 	_setup_map()
-	if Music.has_meta("bot_teams"):
-		var bot_cfg: Dictionary = Music.get_meta("bot_teams")
-		Music.remove_meta("bot_teams")
-		_spawn_bots(bot_cfg.get("blue", []), bot_cfg.get("red", []))
 	send_wave()
 
 func _setup_map(populate := true) -> void:
@@ -79,51 +68,6 @@ func _setup_map(populate := true) -> void:
 	if populate:
 		for camp in JUNGLE:
 			spawn(Kind.NEUTRAL,2,-1,camp)
-
-func _hero_index(roster: Array[HeroDefinition], kit: int) -> int:
-	for i in roster.size():
-		if roster[i].kit == kit:
-			return i
-	return -1
-
-func _spawn_bots(blue_ids: Array, red_ids: Array) -> void:
-	var roster_list: Array[HeroDefinition] = hero.get_node("Combat").roster
-	for team in 2:
-		var ids: Array = blue_ids if team == 0 else red_ids
-		for i in ids.size():
-			var slot := _hero_index(roster_list, ids[i])
-			if slot < 0:
-				continue
-			var body = preload("res://scenes/heroes/test_hero.tscn").instantiate()
-			body.set_script(preload("res://scripts/systems/duelist.gd"))
-			body.position = Vector2(_mirror(team, 260 + i * 52), 1156)
-			body.collision_layer = 16 if team == 0 else 64
-			body.collision_mask = 1 | (64 if team == 0 else 16)
-			body.add_to_group("duelists")
-			if team == 1:
-				body.add_to_group("training_targets")
-			var local_in := body.get_node_or_null("LocalInput")
-			if local_in:
-				body.remove_child(local_in)
-				local_in.free()
-			body.get_node("Nameplate").tag = "BOT "
-			body.get_node("Nameplate").team_color = Color("52ddff") if team == 0 else Color("ff516a")
-			var combat := preload("res://scripts/systems/basic_attack.gd").new()
-			combat.name = "Combat"
-			combat.roster = roster_list
-			body.add_child(combat)
-			var bot_skills := preload("res://scripts/systems/skills.gd").new()
-			bot_skills.name = "Skills"
-			bot_skills.training_mode = false
-			bot_skills.training_level = 1
-			combat.add_child(bot_skills)
-			body.add_child(preload("res://scripts/input/arena_bot.gd").new())
-			body.set_meta("bot_team", team)
-			body.set_meta("bot_lane", i % 2)
-			add_child(body)
-			combat._select(slot)
-			body.active = true
-			bots.append({"node": body, "team": team, "spawn": body.position, "respawn": 0.0})
 
 func _build_map() -> void:
 	for x in [-12, WIDTH+12]:
@@ -447,38 +391,6 @@ func _physics_process(delta: float) -> void:
 			hero.show()
 			hero.process_mode = Node.PROCESS_MODE_INHERIT
 	_return_home(delta)
-	for entry in bots:
-		var bot = entry.node
-		if not is_instance_valid(bot):
-			continue
-		if entry.respawn > 0.0:
-			entry.respawn -= delta
-			if entry.respawn <= 0.0:
-				bot.position = entry.spawn
-				bot.velocity = Vector2.ZERO
-				bot.stun = 0.0
-				bot.snare = 0.0
-				bot.pull_time = 0.0
-				var bs = bot.get_node("Combat/Skills")
-				bs.training_level = progress.level(entry.team)
-				bs.equip(bs.hero)
-				bs.hp = bs.maximum
-				bot.get_node("CollisionShape2D").set_deferred("disabled", false)
-				bot.show()
-				bot.active = true
-				bot.process_mode = Node.PROCESS_MODE_INHERIT
-		elif bot.hp <= 0:
-			var bs = bot.get_node("Combat/Skills")
-			bs.grab_target = null
-			bs.grab_time = 0.0
-			bs._end_rush()
-			bot.get_node("CollisionShape2D").set_deferred("disabled", true)
-			bot.hide()
-			bot.active = false
-			bot.process_mode = Node.PROCESS_MODE_DISABLED
-			entry.respawn = minf(progress.rules.return_cap, rules.respawn_delay + (progress.level(entry.team) - 1) * progress.rules.return_per_level)
-		else:
-			bot.get_node("Combat/Skills").training_level = progress.level(entry.team)
 	for unit in units:
 		unit.visible = sees(hero.position, unit.position)
 	step_waves(delta)

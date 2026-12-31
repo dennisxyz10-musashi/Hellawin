@@ -97,3 +97,7 @@ Q do Lycan perfura até 209 px, preservando o alcance de 950 px/s por 0,22 s. Aj
 ## 31/12/2026 — v0.0.11
 
 Por solicitação do criador, ampliar a seleção de seis para nove personagens preservando os sprites do Gemini. O limite de participantes permanece em seis. Ver testes keyboard_skills, net_session e visual.
+
+## 31/12/2026 — v0.0.15 experimental
+
+A prioridade do teste foi observar como a estratégia altera o tempo de partida. Mantenha por enquanto os parâmetros aprovados de estruturas e heróis. O cronômetro usa tempo de simulação. A sexta IA só é inserida por tests/bot_duration.gd. Não usar o tempo desses confrontos automatizados como estimativa de uma partida com pessoas. A faixa desejada continua em 15 a 25 minutos.

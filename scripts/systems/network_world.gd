@@ -43,6 +43,7 @@ func prepare(heroes: Array, slot: int, server: bool) -> void:
 
 func _ready() -> void:
 	link = get_parent()
+	online_match = true
 	blood_moon_timer = rules.blood_moon_interval
 	progress.local_team = local_slot%2
 	progress.owner_hero = hero
@@ -150,7 +151,11 @@ func _hurt(i: int) -> void:
 	seat.dead = minf(progress.rules.return_cap,rules.respawn_delay+(progress.level(i%2)-1)*progress.rules.return_per_level)
 	p.active = false
 	p.hide()
-	p.get_node("Combat/Skills")._end_rush()
+	p.get_node("CollisionShape2D").set_deferred("disabled",true)
+	var kit = p.get_node("Combat/Skills")
+	kit.grab_target = null
+	kit.grab_time = 0.0
+	kit._end_rush()
 	p.process_mode = Node.PROCESS_MODE_DISABLED
 
 func _home(i: int) -> void:
@@ -182,11 +187,14 @@ func step_player(i: int, frame: InputFrame, held: bool, delta: float) -> void:
 			p.ticks = 0
 			p.stun = 0
 			p.weakened = 0
+			p.get_node("CollisionShape2D").set_deferred("disabled",false)
 			p.active = true
 			p.process_mode = Node.PROCESS_MODE_INHERIT
 			p.show()
 		return
 	frame.apply_movement(p,delta)
+	if not living(p):
+		return
 	if p.can_act():
 		frame.apply_combat(combat)
 	if at_base(p):

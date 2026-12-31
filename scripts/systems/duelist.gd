@@ -60,6 +60,9 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 			ticks -= 1
 			if bleed_hit.is_valid():
 				bleed_hit.call(self,bleed.periodic_damage)
+				# Um golpe fatal retira o corpo da física no meio deste passo.
+				if not active or hp<=0:
+					return
 	if pull_time > 0:
 		pull_time -= delta
 		velocity = (goal-position).limit_length(pull_speed*delta)/delta

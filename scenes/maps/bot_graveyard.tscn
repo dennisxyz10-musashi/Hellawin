@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/maps/neon_graveyard.tscn" id="map"]
+[ext_resource type="Script" path="res://scripts/systems/bot_world.gd" id="bots"]
+
+[node name="NeonGraveyard" instance=ExtResource("map")]
+script = ExtResource("bots")

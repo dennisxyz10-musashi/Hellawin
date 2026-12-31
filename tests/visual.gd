@@ -13,11 +13,16 @@ func snap(label: String) -> void:
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
-	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","ui/private_lobby","main"]:
+	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
 		var level = load("res://scenes/" + scene + ".tscn").instantiate()
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="maps/bot_graveyard":
+			level.overview = true
+			for i in 330:
+				await physics_frame
+			await snap("bot_battle")
 		if scene=="ui/private_lobby":
 			level.bind_address = "127.0.0.1"
 			level.port_input.text = "27525"

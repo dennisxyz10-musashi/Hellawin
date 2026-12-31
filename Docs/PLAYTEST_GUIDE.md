@@ -50,3 +50,26 @@ Guia prático para validar as pendências humanas e de hardware em [TAREFAS.md](
 3. Abra a loja com F na base. Confira se uma compra altera apenas o inventário e ouro do comprador e se o restante da partida continua. Fora da base, segure F por três segundos sem tomar dano.
 4. Confira XP por equipe, visão de aliados na ponte e ocultação dos adversários na névoa. Teste a interrupção da rede do convidado conforme a seção 4 e compare inventário, posições e vida após o retorno.
 5. Derrube as duas torres da mesma rota e o Coveiro. Confira o vencedor em todas as telas e o retorno à sala após oito segundos. Anote latência, travamentos e diferenças entre as telas.
+
+## 6. 3v3 contra bots no Neon Graveyard
+
+1. Escolha um herói, confira a escalação e confirme. Use M para ver os dois aliados e três rivais saírem das bases e ocuparem as rotas.
+2. Abra a loja na base com F. Confira a pausa, feche a loja e acompanhe uma onda. Entre e saia da névoa da ponte sem um inimigo dentro dela.
+3. Observe se os inimigos conseguem atingir você, se os aliados ficam protegidos de seus golpes e se as torres reagem. Após morrer, confira vida, controle e colisões ao retornar.
+4. Jogue até o fim. Anote os seis heróis, a rota da primeira torre destruída, o tempo até a abertura da base e o tempo até a vitória. Reinicie e confira os mesmos seis personagens com a partida zerada.
+
+## 7. Duração automatizada do 3v3 na v0.0.15
+
+Execute na pasta do projeto com Godot 4.8. Cada partida termina na vitória ou no limite de 1.500 segundos simulados. O teste retorna 2 se atingir o limite sem vitória. Confira também a ausência de erros no registro.
+
+```
+godot --headless --disable-render-loop --path . --fixed-fps 60 --script res://tests/bot_duration.gd -- normal
+godot --headless --disable-render-loop --path . --fixed-fps 60 --script res://tests/bot_duration.gd -- extra
+```
+
+| Elenco | Primeira torre | Primeira rota aberta | Fim | Vitória |
+| --- | --- | --- | --- | --- |
+| normal | 2min02s | 2min43s | 6min06s | Azul |
+| extra | 2min14s | 3min38s | 6min01s | Vermelho |
+
+Elenco normal com Lycan, Frank e Phantom contra Vesper, Saci e Ankh. Elenco extra com Phantom, Cerberus e Vesper contra Banshee, Jack e Frank. O controlador de teste ocupa a vaga humana e usa as mesmas regras de vida e dano. A primeira versão da estratégia, antes do retorno defensivo à distância, terminou em 5min01s e 5min07s respectivamente. As duas medições finais continuam abaixo da faixa desejada de 15 a 25 minutos. Repetir a seção 6 com pessoas antes de concluir sobre balanceamento.

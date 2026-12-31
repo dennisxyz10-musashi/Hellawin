@@ -1,0 +1,49 @@
+extends "res://scripts/systems/network_world.gd"
+
+const Brain = preload("res://scripts/input/lane_bot.gd")
+@export_range(0.05,0.45,0.01) var retreat_ratio := 0.22
+var brains := {}
+
+func _enter_tree() -> void:
+	var picks: Array = get_node("/root/Music").get_meta("bot_picks",[0,1,2,3,4,5])
+	prepare(picks,0,true)
+
+func _ready() -> void:
+	var actions: String = $Display/Summary/Actions.text
+	super._ready()
+	online_match = false
+	link = null
+	$Display/Summary/Actions.text = actions
+	for i in range(1,fighters.size()):
+		var p = fighters[i]
+		p.get_node("Nameplate").tag = "BOT "
+		brains[i] = Brain.new(i)
+
+func _physics_process(delta: float) -> void:
+	if finished:
+		return
+	for i in fighters.size():
+		var p = fighters[i]
+		var frame := InputFrame.new()
+		if living(p):
+			if not brains.has(i):
+				frame = p.get_node("LocalInput").capture()
+				var fire: InputFrame = p.get_node("Combat/Input").capture(p.get_node("Combat"))
+				frame.aim = fire.aim
+				frame.attack = fire.attack
+				frame.skills = fire.skills
+			else:
+				frame = brains[i].think(self,p,delta)
+		elif brains.has(i):
+			brains[i].reset()
+		var held: bool = brains[i].recalling if brains.has(i) else Input.is_action_pressed("build_menu")
+		step_player(i,frame,held,delta)
+		if finished:
+			return
+	super._physics_process(delta)
+
+func remove_unit(unit) -> void:
+	super.remove_unit(unit)
+	if finished:
+		for p in fighters:
+			p.process_mode = Node.PROCESS_MODE_DISABLED

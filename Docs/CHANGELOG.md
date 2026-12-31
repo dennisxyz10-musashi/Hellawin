@@ -1,5 +1,19 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.15 experimental
+
+- Bots priorizam alvos vulneráveis, ignoram torres bloqueadas, avaliam ameaças e retornam para proteger a base. Feridos, recuam e usam o mesmo retorno canalizado dos jogadores.
+- Compras e talentos na base usam os recursos de cada bot e o nível da equipe. O parâmetro Retreat Ratio no Inspetor de bot_graveyard define o recuo inicial, com padrão de 22% da vida.
+- Correção do movimento após morte por sangramento. Testes de estratégia e duração em tests/bot_strategy.gd e tests/bot_duration.gd.
+- Sem alteração de dano, vida das estruturas ou preços. O roteiro de medição e os resultados estão em PLAYTEST_GUIDE.md.
+
+## 31/12/2026 — v0.0.14 experimental
+
+- O 3v3 offline agora usa a mesma simulação de equipes do mapa em rede. O jogador e os bots podem se enfrentar e receber ataques das defesas. A loja local continua pausando a partida.
+- Cinco bots usam as passagens das torres, seguem rotas, respeitam a névoa e avançam sobre o objetivo após a abertura da base. Os níveis seguem o XP de cada equipe.
+- Morrer suspende as colisões e encerra agarrões e investidas. O reinício mantém os seis personagens escolhidos. Sem alteração nos valores de balanceamento.
+- Testes de partida, ciclos de morte, golpe final e reinício em tests/bot_match.gd e tests/bot_stability.gd.
+
 ## 31/12/2026 — v0.0.13 experimental
 
 - Sala privada 3v3 com seis pessoas, escolha entre nove heróis, sorteio compartilhado e retorno à seleção. Apenas Neon Graveyard está habilitado. Duelo e partidas de mapa com dois ou quatro participantes continuam disponíveis.

@@ -232,11 +232,11 @@ func _start_match() -> void:
 		await get_tree().create_timer(0.14).timeout
 	var chosen: Array = MAPS[randi() % MAPS.size()]
 	map_status.text = "MAPA SORTEADO: %s — %s" % [chosen[0], chosen[1]]
-	get_node("/root/Music").set_meta("selected_hero", roster[selected].kit)
-	var kit_for := func(index: int): return roster[index].kit
-	get_node("/root/Music").set_meta("bot_teams", {"blue": blue_bots.map(kit_for), "red": red_bots.map(kit_for)})
+	# A simulação alterna azul e vermelho. Guarde a escalação para reinícios.
+	var picks := [selected,red_bots[0],blue_bots[0],red_bots[1],blue_bots[1],red_bots[2]]
+	get_node("/root/Music").set_meta("bot_picks",picks)
 	await get_tree().create_timer(0.65).timeout
-	get_tree().change_scene_to_file(chosen[2])
+	get_tree().change_scene_to_file("res://scenes/maps/bot_graveyard.tscn")
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("110e21"))

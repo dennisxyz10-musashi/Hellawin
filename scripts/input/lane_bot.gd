@@ -1,0 +1,210 @@
+extends RefCounted
+
+var slot_id: int
+var fallback := false
+var recalling := false
+var defending := false
+var shop_done := false
+var team: int
+var lane: int
+const DECISION_INTERVAL := 0.22
+var reaction := 0.0
+var target: Node2D
+var turn := 0
+var cast_delay := 2.0
+
+func _init(slot: int) -> void:
+	slot_id = slot
+	team = slot%2
+	lane = int(slot in [3,4])
+	reaction = slot*0.025
+
+func reset() -> void:
+	target = null
+	fallback = false
+	recalling = false
+	shop_done = false
+	defending = false
+	reaction = 0
+	cast_delay = 2.0
+
+func _valid(w,p,u) -> bool:
+	if not is_instance_valid(u) or u.is_queued_for_deletion() or not w.valid_hit(p,u):
+		return false
+	if not w.team_sees(team,u.position) or absf(u.position.y-p.position.y)>130:
+		return false
+	if not w.is_fighter(u):
+		if u.kind==w.Kind.CORE and not w.open_core(u.team):
+			return false
+		if u.kind==w.Kind.TOWER and not u.outer and w.towers(u.team,u.lane)>1:
+			return false
+		if u.kind==w.Kind.NEUTRAL:
+			return false
+	return w.clear_path(p.position,u.position)
+
+func _pick(w,p) -> Node2D:
+	var best: Node2D
+	var score := INF
+	for u in w.fighters+w.units:
+		var d: float = p.position.distance_to(u.position)
+		if d>475 or not _valid(w,p,u):
+			continue
+		var value := d
+		if w.is_fighter(u):
+			value -= 65 if u.hp*3<u.max_hp else 20
+		elif u.kind==w.Kind.CORE:
+			value -= 360
+		elif u.kind==w.Kind.TOWER:
+			if u.hp*4<u.max_hp:
+				value -= 150
+		elif u.hp<=p.get_node("Combat").definition.damage:
+			value -= 42
+		if value<score:
+			score = value
+			best = u
+	return best
+
+func _shop(w,p) -> void:
+	var skills = p.get_node("Combat/Skills")
+	var account = skills.progress
+	var tier: int = account.next_choice()
+	while tier>0:
+		var choice := 1 if tier==3 else (0 if skills.hero.projectile_speed<=0 else 2)
+		if not w.trade(slot_id,2,choice,tier):
+			break
+		tier = account.next_choice()
+	var build := [10,0,1,8,2,9] if skills.hero.projectile_speed<=0 else [2,0,4,10,5,1]
+	for item in build:
+		w.trade(slot_id,0,item,0)
+
+func _strategy(w,p) -> void:
+	var x: float = w._mirror(team,p.position.x)
+	var danger := false
+	var under_attack := [0,0]
+	for u in w.fighters+w.units:
+		if w.is_fighter(u):
+			if not w.living(u) or w.progress.teams[u]==team:
+				continue
+		elif u.team!=1-team or u.kind>=w.Kind.TOWER:
+			continue
+		if not w.team_sees(team,u.position):
+			continue
+		var ux: float = w._mirror(team,u.position.x)
+		if ux<1080:
+			if absf(u.position.y-w.MIDDLE)<160:
+				danger = true
+			else:
+				under_attack[int(u.position.y>w.MIDDLE)] += 1
+	# A terceira vaga reforça a rota ameaçada ou a mais próxima de abrir.
+	var rotates: bool = slot_id<2 or (slot_id==2 and not w.brains.has(0))
+	if rotates:
+		# Antecipe a invasão pela rota já aberta, mesmo longe da base.
+		for route in 2:
+			if w.towers(team,route)==0 and under_attack[route]>0:
+				danger = true
+		defending = w.open_core(team) and danger
+	if rotates and x<930 and absf(p.position.y-w.MIDDLE)<100:
+		if slot_id==2 and not w.brains.has(0):
+			# Cubra a rota superior enquanto o jogador não puder ocupá-la.
+			lane = int(w.living(w.hero) and w.hero.position.y<w.MIDDLE-200 and under_attack[1]>under_attack[0])
+		elif under_attack[0]!=under_attack[1]:
+			lane = int(under_attack[1]>under_attack[0])
+		elif w.towers(1-team,0)!=w.towers(1-team,1):
+			lane = int(w.towers(1-team,1)<w.towers(1-team,0))
+	if w.at_base(p):
+		if not shop_done:
+			_shop(w,p)
+			shop_done = true
+		fallback = p.hp<p.max_hp*0.9
+		recalling = false
+		return
+	shop_done = false
+	if p.hp<p.max_hp*w.retreat_ratio and not defending:
+		fallback = true
+	elif p.hp>=p.max_hp*0.65:
+		fallback = false
+	recalling = (fallback or (defending and x>1650)) and not is_instance_valid(target)
+
+func think(w,p,delta: float) -> InputFrame:
+	var f := InputFrame.new()
+	if not p.can_act():
+		return f
+	reaction -= delta
+	cast_delay -= delta
+	if reaction<=0:
+		target = _pick(w,p)
+		_strategy(w,p)
+		reaction = DECISION_INTERVAL
+	var forward := 1.0 if team==0 else -1.0
+	if fallback:
+		if not recalling and not w.at_base(p):
+			f.move_x = -forward
+		return f
+	if defending and not w.at_base(p):
+		var home_x: float = w._mirror(team,p.position.x)
+		if recalling:
+			return f
+		if absf(p.position.y-w.MIDDLE)>150:
+			var dx: float = w._mirror(team,755)-p.position.x
+			if absf(dx)>24:
+				f.move_x = signf(dx)
+			elif p.is_on_floor():
+				f.jump = p.position.y>w.MIDDLE
+				f.down = not f.jump
+			return f
+		if home_x>820:
+			f.move_x = -forward
+			return f
+	if _valid(w,p,target):
+		var offset: Vector2 = target.position-p.position
+		var combat = p.get_node("Combat")
+		var reach: float = minf(combat.definition.reach,w.rules.tower_range)
+		f.aim = offset.normalized()
+		f.attack = offset.length()<=reach or (target.has_method("is_structure") and target.is_structure() and offset.length()<=reach+48)
+		var stop := minf(210,reach*0.66)
+		if not w.is_fighter(target) and target.kind==w.Kind.TOWER:
+			stop = minf(stop,target.reach*0.75)
+			if target.hp>target.max_hp*0.25 and p.hp<p.max_hp*0.5 and not w.tower_covers(target,p.position):
+				# Aguarde a onda aliada antes de entrar ferido no alcance da torre.
+				var cover = w.find_target(target)
+				if not cover or w.is_fighter(cover):
+					return f
+		if absf(offset.x)>stop or (not f.attack and absf(offset.x)>12):
+			f.move_x = signf(offset.x)
+		if cast_delay<=0 and offset.length()<=minf(420,reach+85) and w.is_fighter(target):
+			var s = combat.get_node("Skills")
+			for j in 3:
+				var slot := (turn+j)%3
+				if slot==2 and s.current_level()<12:
+					continue
+				if slot==1 and combat.definition.kit==HeroDefinition.Kit.PHANTOM:
+					continue
+				if s.cooldowns.get(s.slots[slot],0.0)>0 or p.hp<=s.slots[slot].cost:
+					continue
+				f.set_skill(slot,true)
+				turn = (slot+1)%3
+				break
+			cast_delay = 0.55
+		return f
+	# As passagens de 755 px ligam a base e as duas rotas em cada lado.
+	if defending:
+		f.move_x = forward if w._mirror(team,p.position.x)<430 else 0.0
+		return f
+	var side := team
+	var x: float = w._mirror(team,p.position.x)
+	var y: float = w.FLOORS[lane]-24
+	if w.open_core(1-team) and x>w.WIDTH-1040:
+		side = 1-team
+		y = w.MIDDLE-24
+	if absf(p.position.y-y)>65:
+		var passage: float = w._mirror(side,755)
+		var dx: float = passage-p.position.x
+		if absf(dx)>24:
+			f.move_x = signf(dx)
+		elif p.is_on_floor():
+			f.jump = p.position.y>y
+			f.down = not f.jump
+	else:
+		f.move_x = 1 if team==0 else -1
+	f.aim = Vector2.RIGHT if team==0 else Vector2.LEFT
+	return f

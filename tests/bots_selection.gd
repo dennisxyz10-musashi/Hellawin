@@ -19,9 +19,9 @@ func run() -> void:
 		for i in 10:
 			await physics_frame
 		var actual := [current_scene.hero.get_node("Combat").definition.hero_name]
-		for bot in get_nodes_in_group("duelists"):
-			if bot != current_scene.hero:
-				actual.append(bot.get_node("Combat").definition.hero_name)
+		for slot in [2,4,1,3,5]:
+			var bot = current_scene.fighters[slot]
+			actual.append(bot.get_node("Combat").definition.hero_name)
 		if actual != expected or actual.size() != 6 or actual.count(hero_name) != 1:
 			print("FALHA ", expected, " / ", actual)
 			quit(1)

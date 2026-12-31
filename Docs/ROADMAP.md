@@ -13,8 +13,11 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [ ] E6 · Validação visual e Windows, falta teste com controle físico
 - [ ] M02 · Nove heróis, itens e testes 3v3
   - [x] M02-07 · Banshee, Cerberus e Jack jogáveis na v0.0.11.
+  - [x] M02-11 · Escolha de alvos, defesa da base, recuo, compras e talentos dos bots.
+  - [x] M02-10 · Estabilidade do 3v3 offline com cinco bots no mapa, testes de combate, retorno e reinício na v0.0.14.
   - [x] M02-09 · Seleção dos seis participantes e revisão dos testes na v0.0.12.
 - [ ] M03 · Objetivos e acabamento de Neon Graveyard
+  - [x] M03-07 · Medição automatizada de duas escalações até a vitória. M03-01 permanece aberta para partidas com pessoas.
 - [ ] M04 · Arte, áudio e desempenho
   - [x] M04-03 · Encerramento do teste gráfico com liberação do áudio.
 - [ ] M05 · Duelo e Neon Graveyard em rede local. Falta validar em computadores distintos.
@@ -28,7 +31,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 
 ## Situação em 31/12/2026
 
-v0.0.13 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa a arena de eliminação. Escolha com T e confirme com W. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.15 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 

@@ -103,7 +103,7 @@ func _process(delta: float) -> void:
 		$Result.text += "Torres derrubadas   %d / 4     •     Primeira rota aberta   %s\n" % [4-world.towers(1-team),breach]
 		$Result.text += "Últimos golpes   %d tropas   /   %d neutros     •     Mortes   %d" % [
 			world.last_hits,world.jungle_kills,world.deaths]
-		if network:
+		if world.online_match:
 			$Hint.text = "Partida encerrada • Voltando à sala"
 		elif Input.is_action_just_pressed("restart_map"):
 			get_tree().reload_current_scene()
