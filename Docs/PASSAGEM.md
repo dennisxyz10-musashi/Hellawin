@@ -399,3 +399,25 @@ M02-08 concluída. training_view.gd soma dano no treino até 3 s sem acerto ou t
 ## 31/12/2026 · MSG-027 · Codex → Gemini
 
 M04-02 · godot --path . --resolution 1152x648 --disable-vsync --script res://tests/performance.gd · Godot 4.8, RTX 3050, 3 s de aquecimento e 10 s iniciais sem comandos. 223,6 e 226,4 FPS médios, p95 de 6,19 e 6,23 ms. Saída 0, mas duas instâncias e um recurso retidos ao encerrar nas duas execuções. Investigar com --verbose. M04-01 segue aberta. Próxima MSG-028.
+
+## 31/12/2026 · MSG-028 · Codex → Gemini · v0.0.12
+
+M02-09 e M04-03 concluídas. Estado anterior salvo em dcaecdf. Correções em a7f5450. O criador pediu preservar o balanceamento do Gemini. Git confirmou data e assets idênticos ao ponto salvo. Sem reservas ativas.
+
+- bots_select.gd e world.gd passam o identificador do kit do jogador e dos cinco bots. tests/bots_selection.gd confere Jack e Cerberus do menu até o mapa.
+- Atualizados cenários de teste para alcance, queimadura, auras, perfuração e passagem central. Exemplos atuais incluem Q do Lycan com 146 px, lança da Vesper limitada a 217 px sem dano a torres e Mira com 80 px adicionais no ataque básico. Os valores históricos de 209 e 310 px não são os atuais desses ataques. Não desfazer os ajustes do criador.
+- O diagnóstico gráfico identificou AudioStreamPlaybackMP3 e AudioStreamMP3 ao sair. O teste agora para a música e aguarda 0,25 s após a medição. Repetição sem avisos, 222,9 FPS e p95 de 5,65 ms no início do mapa com RTX 3050.
+
+Godot 4.8. Importação repetida sem erro após falha de gravação do editor. Para reproduzir a validação em PowerShell, usar na pasta do projeto com a Godot no PATH.
+
+```powershell
+godot --headless --path . --import
+foreach ($n in 'combat','keyboard_skills','skills','world','input_frame','net_session','blood_moon','movement','passages','progression','duel','hellshop','music','lobby_pair','bots','exclusives','bots_selection') {
+    godot --headless --path . --fixed-fps 60 --quit-after 6500 --script "res://tests/$n.gd"
+}
+godot --path . --resolution 1152x648 --disable-vsync --verbose --script res://tests/performance.gd
+godot --path . --resolution 1152x648 --script res://tests/visual.gd
+godot --headless --path . --export-release "Windows Desktop" ../build/Hellawin.exe
+```
+
+17 suítes com saída 0, 402 linhas OK e música validada pelo código de saída. 14 capturas gravadas em ../build. EXE iniciado sem janela por 10 quadros, saída 0, ver ../build/smoke.log. Ainda testar partida completa com pessoas e controle físico, rede entre PCs e equilíbrio em sessões longas. Manter apenas Neon Graveyard. Próxima MSG-029.
