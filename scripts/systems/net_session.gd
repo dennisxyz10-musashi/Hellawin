@@ -7,6 +7,9 @@ const DEFAULT_PORT := 7777
 const HERO_COUNT = HeroDefinition.Kit.JACK + 1
 const MAX_PLAYERS := 6
 
+var map_mode := false
+var full_team := false
+var drawn_map := -1
 var in_match := false
 var peer: ENetMultiplayerPeer
 var players := {} # token -> { "peer_id": int, "team": int, "hero": int, "connected": bool }
@@ -16,7 +19,16 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_left)
 
 func _left(id: int) -> void:
+	var token: String = peer_to_token.get(id,"")
 	if peer and multiplayer.is_server() and not mark_disconnected(id).is_empty():
+		if map_mode and not in_match:
+			drawn_map = -1
+			players.erase(token)
+			var i := 0
+			for p in players.values():
+				p.team = i%2
+				p.ready = false
+				i += 1
 		broadcast_lobby()
 
 func host(port := DEFAULT_PORT, address := "*") -> Error:
@@ -43,6 +55,9 @@ func close() -> void:
 		peer = null
 	if multiplayer and multiplayer.multiplayer_peer:
 		multiplayer.multiplayer_peer = null
+	map_mode = false
+	full_team = false
+	drawn_map = -1
 	players.clear()
 	peer_to_token.clear()
 
@@ -54,7 +69,7 @@ func request_join(token: String, hero: int) -> void:
 	if peer_to_token.has(sender):
 		return
 	# Durante o duelo só o titular da vaga desconectada pode entrar.
-	if in_match and not players.has(token):
+	if (in_match or drawn_map>=0) and not players.has(token):
 		return
 	if players.has(token):
 		if players[token].connected:
@@ -73,12 +88,12 @@ func request_join(token: String, hero: int) -> void:
 
 @rpc("any_peer", "reliable")
 func request_hero(hero: int) -> void:
-	if not in_match and multiplayer.is_server() and reserve_hero(peer_to_token.get(multiplayer.get_remote_sender_id(),""),hero):
+	if drawn_map<0 and not in_match and multiplayer.is_server() and reserve_hero(peer_to_token.get(multiplayer.get_remote_sender_id(),""),hero):
 		broadcast_lobby()
 
 @rpc("any_peer", "reliable")
 func request_lobby_ready(state: bool) -> void:
-	if not in_match and multiplayer.is_server() and set_ready(peer_to_token.get(multiplayer.get_remote_sender_id(),""),state):
+	if drawn_map<0 and not in_match and multiplayer.is_server() and set_ready(peer_to_token.get(multiplayer.get_remote_sender_id(),""),state):
 		broadcast_lobby()
 
 func broadcast_lobby() -> void:
@@ -89,11 +104,14 @@ func broadcast_lobby() -> void:
 				roster[str(player.peer_id)] = player.duplicate()
 		for id in peer_to_token:
 			if id != 1:
-				sync_lobby.rpc_id(id,roster)
+				sync_lobby.rpc_id(id,roster,map_mode,full_team,drawn_map)
 	lobby_updated.emit()
 
 @rpc("authority", "call_remote", "reliable")
-func sync_lobby(snapshot: Dictionary) -> void:
+func sync_lobby(snapshot: Dictionary, on_map := false, strict := false, chosen := -1) -> void:
+	map_mode = on_map
+	full_team = strict
+	drawn_map = chosen
 	players = snapshot.duplicate(true)
 	lobby_updated.emit()
 

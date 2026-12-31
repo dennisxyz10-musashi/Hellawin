@@ -32,6 +32,7 @@ func run() -> void:
 		print("FALHA tempo esgotado em ",stage)
 		quit(1))
 	if host:
+		lobby.mode.select(0)
 		lobby._on_host()
 	else:
 		lobby._on_join()

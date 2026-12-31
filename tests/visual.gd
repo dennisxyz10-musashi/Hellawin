@@ -18,6 +18,15 @@ func run() -> void:
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="ui/private_lobby":
+			level.bind_address = "127.0.0.1"
+			level.port_input.text = "27525"
+			level._on_host()
+			for i in range(1,6):
+				level.session.register_player(100+i,str(i),i%2,i)
+			level._refresh()
+			await snap("online_select")
+			level.session.close()
 		if scene=="maps/teams":
 			for i in 3:
 				level.fighters[i].get_node("Combat")._select(6+i)

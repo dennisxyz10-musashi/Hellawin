@@ -24,12 +24,19 @@ func setup(roster: Array) -> void:
 	for hero in roster:
 		profiles[hero.kit] = hero
 
-func capture(arena: Node) -> Array:
+func capture(arena,team := -1) -> Array:
 	var effects := []
 	for child in arena.get_children():
 		var kind := TYPES.find(child.get_script())
 		if kind < 0 or child.is_queued_for_deletion():
 			continue
+		if team>=0:
+			if not arena.team_sees(team,child.position):
+				continue
+			if child.has_meta("caster") and not arena.team_sees(team,child.get_meta("caster")):
+				continue
+			if child.get_script()==Flash and not arena.team_sees(team,child.position+child.trail):
+				continue
 		var kit := -1
 		match TYPES[kind]:
 			Strike: kit = child.stats.kit

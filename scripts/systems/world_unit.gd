@@ -29,15 +29,30 @@ var finisher: Node2D
 var possession := 0.0
 var silence := 0.0
 
-func possess(duration: float) -> bool:
-	if kind > Kind.SKELETON or team != 1:
-		return false
-	possession = duration
-	team = 0
-	collision_layer = 16
-	tint = Color("52ddff")
+var native_team := -1
+var network_id := 0
+
+func change_side(side: int) -> void:
+	team = side
+	tint = [Color("52ddff"), Color("ff526b"), Color("c58bff")][team]
+	if world.has_method("valid_hit"):
+		collision_layer = [4,64,128][team]
+	else:
+		collision_layer = 16 if team == 0 else 4
+	var targetable: bool = team != 0 or world.has_method("valid_hit")
+	if targetable and not is_in_group("training_targets"):
+		add_to_group("training_targets")
+	elif not targetable and is_in_group("training_targets"):
+		remove_from_group("training_targets")
 	walk_speed = 0
-	remove_from_group("training_targets")
+
+func possess(duration: float, caster = null) -> bool:
+	var side: int = world.progress.teams.get(caster,0)
+	if kind > Kind.SKELETON or team == side or possession>0:
+		return false
+	native_team = team
+	possession = duration
+	change_side(side)
 	return true
 
 func interrupt_spell(duration: float) -> void:
@@ -76,10 +91,8 @@ func configure(map, type: Kind, side: int, route: int, point: Vector2) -> void:
 			size = Vector2(36,46)
 	if kind != Kind.CORE:
 		position.y -= size.y / 2
-	collision_layer = 16 if team == 0 else 4
+	change_side(team)
 	collision_mask = 1
-	if team != 0:
-		add_to_group("training_targets")
 	var collider := CollisionShape2D.new()
 	collider.shape = RectangleShape2D.new()
 	collider.shape.size = size
@@ -98,15 +111,15 @@ func strengthen() -> void:
 func is_structure() -> bool:
 	return kind >= Kind.TOWER
 
-func accepts_basic(origin: Vector2) -> bool:
-	return kind != Kind.TOWER or (world.tower_covers(self, origin) and world.can_attack(self, world.hero))
+func accepts_basic(origin: Vector2, attacker = null) -> bool:
+	return kind != Kind.TOWER or (world.tower_covers(self, origin) and world.can_attack(self, attacker if attacker else world.hero))
 
-func take_damage(amount: int, from_player := true, pierce := 0.0) -> int:
+func take_damage(amount: int, from_player := true, pierce := 0.0, attacker = null) -> int:
 	if world.finished or hp <= 0:
 		return 0
-	finisher = world.hero if from_player else null
+	finisher = (attacker if attacker else world.hero) if from_player else null
 	if from_player and kind <= Kind.NEUTRAL:
-		world.progress.record(self, world.hero, mini(amount, hp))
+		world.progress.record(self, finisher, mini(amount, hp))
 	if kind == Kind.TOWER and not outer:
 		for other in world.units:
 			if other.kind == Kind.TOWER and other.team == team and other.lane == lane and other.outer and other.hp > 0:
@@ -148,11 +161,7 @@ func _physics_process(delta: float) -> void:
 	if possession > 0:
 		possession -= delta
 		if possession <= 0:
-			team = 1
-			collision_layer = 4
-			tint = Color("ff526b")
-			walk_speed = 0
-			add_to_group("training_targets")
+			change_side(native_team)
 	if hp <= 0:
 		return
 	flash -= delta

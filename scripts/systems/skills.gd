@@ -81,7 +81,7 @@ func current_level() -> int:
 	return progress.level() if progress else training_level
 
 func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
-	if hp <= 0 or amount <= 0 or (progress and progress.get_parent().at_base()):
+	if hp <= 0 or amount <= 0 or (progress and progress.get_parent().at_base(actor)):
 		return
 	var lost := maxi(1, roundi(amount * (1.0 - progress.talent(1)))) if progress else amount
 	var protection: float = inventory.value("spellguard" if magic else "ironhide") + auras.bonus(self,"soulkeeper")
@@ -185,6 +185,8 @@ func _end_rush() -> void:
 func _targets(origin: Vector2, radius: float) -> Array:
 	var nearby := []
 	for target in get_tree().get_nodes_in_group("training_targets"):
+		if actor.is_in_group("map_fighters") and not actor.get_parent().valid_hit(actor,target):
+			continue
 		if target == actor or target.hp <= 0 or origin.distance_to(target.global_position) > radius:
 			continue
 		if actor.is_in_group("duelists") and actor.collision_layer == target.collision_layer:
@@ -254,6 +256,8 @@ func _control(duration: float, target) -> float:
 	return duration * (1.0+boost) * (1.0-defense)
 
 func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, token := -1, extra_pierce := 0.0) -> int:
+	if actor.is_in_group("map_fighters") and not actor.get_parent().valid_hit(actor,target):
+		return 0
 	var structure: bool = target.has_method("is_structure") and target.is_structure()
 	if ult != null and structure and not ult.damages_structures:
 		return 0
@@ -273,8 +277,10 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 	var dealt: int
 	if target.is_in_group("duelists"):
 		dealt = target.take_damage(damage,magic,penetration)
+		if dealt>0 and actor.is_in_group("map_fighters"):
+			actor.get_parent().hero_attacked(progress.teams[target],target.position,actor)
 	elif target.has_method("is_structure"):
-		dealt = target.take_damage(damage,true,penetration)
+		dealt = target.take_damage(damage,true,penetration,actor)
 	else:
 		dealt = target.take_damage(damage)
 	if dealt > 0 and (token == -1 or generation == token):
@@ -291,7 +297,7 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 	return dealt
 
 func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, special: bool, origin := Vector2.ZERO,pierce := 0.0) -> void:
-	if not special and target.has_method("accepts_basic") and not target.accepts_basic(origin):
+	if not special and target.has_method("accepts_basic") and not target.accepts_basic(origin,actor):
 		feedback.emit("Entre no alcance da torre para acertar o ataque básico")
 		return
 	if owner_profile.kit == Kit.PHANTOM and generation == token:
@@ -342,7 +348,7 @@ func cast(slot: int, aim: Vector2) -> bool:
 	if slot == 1 and hero.kit == Kit.PHANTOM:
 		var possessed := false
 		for target in _targets(global_position,skill.reach):
-			if target.has_method("possess") and target.possess(skill.duration):
+			if target.has_method("possess") and target.possess(skill.duration,actor):
 				possessed = true
 				break
 		if not possessed:

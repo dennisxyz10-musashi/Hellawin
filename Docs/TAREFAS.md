@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.12** — Consulte MSG-045. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.13** — Consulte MSG-050-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -47,7 +47,7 @@
 - [x] M03-05 · Codex · Teste automatizado de partida até a vitória e abertura central do Coveiro. Ver MSG-023.
 - [x] M04-04 · Codex · Escala visual de 125% e reações de ataque, dano, salto, aterrissagem, habilidade e morte.
 - [x] M05-08 · Codex · Duelo 1×1 de teste com autoridade do anfitrião, verificado em loopback.
-- [ ] M05-09 · Em validação · Retomada e efeitos testados em duas instâncias no mesmo PC. Repetir com dois PCs, medir latência e validar partida de mapa quando disponível.
+- [ ] M05-09 · Em validação · Retomada e efeitos testados em duas instâncias no mesmo PC. Repetir com dois PCs, medir latência e validar o mapa com jogadores reais.
 
 - [x] M02-03 · Codex · Escolha de heróis sem repetição no laboratório 3v3.
 - [x] M03-02 · Codex · Resumo e duração de Neon Graveyard.
@@ -87,3 +87,6 @@
 - [x] M05-11 · Codex · Saída antecipada, isolamento entre rodadas, vida final, efeitos e ping no duelo. Duas instâncias locais, MSG-041.
 
 - [x] M05-12 · Codex · Reconexão automática do convidado, pausa e restauração do duelo, sincronização de efeitos e testes de expiração. Ver MSG-045.
+
+- [x] M05-13 · Codex · Neon Graveyard privado 1v1 a 3v3 com reconexão e visão por equipe. Animações de combate e painel 3v3. Testes locais em MSG-050-Codex.
+- [x] M05-14 · Codex · Sala privada 3v3 para seis pessoas, tela de heróis, reservas sincronizadas e sorteio pelo anfitrião. MSG-050-Codex.

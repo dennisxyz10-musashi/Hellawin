@@ -1,8 +1,16 @@
 # HELLAWIN | Plano técnico de partidas privadas online (M05)
 
-Documento de planejamento (**EXPERIMENTAL** / pré-implementação) para a etapa **M05 — Partidas privadas online**, sem introdução de servidores, APIs ou dependências pagas nesta fase. Referências: [GDD](GDD.md), [Decisões](DECISIONS.md) e [Tarefas](TAREFAS.md).
+Documento de planejamento (**EXPERIMENTAL**) para a etapa **M05 — Partidas privadas online**, sem introdução de servidores, APIs ou dependências pagas nesta fase. Referências: [GDD](GDD.md), [Decisões](DECISIONS.md) e [Tarefas](TAREFAS.md).
 
-## Teste de rede da v0.0.12
+## Neon Graveyard na v0.0.13
+
+O padrão da sala privada é 3v3 com seis pessoas. A opção de mapa flexível aceita 2, 4 ou 6 participantes com heróis diferentes. A tela OnlineSelect reutiliza o elenco, atributos e mapas de BotsSelect. Ao confirmar, cada jogador bloqueia sua escolha. O anfitrião sorteia um único mapa e anuncia o índice antes do carregamento. Só Neon Graveyard está habilitado. A ordem de entrada alterna azul e vermelho. Todos confirmam antes de começar. Não há preenchimento automático com bots.
+
+O anfitrião executa a física, combate, progressão, loja e objetivos. MapSession associa cada sessão à vaga e distribui até 20 atualizações por segundo a 60 ciclos de física. NetworkWorld filtra a visão por equipe antes de comprimir cada envio. Cada quadro grande é dividido em partes de até 1.050 bytes. O convidado aplica somente quadros completos e descarta partes antigas. O cliente envia comandos e recebe o estado da partida. Após 350 ms sem novos comandos, o anfitrião solta movimento, ataque e retorno à base daquele jogador.
+
+Se um convidado cair, a partida pausa por até 30 s por padrão. Todos precisam estar presentes e ter carregado o mapa para continuar. Esc encerra a rodada para todos. Após a vitória, a sala retorna em oito segundos. Não há migração do anfitrião.
+
+## Duelo da v0.0.12
 
 Em uma rede local de confiança, um jogador abre Sala privada e escolhe Criar sala. O outro informa o IP local desse computador, mantém a mesma porta e escolhe Entrar. Para duas instâncias no mesmo PC, use 127.0.0.1. Após as duas confirmações, o anfitrião inicia o duelo. O resultado volta à sala. Esc durante o duelo sai da partida.
 
@@ -12,7 +20,7 @@ A vaga permanece reservada à sessão original. O anfitrião reenvia os dois per
 
 Os efeitos do convidado usam os mesmos desenhos do anfitrião, com simulação local desativada. Cada atualização substitui o conjunto visível, incluindo projéteis, ondas, bombas, números de dano e efeitos de Q. O resultado final usa entrega confiável. Perdas de pacotes podem omitir quadros intermediários.
 
-Os testes locais cobrem duas instâncias ENet no mesmo processo e duas instâncias independentes no mesmo PC. Ainda faltam dois computadores físicos, grupos maiores e Neon Graveyard em rede. As seções seguintes descrevem o plano futuro.
+Os testes locais cobrem duas instâncias ENet no mesmo processo e duas instâncias independentes no mesmo PC. O mapa também foi exercitado com até seis participantes simulados no mesmo PC. Faltam máquinas distintas e medições em rede real. As seções seguintes descrevem o plano futuro.
 
 ## 1. Escopo da fase M05
 

@@ -39,6 +39,8 @@ func command(direction: Vector2, fire: bool, cycle: bool) -> void:
 	strike.launch(get_parent(), aim, definition, $Skills.basic_impact())
 
 func _draw() -> void:
+	if get_parent().is_in_group("no_reticle"):
+		return
 	var target_pos := aim * 64.0
 	var inp := get_node_or_null("Input")
 	if inp and inp.mouse_active:

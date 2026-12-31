@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.13 experimental
+
+- Sala privada 3v3 com seis pessoas, escolha entre nove heróis, sorteio compartilhado e retorno à seleção. Apenas Neon Graveyard está habilitado. Duelo e partidas de mapa com dois ou quatro participantes continuam disponíveis.
+- Anfitrião controla objetivos, tropas, combate, loja, progressão, visão das pontes e retomada de convidados. Pacotes grandes são divididos e comandos antigos expiram.
+- Painel da equipe, novo cenário da arena 3v3, golpes de curta distância, recuo de disparos, impactos e pousos. Sprites e ajustes de balanceamento preservados.
+- Incluídos os ajustes do Gemini nos bots e a biblioteca experimental de efeitos sonoros, ainda sem ligação com o combate.
+
 ## 31/12/2026 — Teste de rede da v0.0.12
 
 - O anfitrião pausa o duelo se o convidado cair. O jogo tenta recuperar a mesma rodada automaticamente por até 30 segundos, com a sala e as duas instâncias abertas.

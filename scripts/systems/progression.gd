@@ -19,7 +19,12 @@ func register(player: Node2D, team: int) -> void:
 	if player.has_node("Combat/Skills"):
 		inventories[player] = player.get_node("Combat/Skills").inventory
 
-func level(team := 0) -> int:
+var local_team := 0
+var owner_hero: Node2D
+
+func level(team := -1) -> int:
+	if team < 0:
+		team = local_team
 	return mini(15, 1 + floori(float(xp[team]) / rules.xp_step))
 
 func multiplier(team: int) -> float:
@@ -32,7 +37,7 @@ func record(victim: Node2D, player: Node2D, amount: int) -> void:
 	ledger.append([player, amount, clock])
 
 func _present(player: Node2D, point: Vector2, radius: float) -> bool:
-	return is_instance_valid(player) and player.is_visible_in_tree() and player.global_position.distance_to(point) <= radius
+	return is_instance_valid(player) and (player.active if player.is_in_group("map_fighters") else player.is_visible_in_tree()) and player.global_position.distance_to(point) <= radius
 
 func _pay(player: Node2D, base: int, finisher: Node2D = null) -> void:
 	var team: int = teams[player]
@@ -122,7 +127,7 @@ func buy(player: Node2D, index: int) -> bool:
 	return true
 
 func can_trade(player: Node2D) -> bool:
-	return inventories.has(player) and player == get_parent().hero and get_parent().at_base()
+	return inventories.has(player) and player == (owner_hero if owner_hero else get_parent().hero) and get_parent().at_base(player)
 
 func sell(player: Node2D, item: HellItem) -> bool:
 	if not can_trade(player) or not inventories[player].slots.has(item):

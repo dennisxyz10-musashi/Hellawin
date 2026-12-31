@@ -36,6 +36,7 @@ var finished := false
 var winner := -1
 var respawn := 0.0
 var camps: Dictionary = {}
+var bots: Array = []
 var blood_moon_active := false
 var blood_moon_warning := false
 var blood_moon_timer := 0.0
@@ -54,23 +55,30 @@ func _ready() -> void:
 	skills.damaged.connect(_interrupt)
 	progress.changed.connect(skills.update_stats)
 	skills.update_stats()
-	_build_map()
-	for side in 2:
-		_gate(side,-1,SAFE_GATE,800,1800)
-		_gate(side,2,BASE_GATE,1150,300)
-		spawn(Kind.CORE,side,-1,Vector2(_mirror(side,390),1075))
-		for lane in 2:
-			_gate(side,lane,BASE_GATE,475 if lane == 0 else 1550,1050 if lane == 0 else 500)
-			for x in [635,925]:
-				var tower = spawn(Kind.TOWER,side,lane,Vector2(_mirror(side,x),FLOORS[lane]))
-				tower.outer = x == 925
-	for camp in JUNGLE:
-		spawn(Kind.NEUTRAL,2,-1,camp)
+	_setup_map()
 	if Music.has_meta("bot_teams"):
 		var bot_cfg: Dictionary = Music.get_meta("bot_teams")
 		Music.remove_meta("bot_teams")
 		_spawn_bots(bot_cfg.get("blue", []), bot_cfg.get("red", []))
 	send_wave()
+
+func _setup_map(populate := true) -> void:
+	_build_map()
+	for side in 2:
+		_gate(side,-1,SAFE_GATE,800,1800)
+		_gate(side,2,BASE_GATE,1150,300)
+		if populate:
+			spawn(Kind.CORE,side,-1,Vector2(_mirror(side,390),1075))
+		for lane in 2:
+			_gate(side,lane,BASE_GATE,475 if lane == 0 else 1550,1050 if lane == 0 else 500)
+			if not populate:
+				continue
+			for x in [635,925]:
+				var tower = spawn(Kind.TOWER,side,lane,Vector2(_mirror(side,x),FLOORS[lane]))
+				tower.outer = x == 925
+	if populate:
+		for camp in JUNGLE:
+			spawn(Kind.NEUTRAL,2,-1,camp)
 
 func _hero_index(roster: Array[HeroDefinition], kit: int) -> int:
 	for i in roster.size():
@@ -107,11 +115,15 @@ func _spawn_bots(blue_ids: Array, red_ids: Array) -> void:
 			var bot_skills := preload("res://scripts/systems/skills.gd").new()
 			bot_skills.name = "Skills"
 			bot_skills.training_mode = false
+			bot_skills.training_level = 1
 			combat.add_child(bot_skills)
 			body.add_child(preload("res://scripts/input/arena_bot.gd").new())
+			body.set_meta("bot_team", team)
+			body.set_meta("bot_lane", i % 2)
 			add_child(body)
 			combat._select(slot)
 			body.active = true
+			bots.append({"node": body, "team": team, "spawn": body.position, "respawn": 0.0})
 
 func _build_map() -> void:
 	for x in [-12, WIDTH+12]:
@@ -164,7 +176,7 @@ func _surface(x: float, y: float, width: float, rise: float, drop: bool, _fog :=
 		body.set_meta("jump_height",rise + rules.jump_clearance)
 	add_child(body)
 
-func at_base() -> bool:
+func at_base(_player = null) -> bool:
 	return not finished and respawn <= 0 and skills.hp > 0 and hero.position.x < SAFE_GATE
 
 func _interrupt() -> void:
@@ -319,21 +331,31 @@ func tower_covers(tower, point: Vector2) -> bool:
 	return tower.lane == int(point.y > 1100) and tower.position.distance_to(point) <= tower.reach and clear_path(tower.position, point)
 
 func can_attack(unit, enemy) -> bool:
-	if enemy == hero and (respawn > 0 or skills.hp <= 0 or protected(hero.position)):
+	var player := is_fighter(enemy)
+	if player and (not living(enemy) or protected(enemy.position)):
 		return false
-	if enemy != hero and (enemy.hp <= 0 or (enemy.kind == Kind.CORE and not open_core(enemy.team))):
+	if not player and (enemy.hp <= 0 or (enemy.kind == Kind.CORE and not open_core(enemy.team))):
 		return false
 	if not sees(unit.position,enemy.position):
 		return false
-	if unit.kind == Kind.TOWER and enemy == hero:
-		return tower_covers(unit, hero.position)
+	if unit.kind == Kind.TOWER and player:
+		return tower_covers(unit, enemy.position)
 	var start: Vector2 = unit.position
 	var end: Vector2 = enemy.position
 	return start.distance_to(end) <= unit.reach and clear_path(start, end)
 
+func players_in_world() -> Array:
+	return [hero]
+
+func is_fighter(body) -> bool:
+	return body == hero
+
+func living(_body) -> bool:
+	return respawn <= 0 and skills.hp > 0
+
 func find_target(unit):
 	if unit.team == 2:
-		return hero if can_attack(unit, hero) else null
+		return _nearest_hero(unit,null,INF)
 	if unit.retaliation > 0 and is_instance_valid(unit.focus) and can_attack(unit, unit.focus):
 		return unit.focus
 	var best = null
@@ -349,9 +371,18 @@ func find_target(unit):
 		if distance <= unit.reach and distance < score and can_attack(unit, enemy):
 			best = enemy
 			score = distance
-	if unit.team == 1 and (best == null or unit.kind != Kind.TOWER) and can_attack(unit, hero):
-		if best == null or unit.position.distance_to(hero.position) < score:
-			return hero
+	if best != null and unit.kind == Kind.TOWER:
+		return best
+	return _nearest_hero(unit,best,score)
+
+func _nearest_hero(unit,best,score: float):
+	for player in players_in_world():
+		if progress.teams[player] == unit.team or not can_attack(unit,player):
+			continue
+		var distance: float = unit.position.distance_to(player.position)
+		if distance < score:
+			best = player
+			score = distance
 	return best
 
 # Ponto de integração para duelos entre heróis, sem criar bots.
@@ -366,9 +397,12 @@ func hit(unit, enemy, amount: int) -> void:
 		return
 	if unit.kind == Kind.CORE:
 		amount = roundi(amount * core_factor(unit.team))
-	if enemy != hero:
+	if not is_fighter(enemy):
 		enemy.take_damage(amount, false)
 		return
+	_hit_player(enemy,amount)
+
+func _hit_player(_player,amount: int) -> void:
 	if protected(hero.position) or respawn > 0:
 		return
 	skills.receive_damage(amount)
@@ -379,25 +413,28 @@ func hit(unit, enemy, amount: int) -> void:
 		hero.process_mode = Node.PROCESS_MODE_DISABLED
 
 func slam(unit, point: Vector2) -> void:
-	for enemy in units.duplicate() + [hero]:
-		if enemy == hero:
-			if unit.team == 0:
+	for enemy in units.duplicate() + players_in_world():
+		if is_fighter(enemy):
+			if unit.team == progress.teams[enemy]:
 				continue
 		elif enemy.team != 1 - unit.team or enemy.kind >= Kind.TOWER:
 			continue
 		if point.distance_to(enemy.position) <= SLAM_RADIUS and can_attack(unit,enemy):
-			if enemy == hero:
-				hero.rooted = rules.root_duration
+			if is_fighter(enemy):
+				enemy.rooted = rules.root_duration
 			else:
 				enemy.restrain(rules.root_duration,0)
 			hit(unit,enemy,unit.power * 2)
 
-func _physics_process(delta: float) -> void:
+func update_camera() -> void:
 	var camera := $Hero/Camera2D as Camera2D
 	if Input.is_action_just_pressed("overview"):
 		overview = not overview
 	camera.zoom = Vector2.ONE * (minf(get_viewport_rect().size.x/WIDTH,get_viewport_rect().size.y/1880) if overview else 0.83)
 	camera.global_position = Vector2(1672,940) if overview else hero.position
+
+func _physics_process(delta: float) -> void:
+	update_camera()
 	if finished:
 		return
 	elapsed += delta
@@ -410,8 +447,43 @@ func _physics_process(delta: float) -> void:
 			hero.show()
 			hero.process_mode = Node.PROCESS_MODE_INHERIT
 	_return_home(delta)
+	for entry in bots:
+		var bot = entry.node
+		if not is_instance_valid(bot):
+			continue
+		if entry.respawn > 0.0:
+			entry.respawn -= delta
+			if entry.respawn <= 0.0:
+				bot.position = entry.spawn
+				bot.velocity = Vector2.ZERO
+				bot.stun = 0.0
+				bot.snare = 0.0
+				bot.pull_time = 0.0
+				var bs = bot.get_node("Combat/Skills")
+				bs.training_level = progress.level(entry.team)
+				bs.equip(bs.hero)
+				bs.hp = bs.maximum
+				bot.get_node("CollisionShape2D").set_deferred("disabled", false)
+				bot.show()
+				bot.active = true
+				bot.process_mode = Node.PROCESS_MODE_INHERIT
+		elif bot.hp <= 0:
+			var bs = bot.get_node("Combat/Skills")
+			bs.grab_target = null
+			bs.grab_time = 0.0
+			bs._end_rush()
+			bot.get_node("CollisionShape2D").set_deferred("disabled", true)
+			bot.hide()
+			bot.active = false
+			bot.process_mode = Node.PROCESS_MODE_DISABLED
+			entry.respawn = minf(progress.rules.return_cap, rules.respawn_delay + (progress.level(entry.team) - 1) * progress.rules.return_per_level)
+		else:
+			bot.get_node("Combat/Skills").training_level = progress.level(entry.team)
 	for unit in units:
 		unit.visible = sees(hero.position, unit.position)
+	step_waves(delta)
+
+func step_waves(delta: float) -> void:
 	for point in camps.keys():
 		camps[point] -= delta
 		if camps[point] <= 0:

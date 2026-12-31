@@ -17,7 +17,9 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [ ] M03 · Objetivos e acabamento de Neon Graveyard
 - [ ] M04 · Arte, áudio e desempenho
   - [x] M04-03 · Encerramento do teste gráfico com liberação do áudio.
-- [ ] M05 · Duelo local em rede implementado. Falta validar em PCs distintos e expandir para 3v3
+- [ ] M05 · Duelo e Neon Graveyard em rede local. Falta validar em computadores distintos.
+  - [x] M05-14 · Seleção de personagens e sorteio compartilhado na sala 3v3 sem bots.
+  - [x] M05-13 · Neon Graveyard privado 1v1, 2v2 e 3v3, retomada, visão por equipe e polimento de batalha.
   - [x] M05-12 · Reconexão do convidado e restauração dos efeitos do duelo privado em testes locais.
   - [x] M05-11 · Retorno à sala durante o duelo, ping no F3 e validação com duas instâncias no mesmo computador.
   - [x] M05-10 · Duas rodadas pela mesma conexão local em tests/lobby_pair.gd.
@@ -26,7 +28,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 
 ## Situação em 31/12/2026
 
-v0.0.10 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa a arena de eliminação. Escolha com T e confirme com W. O modo [Sala privada](NET_PLAN.md) permite duelo em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.13 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa a arena de eliminação. Escolha com T e confirme com W. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 

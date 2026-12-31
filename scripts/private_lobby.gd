@@ -17,6 +17,11 @@ var is_ready := false
 var root_box := VBoxContainer.new()
 var start := Button.new()
 var duel
+var map_link := preload("res://scripts/systems/map_session.gd").new()
+var mode := OptionButton.new()
+var draft := preload("res://scripts/online_select.gd").new()
+var draw_time := 0.0
+var choosing := false
 # O endereço de rede continua válido enquanto houver uma sala, mesmo sem arena.
 var match_link := preload("res://scripts/systems/private_duel.gd").new()
 var round_id := 0
@@ -32,14 +37,22 @@ func _ready() -> void:
 	add_child(session)
 	match_link.name = "Match"
 	add_child(match_link)
+	map_link.name = "Graveyard"
+	add_child(map_link)
 	match_link.completed.connect(_return_room)
 	multiplayer.connected_to_server.connect(_connected)
 	multiplayer.connection_failed.connect(_lost)
 	multiplayer.server_disconnected.connect(_lost)
 	session.lobby_updated.connect(_refresh)
-	root_box.position = Vector2(78, 90)
+	var preview := preload("res://scripts/room_preview.gd").new()
+	preview.name = "Teams"
+	preview.position = Vector2(643,62)
+	add_child(preview)
+	preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root_box.visibility_changed.connect(func(): preview.visible = root_box.visible)
+	root_box.position = Vector2(60, 46)
 	root_box.custom_minimum_size = Vector2(460, 480)
-	root_box.add_theme_constant_override("separation", 12)
+	root_box.add_theme_constant_override("separation", 8)
 	add_child(root_box)
 
 	var title := Label.new()
@@ -72,9 +85,20 @@ func _ready() -> void:
 	action_row.add_child(join_btn)
 	root_box.add_child(action_row)
 
+	mode.add_item("Duelo • 1 contra 1")
+	mode.add_item("Neon Graveyard • 1v1, 2v2 ou 3v3")
+	mode.add_item("3v3 • Seis jogadores, sem bots")
+	mode.select(2)
+	mode.item_selected.connect(_mode_changed)
+	root_box.add_child(mode)
+
 	hero_btn = Button.new()
 	hero_btn.text = "Herói: " + HEROES[hero_idx]
-	hero_btn.pressed.connect(_on_cycle_hero)
+	hero_btn.pressed.connect(func():
+		if session.map_mode and session.players.has(local_token):
+			_show_draft()
+		else:
+			_on_cycle_hero())
 	root_box.add_child(hero_btn)
 
 	ready_btn = Button.new()
@@ -94,16 +118,37 @@ func _ready() -> void:
 	roster_label = Label.new()
 	roster_label.text = "Jogadores na sala: 0"
 	root_box.add_child(roster_label)
+	roster_label.hide()
 
 	var back_btn := Button.new()
 	back_btn.text = "Voltar ao menu"
 	back_btn.pressed.connect(_on_back)
 	root_box.add_child(back_btn)
 
+	draft.hide()
+	add_child(draft)
+	draft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	host_btn.grab_focus()
+	_refresh()
+
+func _show_draft() -> void:
+	root_box.hide()
+	draft.show()
+	draft.sync()
+	draft.hero_buttons[hero_idx].grab_focus()
 
 func _port() -> int:
 	return clampi(int(port_input.text), 1024, 65535)
+
+func _mode_changed(index: int) -> void:
+	$Teams.queue_redraw()
+	if duel or not session.peer or not multiplayer.is_server():
+		return
+	session.map_mode = index!=0
+	session.full_team = index==2
+	for p in session.players.values():
+		p.ready = false
+	session.broadcast_lobby()
 
 func _on_host() -> void:
 	retry_left = 0
@@ -111,6 +156,8 @@ func _on_host() -> void:
 	if err != OK:
 		status_label.text = "Falha ao abrir porta %d (erro %d)." % [_port(), err]
 		return
+	session.map_mode = mode.selected!=0
+	session.full_team = mode.selected==2
 	local_token = "host_1"
 	session.register_player(1, local_token, 0, hero_idx)
 	is_ready = false
@@ -137,7 +184,7 @@ func _connected() -> void:
 	status_label.text = "Conectado. Aguardando confirmação da sala."
 
 func _lost() -> void:
-	if duel and not duel.arena.over:
+	if duel and not (duel.arena.finished if duel==map_link else duel.arena.over):
 		retry_left = recovery_seconds
 	retry_delay = 1.0
 	retry_attempt = false
@@ -149,6 +196,11 @@ func _lost() -> void:
 	_refresh()
 
 func _process(delta: float) -> void:
+	if draw_time>0 and not duel:
+		draw_time = maxf(0,draw_time-delta)
+		if draw_time<=0 and session.drawn_map>=0 and session.all_ready() and multiplayer.is_server():
+			round_id += 1
+			map_link.launch(round_id)
 	if retry_left > 0:
 		retry_left = maxf(0,retry_left-delta)
 		retry_delay -= delta
@@ -161,7 +213,7 @@ func _process(delta: float) -> void:
 			_on_join(true)
 		else:
 			status_label.text = "Conexão interrompida. Reconectando… %d s" % ceili(retry_left)
-	if duel and duel.waiting and multiplayer.is_server():
+	if duel==match_link and duel.waiting and multiplayer.is_server():
 		duel.time_left -= delta
 		duel.arena.get_node("Canvas/Help").text = "Duelo pausado • Aguardando reconexão por %d s • Esc para voltar" % maxi(0,ceili(duel.time_left))
 		if duel.time_left <= 0:
@@ -195,6 +247,11 @@ func _on_toggle_ready() -> void:
 
 func _start() -> void:
 	if start.disabled or duel or not multiplayer.is_server():
+		return
+	if session.map_mode:
+		session.drawn_map = randi_range(0,draft.MAPS.size()-1)
+		draw_time = 1.5
+		session.broadcast_lobby()
 		return
 	for p in session.players.values():
 		if p.peer_id!=1:
@@ -249,7 +306,7 @@ func leave_round() -> void:
 
 @rpc("any_peer","reliable")
 func _request_return(match_id: int) -> void:
-	if multiplayer.is_server() and duel and match_id == round_id and multiplayer.get_remote_sender_id() == duel.remote_id:
+	if multiplayer.is_server() and duel and match_id == round_id and session.peer_to_token.has(multiplayer.get_remote_sender_id()):
 		_return_room()
 
 func _return_room() -> void:
@@ -261,6 +318,10 @@ func _return_room() -> void:
 			session.players.erase(token)
 		else:
 			session.players[token].ready = false
+	var n := 0
+	for p in session.players.values():
+		p.team = n%2
+		n += 1
 	_clear_match.rpc()
 	session.broadcast_lobby()
 
@@ -270,6 +331,10 @@ func _clear_match() -> void:
 		duel.clear_round()
 		duel = null
 	session.in_match = false
+	session.drawn_map = -1
+	draw_time = 0
+	draft.hide()
+	choosing = false
 	root_box.show()
 	hero_btn.grab_focus()
 
@@ -282,17 +347,49 @@ func _on_back() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/home.tscn")
 
 func _refresh() -> void:
+	if duel==map_link and multiplayer.is_server():
+		map_link.refresh_peers()
+		return
 	if duel and multiplayer.is_server() and (duel.waiting or not session.all_ready()):
 		_recover_guest()
 		return
-	start.disabled = not (session.peer and multiplayer.is_server() and session.players.size()==2 and session.all_ready())
+	if duel:
+		return
+	var count := session.players.size()
+	mode.disabled = session.peer!=null and not multiplayer.is_server()
+	if session.peer:
+		mode.select(2 if session.full_team else int(session.map_mode))
+	var balanced := count in [2,4,6] if session.map_mode else count==2
+	if session.full_team:
+		balanced = count==6
+	if session.drawn_map<0:
+		draw_time = 0
+	start.disabled = session.drawn_map>=0 or not (session.peer and multiplayer.is_server() and balanced and session.all_ready())
+	start.text = "Sortear mapa e jogar" if session.map_mode else "Iniciar duelo 1×1"
 	if session.players.has(local_token):
 		retry_left = 0
 		retry_attempt = false
 		hero_idx = session.players[local_token].hero
 		is_ready = session.players[local_token].ready
-		status_label.text = "Todos prontos • duelo disponível com dois jogadores" if session.all_ready() else "Escolha o herói e confirme."
-	hero_btn.text = "Herói: " + HEROES[hero_idx]
+		status_label.text = "Escolha o herói e confirme."
+		if not balanced:
+			status_label.text = "Mapa para 2, 4 ou 6 jogadores." if session.map_mode else "Duelo para 2 jogadores."
+		elif session.all_ready():
+			status_label.text = "Todos prontos • o anfitrião pode iniciar."
+	var can_choose := session.map_mode and session.players.has(local_token)
+	if can_choose:
+		if not choosing or session.drawn_map>=0:
+			_show_draft()
+		else:
+			draft.sync()
+		if session.full_team and count<6:
+			status_label.text = "Aguardando seis jogadores • %d/6" % count
+	else:
+		draft.hide()
+		root_box.show()
+	choosing = can_choose
+	hero_btn.text = ("Escolher herói • " if can_choose else "Herói: ") + HEROES[hero_idx]
+	ready_btn.visible = not can_choose
 	ready_btn.text = "Cancelar prontidão" if is_ready else "Confirmar prontidão"
 	var lines := PackedStringArray(["Jogadores na sala: %d" % session.players.size()])
 	for token in session.players:
@@ -304,3 +401,4 @@ func _refresh() -> void:
 			state = "desconectado"
 		lines.append("• %s  (%s)  —  %s  [%s]" % ["Você" if token==local_token else "J%d"%lines.size(), team_name, h_name, state])
 	roster_label.text = "\n".join(lines)
+	$Teams.queue_redraw()

@@ -5,7 +5,7 @@ const MODES := [
 	["Treino livre", "Experimente os heróis e suas habilidades no nível 12.", "res://scenes/main.tscn"],
 	["Duelo local", "Teclado e mouse contra controle. Tela compartilhada.", "res://scenes/maps/duel.tscn"],
 	["3v3 contra bots", "Escolha seu herói, sorteie o mapa e jogue em Neon Graveyard.", "res://scenes/ui/bots_select.tscn"],
-	["Sala privada · Teste", "Duelo 1×1 experimental em rede local de confiança.", "res://scenes/ui/private_lobby.tscn"],
+	["Sala privada · 3v3", "Entre pelo IP do anfitrião. Escolha seu herói e jogue sem bots.", "res://scenes/ui/private_lobby.tscn"],
 	["Arena 3v3 · Experimental", "Um teclado e cinco controles. Sem bots.", "res://scenes/maps/teams.tscn"]
 ]
 

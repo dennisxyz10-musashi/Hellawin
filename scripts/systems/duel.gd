@@ -40,6 +40,9 @@ func _ready() -> void:
 	_floor(Vector2(872,438),Vector2(280,16),true)
 	_floor(Vector2(576,308),Vector2(300,16),true)
 	if teams_mode:
+		var strip := preload("res://scripts/squad_strip.gd").new()
+		strip.name = "Squads"
+		$Canvas.add_child(strip)
 		for i in 6:
 			var x := 118 + i*138 if i<3 else 1034 - (i-3)*138
 			var actor = _fighter(x,"key_" if i==0 else "pad%d_" % (i-1),i)
@@ -65,6 +68,8 @@ func _ready() -> void:
 	$Canvas/Help.text = "J1   T para trocar, W para confirmar     •     J2   Direcional → para trocar, A para confirmar"
 
 func attach_bot(actor) -> void:
+	actor.add_to_group("no_reticle")
+	actor.get_node("Combat").queue_redraw()
 	actor.get_node("LocalInput").set_physics_process(false)
 	actor.get_node("Combat/Input").set_physics_process(false)
 	actor.add_child(preload("res://scripts/input/arena_bot.gd").new())
@@ -83,7 +88,16 @@ func _floor(point: Vector2, size: Vector2, one_way := false) -> void:
 	var rect := ColorRect.new()
 	rect.position = -size/2
 	rect.size = size
-	rect.color = Color("14887d") if one_way else Color("382b51")
+	rect.color = Color("281e3f") if one_way else Color("21182f")
+	if size.x>50:
+		var edge := Color("77edeb") if point.x<500 else (Color("ff728e") if point.x>650 else Color("ffbf63"))
+		for j in 3:
+			var line := ColorRect.new()
+			line.position.y = [0,3,9][j]
+			line.size = Vector2(size.x,[3,6,2][j])
+			line.color = Color(edge,[0.95,0.26,0.45][j])
+			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			rect.add_child(line)
 	floor_body.add_child(rect)
 
 func _fighter(x: float, prefix: String, slot: int):
@@ -114,12 +128,26 @@ func opponent(actor):
 	return red if actor == blue else blue
 
 func _draw() -> void:
-	draw_circle(Vector2(576,235),105,Color("41213d"))
-	draw_circle(Vector2(576,235),92,Color("cd6348"))
+	draw_rect(Rect2(0,0,1152,648),Color("110e23"))
+	for i in 16:
+		draw_circle(Vector2(576,226),380-i*17,Color(0.85,0.28,0.38,0.019))
+	for i in 80:
+		draw_circle(Vector2((i*79)%1152,65+(i*131)%280),0.65+i%3*0.3,Color("cd92ff88"))
+	draw_circle(Vector2(576,235),105,Color("582438"))
+	draw_circle(Vector2(576,235),92,Color("e77550"))
+	draw_circle(Vector2(576,235),86,Color("ff995c"))
+	for side in [-1,1]:
+		draw_colored_polygon(PackedVector2Array([Vector2(576+side*58,196),Vector2(576+side*10,226),Vector2(576+side*41,224)]),Color("692544"))
+	var grin := PackedVector2Array()
+	for i in 11:
+		grin.append(Vector2(516+i*12,261-0.65*pow(i-5,2)+9*(i%2)))
+	draw_polyline(grin,Color("692544"),6,true)
 	for i in 34:
 		var h := 75 + (i*67)%154
 		var p := Vector2(i*35,560-h)
 		draw_rect(Rect2(p,Vector2(33,h)),Color("251c3b"))
+		for j in 4:
+			draw_rect(Rect2(p+Vector2(6+j%2*13,12+floorf(j/2.0)*21),Vector2(5,11)),Color("d9747440") if i%3 else Color("89bef94f"))
 		draw_line(p+Vector2(16,-22),p+Vector2(16,0),Color("251c3b"),4)
 		draw_line(p+Vector2(9,-16),p+Vector2(23,-16),Color("251c3b"),4)
 
@@ -203,10 +231,9 @@ func _teams_step() -> void:
 						_next_available(other)
 		for actor in fighters:
 			actor.get_node("Body").color = actor.get_node("Combat").definition.color
-		$Canvas/Status.text = "ARENA 3v3    /    %d de 6 prontos    •    %d controles conectados" % [
-			confirmed.size(),Input.get_connected_joypads().size()]
+		$Canvas/Status.text = "3v3   •   %d / 6 prontos" % confirmed.size()
 		if bots_mode:
-			$Canvas/Status.text = "ARENA 3v3    /    J1 + dois bots contra três bots"
+			$Canvas/Status.text = "3v3   •   Treino com bots"
 			if confirmed.has(fighters[0]):
 				for bot in fighters.slice(1):
 					confirmed[bot] = true

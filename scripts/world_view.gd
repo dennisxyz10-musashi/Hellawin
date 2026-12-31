@@ -23,6 +23,10 @@ func _notice(text: String) -> void:
 
 func _process(delta: float) -> void:
 	timer -= delta
+	var network := world.has_method("trade")
+	var team: int = world.progress.local_team
+	if network and world.paused_for_peer:
+		return
 	var hero: HeroDefinition = skills.hero
 	var progress = world.progress
 	world.hero.get_node("Body").color = hero.color
@@ -34,7 +38,7 @@ func _process(delta: float) -> void:
 		if i == 2 and progress.level() < 12:
 			state = "Nv. 12"
 		slots.append(["Q", "E", "Espaço"][i] + "  " + state)
-	var xp := "MÁX" if progress.level() == 15 else "%d/%d XP" % [progress.xp[0] % progress.rules.xp_step, progress.rules.xp_step]
+	var xp := "MÁX" if progress.level() == 15 else "%d/%d XP" % [progress.xp[team] % progress.rules.xp_step, progress.rules.xp_step]
 	$Info.text = "Nv. %d   %s   •   %d Gold   •   F / View  %s     |     " % [
 		progress.level(), xp, progress.wallets[world.hero], "Talento disponível!" if progress.next_choice() else "Loja"]
 	$Info.text += "Onda %d  ·  %ds    |    Azuis %d   •   Vermelhas ↑ %d  ↓ %d" % [
@@ -51,6 +55,8 @@ func _process(delta: float) -> void:
 		gear.append(item.title)
 	$Loadout.text = "%s    %d / %d HP    •    Ataque %s    •    %s    •    T  Trocar" % [
 		hero.hero_name,skills.hp,skills.maximum,attack,"     ".join(slots)]
+	if network:
+		$Loadout.text = $Loadout.text.replace("T  Trocar","Azul" if team==0 else "Vermelho")
 	$Loadout.text += "\n%s    •    Talentos %d / 4    •    %s" % [
 		hero.passive + (" • "+skills.extra.ELEMENTS[skills.extra.head] if hero.kit==HeroDefinition.Kit.CERBERUS else ""),progress.talents.size(),"Sem equipamentos" if gear.is_empty() else "  /  ".join(gear)]
 	$Boss.text = ""
@@ -59,8 +65,10 @@ func _process(delta: float) -> void:
 			$Boss.text = "%s   •   %d / %d HP   •   %d torres" % [
 				"Guardião" if unit.team == 0 else "Coveiro",unit.hp,unit.max_hp,world.towers(unit.team)]
 	$Hint.text = "Troque de rota perto das torres   •   M / R3   Visão geral"
-	if world.open_core(1):
+	if world.open_core(1-team):
 		$Hint.text = "Rota aberta! Derrote o Coveiro na base vermelha. Proteção das torres restantes: +%d%%" % roundi((world.core_factor(1)-1)*100)
+		if team==1:
+			$Hint.text = "Rota aberta! Derrote o Guardião na base azul."
 	if absf(world.hero.position.x - world.WIDTH/2) < 380 and absf(world.hero.position.y-1296)<105:
 		$Hint.text = "Caverna   •   %d XP e %d Gold por criatura   •   Retorno em %d s" % [
 			progress.rules.neutral_xp,progress.rules.neutral_gold,world.rules.neutral_return]
@@ -87,13 +95,15 @@ func _process(delta: float) -> void:
 			$Result.add_theme_font_size_override("font_size",23)
 			$Result.add_theme_constant_override("outline_size",1)
 			$Result.add_theme_constant_override("line_spacing",14)
-			$Summary/Heading.modulate = Color("6cecff") if world.winner==0 else Color("ff8998")
+			$Summary/Heading.modulate = Color("6cecff") if world.winner == team else Color("ff8998")
 		$Hint.text = "Partida encerrada"
 		var breach := _clock(world.opened_at) if world.opened_at >= 0 else "—"
 		$Result.text = "%s    •    %s    •    Nível %d\n" % [
-			"Vitória!" if world.winner == 0 else "Derrota",_clock(world.elapsed),progress.level()]
-		$Result.text += "Torres derrubadas   %d / 4     •     Primeira rota aberta   %s\n" % [4-world.towers(1),breach]
+			"Vitória!" if world.winner == team else "Derrota",_clock(world.elapsed),progress.level()]
+		$Result.text += "Torres derrubadas   %d / 4     •     Primeira rota aberta   %s\n" % [4-world.towers(1-team),breach]
 		$Result.text += "Últimos golpes   %d tropas   /   %d neutros     •     Mortes   %d" % [
 			world.last_hits,world.jungle_kills,world.deaths]
-		if Input.is_action_just_pressed("restart_map"):
+		if network:
+			$Hint.text = "Partida encerrada • Voltando à sala"
+		elif Input.is_action_just_pressed("restart_map"):
 			get_tree().reload_current_scene()

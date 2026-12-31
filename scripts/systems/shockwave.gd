@@ -14,6 +14,7 @@ var deal: Callable
 var control: Callable
 
 func launch(actor: CharacterBody2D, aim: Vector2, ability: AbilityDefinition, power: int, hit: Callable, duration: Callable) -> void:
+	set_meta("caster",actor.global_position)
 	deal = hit
 	control = duration
 	skill = ability

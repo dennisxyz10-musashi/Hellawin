@@ -163,7 +163,8 @@ func _input(event: InputEvent) -> void:
 		if visible:
 			_close()
 		elif world.at_base() and not get_tree().paused:
-			get_tree().paused = true
+			if not world.has_method("trade"):
+				get_tree().paused = true
 			if not bag.active(bag.CATALOG[selection]):
 				selection = 0
 			show()
@@ -195,7 +196,10 @@ func _slot(index: int) -> void:
 		_select(bag.CATALOG.find(bag.slots[index]))
 
 func _buy() -> void:
-	progress.buy(world.hero,selection)
+	if world.has_method("trade"):
+		world.link.order(0,selection,0)
+	else:
+		progress.buy(world.hero,selection)
 	_refresh()
 	_focus_selection()
 
@@ -215,7 +219,10 @@ func _cancel_sale() -> void:
 
 func _sell() -> void:
 	if pending and visible:
-		progress.sell(world.hero,pending)
+		if world.has_method("trade"):
+			world.link.order(1,bag.CATALOG.find(pending),0)
+		else:
+			progress.sell(world.hero,pending)
 		if not bag.active(pending):
 			selection = 0
 	pending = null
@@ -223,7 +230,10 @@ func _sell() -> void:
 	_focus_selection()
 
 func _choose(index: int) -> void:
-	progress.choose(progress.next_choice(),index)
+	if world.has_method("trade"):
+		world.link.order(2,index,progress.next_choice())
+	else:
+		progress.choose(progress.next_choice(),index)
 	_refresh()
 	_focus_selection()
 

@@ -20,9 +20,12 @@ var fade_left := 0.09
 
 func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 		on_hit: Callable, skill: AbilityDefinition = null, piercing := false) -> void:
+	set_meta("caster",actor.global_position)
 	excluded.append(actor.get_rid())
 	if actor.is_in_group("duelists"):
 		mask = 1 | (64 if actor.collision_layer == 4 else 4)
+		if actor.is_in_group("map_fighters"):
+			mask |= 128 | 8 | 32
 	impact = on_hit
 	pierces = piercing
 	tornado = skill != null and definition.kit == HeroDefinition.Kit.SACI

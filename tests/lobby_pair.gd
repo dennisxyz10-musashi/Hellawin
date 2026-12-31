@@ -33,6 +33,7 @@ func effect(guest, script):
 func run() -> void:
 	var a = lobby("Host")
 	var b = lobby("Client")
+	a.mode.select(0)
 	a._on_host()
 	b._on_join()
 	await wait_for(func(): return a.session.players.size()==2 and b.session.players.size()==2 and b.hero_idx==1,"registro e escolha única")

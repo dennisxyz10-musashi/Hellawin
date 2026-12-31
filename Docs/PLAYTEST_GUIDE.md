@@ -24,7 +24,7 @@ Guia prático para validar as pendências humanas e de hardware em [TAREFAS.md](
 
 - **Verificar em 1–2 partidas completas de `Neon Graveyard`:**
   - Duração total (meta: **15–25 min**).
-  - Defesa das torres (dano `2.5×` + splash `30%` em `96 px` contra creeps) e teto global de autoataque (`310 px`).
+  - Defesa das torres (dano `2.5×` + splash `30%` em `38 px` contra creeps) e teto global de autoataque (`310 px`).
   - Evento *Blood Moon* (legibilidade do aviso no HUD e impacto do +30% mágico).
   - Leitura limpa do cenário sem linhas de guia e acesso às passagens de troca de lane.
   - Sensação dos 24 itens exclusivos e kits (incluindo novo ult do Saci e agarrão de 2 s do Frank).
@@ -42,3 +42,11 @@ Guia prático para validar as pendências humanas e de hardware em [TAREFAS.md](
   7. Restabeleça a conexão antes do fim da contagem de 30 s. Aguarde a reconexão automática sem fechar a sala. Confira o número da rodada no F3, a vida e as recargas. Ande e ataque com o convidado. Confirme que nenhum golpe é contado duas vezes.
   8. Compare a direção da investida de Lycan, a lança de Vesper, a onda de Frank, as bombas e as minas de Jack nas duas telas. Observe se o desenho desaparece ao terminar o efeito.
   9. Em outra rodada, deixe o prazo terminar. O anfitrião deve voltar à sala com a vaga livre. Esc durante a partida é saída voluntária e encerra a rodada sem reconexão.
+
+## 5. Neon Graveyard em rede privada
+
+1. Use a v0.0.13 em todos os computadores. Em Sala privada, use o padrão 3v3 com seis pessoas. Para testar com dois ou quatro participantes, escolha Neon Graveyard no seletor antes de criar a sala. Conecte os convidados pelo IP local do anfitrião.
+2. Confira a distribuição alternada, escolha um retrato e confirme o herói. Quando todos confirmarem, o anfitrião usa **Sortear mapa e jogar**. Verifique que todas as telas mostram o mesmo mapa e os seis heróis escolhidos. Verifique a câmera de cada jogador e as barras dos aliados no 3v3.
+3. Abra a loja com F na base. Confira se uma compra altera apenas o inventário e ouro do comprador e se o restante da partida continua. Fora da base, segure F por três segundos sem tomar dano.
+4. Confira XP por equipe, visão de aliados na ponte e ocultação dos adversários na névoa. Teste a interrupção da rede do convidado conforme a seção 4 e compare inventário, posições e vida após o retorno.
+5. Derrube as duas torres da mesma rota e o Coveiro. Confira o vencedor em todas as telas e o retorno à sala após oito segundos. Anote latência, travamentos e diferenças entre as telas.

@@ -86,6 +86,8 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
 		return
 	if scene.name=="PrivateLobby" and scene.duel:
+		if scene.duel==scene.map_link and scene.duel.arena.get_node("Display/BuildMenu").visible:
+			return
 		scene.leave_round()
 		get_viewport().set_input_as_handled()
 		return

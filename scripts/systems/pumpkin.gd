@@ -16,6 +16,7 @@ var burst := false
 var mask := 1|4|8|32
 
 func launch(skills, type: Mode, offset: Vector2) -> void:
+	set_meta("caster",skills.global_position)
 	source = skills
 	generation = source.generation
 	mode = type
@@ -26,6 +27,8 @@ func launch(skills, type: Mode, offset: Vector2) -> void:
 	var hero: HeroDefinition = source.hero
 	if source.actor.is_in_group("duelists"):
 		mask = 1 | (64 if source.actor.collision_layer==4 else 4)
+		if source.actor.is_in_group("map_fighters"):
+			mask |= 128 | 8 | 32
 	if mode==Mode.BASIC:
 		hit = source.basic_impact()
 		radius = hero.bomb_radius

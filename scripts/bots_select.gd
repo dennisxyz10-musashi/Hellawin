@@ -26,6 +26,7 @@ var teams_label: Label
 var map_status: Label
 var confirm_btn: Button
 var launching := false
+var online := false
 
 func _ready() -> void:
 	for path in HERO_PATHS:
@@ -33,9 +34,10 @@ func _ready() -> void:
 		if res:
 			roster.append(res)
 	_build_ui()
-	_roll_bots()
+	if not online:
+		_roll_bots()
 	_select(0)
-	if not hero_buttons.is_empty():
+	if not online and not hero_buttons.is_empty():
 		hero_buttons[0].grab_focus()
 
 func _panel(rect: Rect2, border: Color) -> Panel:
@@ -55,6 +57,8 @@ func _build_ui() -> void:
 	var header := Label.new()
 	header.position = Vector2(48, 26)
 	header.text = "HELLAWIN   •   3v3 CONTRA BOTS   —   SELEÇÃO DE HERÓI"
+	if online:
+		header.text = "HELLAWIN   /   SALA PRIVADA     •     ESCOLHA SEU HERÓI"
 	header.add_theme_font_size_override("font_size", 24)
 	header.modulate = Color("ffab55")
 	add_child(header)
@@ -80,8 +84,20 @@ func _build_ui() -> void:
 		btn.custom_minimum_size = Vector2(104, 86)
 		btn.text = h.hero_name
 		btn.add_theme_font_size_override("font_size", 15)
-		btn.pressed.connect(_select.bind(i))
-		btn.focus_entered.connect(_select.bind(i))
+		btn.pressed.connect(_choose.bind(i))
+		if not online:
+			btn.focus_entered.connect(_select.bind(i))
+		else:
+			var kit: Array = preload("res://scripts/hero_visual.gd").SPRITES[h.kit]
+			var cell: Vector2 = kit[0].get_size()/Vector2(kit[1])
+			var portrait := AtlasTexture.new()
+			portrait.atlas = kit[0]
+			portrait.region = Rect2(Vector2(kit[3]*cell.x,0),cell)
+			btn.icon = portrait
+			btn.expand_icon = true
+			btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			btn.add_theme_constant_override("icon_max_width",52)
 		grid.add_child(btn)
 		hero_buttons.append(btn)
 
@@ -104,6 +120,8 @@ func _build_ui() -> void:
 	var team_title := Label.new()
 	team_title.position = Vector2(816, 94)
 	team_title.text = "EQUIPES 3v3  •  SEM REPETIÇÃO"
+	if online:
+		team_title.text = "EQUIPES   /   SEM BOTS"
 	team_title.add_theme_font_size_override("font_size", 15)
 	team_title.modulate = Color("a4edff")
 	add_child(team_title)
@@ -123,6 +141,7 @@ func _build_ui() -> void:
 		_refresh_teams()
 	)
 	add_child(reroll)
+	reroll.visible = not online
 
 	map_status = Label.new()
 	map_status.position = Vector2(48, 536)
@@ -144,8 +163,14 @@ func _build_ui() -> void:
 	back.position = Vector2(978, 534)
 	back.size = Vector2(126, 50)
 	back.text = "Voltar"
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/home.tscn"))
+	back.pressed.connect(_back)
 	add_child(back)
+
+func _back() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/home.tscn")
+
+func _choose(index: int) -> void:
+	_select(index)
 
 func _select(index: int) -> void:
 	if launching or index < 0 or index >= roster.size():
@@ -207,9 +232,9 @@ func _start_match() -> void:
 		await get_tree().create_timer(0.14).timeout
 	var chosen: Array = MAPS[randi() % MAPS.size()]
 	map_status.text = "MAPA SORTEADO: %s — %s" % [chosen[0], chosen[1]]
-	Music.set_meta("selected_hero", roster[selected].kit)
+	get_node("/root/Music").set_meta("selected_hero", roster[selected].kit)
 	var kit_for := func(index: int): return roster[index].kit
-	Music.set_meta("bot_teams", {"blue": blue_bots.map(kit_for), "red": red_bots.map(kit_for)})
+	get_node("/root/Music").set_meta("bot_teams", {"blue": blue_bots.map(kit_for), "red": red_bots.map(kit_for)})
 	await get_tree().create_timer(0.65).timeout
 	get_tree().change_scene_to_file(chosen[2])
 

@@ -21,6 +21,7 @@ const METAL := Color("8387aa")
 var hit := 0.0
 var was_air := false
 var landing := 0.0
+var dust := 0.0
 var phase := 0.0
 var prev_remaining := 0.0
 var prev_buff := 0.0
@@ -68,7 +69,9 @@ func _process(delta: float) -> void:
 	elif absf(actor.velocity.x) > 10.0:
 		scale.x = signf(actor.velocity.x)
 	hit = maxf(0,hit-delta)
+	dust = maxf(0,dust-delta)
 	if was_air and _grounded():
+		dust = 0.23
 		landing = 0.12
 	was_air = not _grounded()
 	landing = maxf(0,landing-delta)
@@ -94,6 +97,19 @@ func _poly(points: Array, tint: Color) -> void:
 	vertices.append(vertices[0])
 	draw_polyline(vertices,INK,1.5,true)
 
+func _impact() -> void:
+	if hit>0:
+		var t := 1.0-hit/0.16
+		for i in 7:
+			var d := Vector2.from_angle(i*TAU/7.0+0.25)
+			var tip := Vector2(0,-6)+d*(19+sqrt(t)*(17+4*(i%3)))
+			draw_line(tip-d*12*(1-t),tip,Color(1,0.83,0.42,1-t),2.5,true)
+	if dust>0:
+		var t := 1.0-dust/0.23
+		for i in 6:
+			var x := (1 if i%2 else -1)*(9+t*(14+3*i))
+			draw_circle(Vector2(x,21-t*(5+2*(i%3))),3.2-t*2.0,Color(0.82,0.73,1,0.58*(1-t)))
+
 func _draw() -> void:
 	if not combat:
 		return
@@ -111,27 +127,43 @@ func _draw() -> void:
 			frame = cfg[4] if actor.velocity.y<0 else total-1
 		elif moving:
 			frame = int(phase) % total
-		if attack_anim>0:
-			frame = int((1-attack_anim/0.16)*total)%total
-		if cast_anim>0:
-			frame = (total-1)-int(cast_anim/0.28*(total-1))
+		var attack := clampf(1-attack_anim/0.16,0,1)
+		var cast := clampf(1-cast_anim/0.28,0,1)
+		# A corrida continua por baixo do golpe. A pose segue a mira.
+		var melee: bool = combat.definition.projectile_speed<=0
+		var swing := sin(PI*pow(attack,0.65))
+		var release := sin(PI*cast)
+		var aim := Vector2(combat.aim.x*signf(scale.x),combat.aim.y).normalized()
 		var cell := sheet.get_size() / Vector2(grid)
 		var region := Rect2(Vector2((frame % grid.x) * cell.x, (frame / grid.x) * cell.y), cell)
 		var bob := 0.0 if kit == Kit.VESPER else (-absf(sin(phase * 1.15)) * 2.0 if moving and _grounded() else 0.0)
 		if kit==Kit.BANSHEE:
 			bob += sin(phase)*3.0
 		var lean := 0.0 if kit == Kit.VESPER else (0.03 * sin(phase) if moving and _grounded() else 0.0)
-		var lunge := 6.0 * (attack_anim / 0.16)
-		var sx := 1.0 + 0.10 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
-		var sy := 1.0 - 0.07 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
+		var lunge := (8.0 if melee else -4.0)*swing
+		lean += (0.13 if melee else -0.09)*swing-0.07*release
+		var sx := 1.0 + 0.08*swing-0.04*release
+		var sy := 1.0 - 0.05*swing+0.06*release
+		if _grounded():
+			draw_set_transform(Vector2(0,20),0,Vector2(1,0.22))
+			draw_circle(Vector2.ZERO,21,Color("0c061575"))
+			draw_set_transform(Vector2.ZERO)
 		var modulate_tint := Color.WHITE.lerp(combat.definition.color.lightened(0.35), cast_anim / 0.28 * 0.55)
-		draw_set_transform(Vector2(lunge, bob), lean, Vector2(sx, sy))
+		draw_set_transform(aim*lunge+Vector2(0,bob-2*release), lean, Vector2(sx, sy))
 		draw_texture_rect_region(sheet, cfg[2], region, modulate_tint)
 		draw_set_transform(Vector2.ZERO)
-		if attack_anim > 0.0:
-			var a := attack_anim / 0.16
+		_impact()
+		if attack_anim>0:
 			var c: Color = combat.definition.color
-			draw_arc(Vector2(18, -4), 16.0 + (1.0 - a) * 10.0, -0.9, 0.9, 12, Color(c.r, c.g, c.b, a * 0.85), 3.0)
+			var angle := aim.angle()
+			if melee:
+				var tip := angle-1.05+attack*2.65
+				for i in 3:
+					draw_arc(Vector2(0,-4),33-i*3,tip-1.27+i*0.21,tip,18,Color(c.lightened(0.5),swing*(0.94-i*0.27)),2.3,true)
+			else:
+				var muzzle := Vector2(0,-5)+aim*32
+				for i in [-1,0,1]:
+					draw_line(muzzle,muzzle+aim.rotated(i*0.53)*(15-abs(i)*6)*swing,Color(c.lightened(0.55),swing),2,true)
 		if cast_anim > 0.0:
 			var ca := cast_anim / 0.28
 			var c: Color = combat.definition.color
