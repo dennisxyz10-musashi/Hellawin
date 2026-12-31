@@ -8,8 +8,8 @@ const HERO_PATHS := [
 	"res://data/heroes/phantom.tres",
 	"res://data/heroes/ankh.tres",
 	"res://data/heroes/banshee.tres",
-	"res://data/heroes/jack.tres",
 	"res://data/heroes/cerberus.tres",
+	"res://data/heroes/jack.tres",
 ]
 const MAPS := [
 	["Neon Graveyard", "Duas rotas, névoa nas pontes, Blood Moon e Coveiro.", "res://scenes/maps/neon_graveyard.tscn"],
@@ -207,8 +207,9 @@ func _start_match() -> void:
 		await get_tree().create_timer(0.14).timeout
 	var chosen: Array = MAPS[randi() % MAPS.size()]
 	map_status.text = "MAPA SORTEADO: %s — %s" % [chosen[0], chosen[1]]
-	Music.set_meta("selected_hero", selected)
-	Music.set_meta("bot_teams", {"blue": blue_bots, "red": red_bots})
+	Music.set_meta("selected_hero", roster[selected].kit)
+	var kit_for := func(index: int): return roster[index].kit
+	Music.set_meta("bot_teams", {"blue": blue_bots.map(kit_for), "red": red_bots.map(kit_for)})
 	await get_tree().create_timer(0.65).timeout
 	get_tree().change_scene_to_file(chosen[2])
 

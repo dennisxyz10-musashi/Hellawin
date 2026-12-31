@@ -47,8 +47,9 @@ func _ready() -> void:
 		var pick := int(Music.get_meta("selected_hero"))
 		Music.remove_meta("selected_hero")
 		var combat = hero.get_node("Combat")
-		if pick >= 0 and pick < combat.roster.size():
-			combat._select(pick)
+		var index := _hero_index(combat.roster, pick)
+		if index >= 0:
+			combat._select(index)
 	skills.progress = progress
 	skills.damaged.connect(_interrupt)
 	progress.changed.connect(skills.update_stats)
@@ -71,13 +72,19 @@ func _ready() -> void:
 		_spawn_bots(bot_cfg.get("blue", []), bot_cfg.get("red", []))
 	send_wave()
 
+func _hero_index(roster: Array[HeroDefinition], kit: int) -> int:
+	for i in roster.size():
+		if roster[i].kit == kit:
+			return i
+	return -1
+
 func _spawn_bots(blue_ids: Array, red_ids: Array) -> void:
 	var roster_list: Array[HeroDefinition] = hero.get_node("Combat").roster
 	for team in 2:
 		var ids: Array = blue_ids if team == 0 else red_ids
 		for i in ids.size():
-			var slot: int = int(ids[i])
-			if slot < 0 or slot >= roster_list.size():
+			var slot := _hero_index(roster_list, ids[i])
+			if slot < 0:
 				continue
 			var body = preload("res://scenes/heroes/test_hero.tscn").instantiate()
 			body.set_script(preload("res://scripts/systems/duelist.gd"))

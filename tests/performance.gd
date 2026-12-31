@@ -21,6 +21,9 @@ func run() -> void:
 		root.size, samples.size()*1e6/(last-start), samples[ceili(samples.size()*0.95)-1]/1000.0, samples.size(), world.elapsed])
 	var result := int(world.elapsed<10)
 	world.queue_free()
-	await process_frame
-	await process_frame
+	var player := root.get_node("Music") as AudioStreamPlayer
+	player.stop()
+	player.stream = null
+	# Aguarde a fila de áudio liberar a reprodução antes de encerrar a Godot.
+	await create_timer(0.25).timeout
 	quit(result)

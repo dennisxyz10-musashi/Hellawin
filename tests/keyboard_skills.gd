@@ -28,11 +28,13 @@ func tap(code: Key) -> void:
 		await frames(2)
 
 func place(x: float) -> void:
-	actor.position = Vector2(x, 506)
+	actor.position = Vector2(300, 506)
 	actor.velocity = Vector2.ZERO
 	target.reset()
 	target.position = Vector2(630, 494)
 	target.velocity = Vector2.ZERO
+	await frames(2)
+	actor.position = Vector2(x, 506)
 	await frames(4)
 
 func run() -> void:
@@ -43,8 +45,8 @@ func run() -> void:
 	target = level.get_node("CombatTraining/Target")
 	skills = actor.get_node("Combat/Skills")
 	await frames(5)
-	for test in [["Lycan", 450, 361], ["Vesper", 300, 332], ["Frank", 520, 335], ["Saci", 460, 358],
-			["Phantom", 300, 384], ["Ankh", 500, 360], ["Banshee", 450, 340], ["Cerberus", 450, 332], ["Jack", 500, 360]]:
+	for test in [["Lycan", 500, 361], ["Vesper", 430, 332], ["Frank", 588, 335], ["Saci", 460, 358],
+			["Phantom", 385, 384], ["Ankh", 500, 360], ["Banshee", 450, 340], ["Cerberus", 510, 365], ["Jack", 500, 360]]:
 		await place(test[1])
 		await tap(KEY_Q)
 		await frames(18)
@@ -55,7 +57,7 @@ func run() -> void:
 		await tap(KEY_T)
 	await tap(KEY_T)
 	await tap(KEY_T)
-	await place(300)
+	await place(430)
 	await tap(KEY_SPACE)
 	check(target.hp == 400, "onda não é instantânea")
 	await frames(36)
@@ -70,7 +72,7 @@ func run() -> void:
 	skills.cast(2, Vector2.LEFT)
 	await frames(40)
 	check(target.hp == 220, "onda para a esquerda")
-	await place(300)
+	await place(430)
 	skills.cooldowns.clear()
 	skills.cast(2, Vector2.LEFT)
 	await frames(40)
@@ -80,7 +82,7 @@ func run() -> void:
 	shape.shape = RectangleShape2D.new()
 	shape.shape.size = Vector2(2, 100)
 	wall.add_child(shape)
-	wall.position = Vector2(450, 500)
+	wall.position = Vector2(520, 500)
 	level.add_child(wall)
 	await frames(3)
 	skills.cooldowns.clear()
@@ -94,12 +96,12 @@ func run() -> void:
 		"soco no ar não inicia recarga")
 	var combat = actor.get_node("Combat")
 	combat._select(6)
-	await place(500)
+	await place(583)
 	skills.cooldowns.clear()
 	skills.cast(1,Vector2.RIGHT)
 	await frames(12)
 	check(target.hp==362 and target.position.x>630,"Banshee repele com E")
-	await place(450)
+	await place(570)
 	skills.cast(2,Vector2.RIGHT)
 	await frames(35)
 	check(target.hp<=354,"Réquiem aplica pulsos")
@@ -117,7 +119,9 @@ func run() -> void:
 	skills.cast(1,Vector2.RIGHT)
 	check(skills.extra.head==2 and is_equal_approx(skills.attack_rate(),1.15),"Raio acelera ataques")
 	skills.cast(2,Vector2.RIGHT)
-	check(target.hp==244,"Três cabeças atacam juntas")
+	check(target.hp==256 and target.ticks==3,"Três cabeças atacam juntas")
+	await frames(95)
+	check(target.hp==247 and target.ticks==0,"Queimadura em três pulsos")
 	combat._select(8)
 	await place(370)
 	skills.cooldowns.clear()

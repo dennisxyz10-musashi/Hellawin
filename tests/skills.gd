@@ -62,7 +62,7 @@ func run() -> void:
 	Input.action_release("skill_a")
 	check(not skills.cast(0, Vector2.RIGHT), "recarga Q")
 	await frames(18)
-	check(target.hp == 361 and absf(actor.position.x-689)<0.1, "investida atravessa e para no alcance")
+	check(target.hp == 361 and absf(actor.position.x-480-skills.hero.skill_a.reach)<0.1, "investida atravessa e para no alcance")
 	check(extra.hp==361 and extra.ticks==4 and target.ticks==4,"Q atinge dois e aplica sangramento uma vez")
 	check(outside.hp==400 and actor.get_collision_exceptions().is_empty(),"limite de alcance e colisões restauradas")
 	extra.queue_free()
@@ -89,18 +89,25 @@ func run() -> void:
 	check(skills.hp == before-40+roundi(damage*0.2),"dreno de magia")
 	await frames(310)
 	check(skills.ultimate == 0 and target.outgoing(40) == 40 and target.ticks == 0, "expiração")
-	await next_hero(430)
+	await next_hero(510)
 	skills.cast(1, Vector2.RIGHT)
 	check(skills.hp == 215, "pacto")
+	var distant = target.duplicate()
+	distant.position.x = 790
+	target.get_parent().add_child(distant)
 	var second = target.duplicate()
-	second.position.x = 780
+	second.position.x = 710
 	target.get_parent().add_child(second)
 	await frames(3)
 	skills.cast(0, Vector2.RIGHT)
 	await frames(25)
 	check(target.hp == 332 and second.hp == 332, "lança perfura dois alvos uma vez")
 	check(skills.hp == 249, "roubo de vida")
+	check(distant.hp == 400,"limite de 217 px da lança perfurante")
+	distant.queue_free()
 	second.queue_free()
+	actor.position.x = target.position.x - 65
+	await frames(2)
 	skills.simulate_hit()
 	before = skills.hp
 	skills.cast(2, Vector2.RIGHT)
@@ -115,6 +122,7 @@ func run() -> void:
 	await frames(118)
 	check(skills.grab_target==null and target.hp==292 and target.position.x>750,"quatro choques e arremesso")
 	target.reset()
+	actor.position.x = 588
 	target.position = Vector2(630,494)
 	target.velocity = Vector2.ZERO
 	await frames(3)
@@ -144,6 +152,7 @@ func run() -> void:
 	check(target.hp == 319 and target.stun > 0 and target.outgoing(40) == 0 and target.position.y < 490, "Twister ergue e atordoa")
 	await frames(80)
 	check(target.outgoing(40) == 40, "fim do atordoamento")
+	actor.position.x = 466
 	skills.cast(2, Vector2.RIGHT)
 	await frames(36)
 	var initial_hp: int = target.hp
@@ -162,6 +171,7 @@ func run() -> void:
 	for i in 3:
 		await next_hero(300)
 	skills.cooldowns.clear()
+	actor.position.x = 430
 	skills.hp = 35
 	check(not skills.cast(1, Vector2.RIGHT) and skills.hp == 35, "pacto não mata")
 	skills.cast(0, Vector2.RIGHT)

@@ -88,9 +88,10 @@ func run() -> void:
 	hero.get_node("Combat").command(Vector2.RIGHT,true,true)
 	await frames(16)
 	check(blocker != null and blocker.hp < blocker.max_hp and front.hp == front.max_hp, "tropa intercepta bala")
+	var blocker_hp: int = blocker.hp
 	world.skills.cast(0,Vector2.RIGHT)
 	await frames(16)
-	check(front.hp == front.max_hp - 68, "lança atravessa tropas e atinge a torre")
+	check(blocker.hp < blocker_hp and front.hp == front.max_hp, "lança atinge tropa e preserva a torre")
 	hero.position = world.SPAWN
 	var old_hp: int = front.hp
 	await frames(20)

@@ -77,7 +77,7 @@ func run() -> void:
 	key(KEY_Q,false)
 	check(b.hp == 211 and a.hp==302, "investida do J1 sem dano próprio")
 	await frames(9)
-	check(absf(a.position.x-699)<0.1,"Q perfura J2")
+	check(absf(a.position.x-490-a.get_node("Combat/Skills").hero.skill_a.reach)<0.1,"Q perfura J2")
 	key(KEY_A,true)
 	await frames(30)
 	key(KEY_A,false)

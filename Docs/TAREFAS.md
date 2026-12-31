@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.11** — Consulte MSG-025. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.12** — Consulte MSG-028. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -78,4 +78,6 @@
 - [x] M02-08 · Codex · Dano acumulado por sequência no treino. MSG-026.
 
 - [x] M04-02 · Codex · Medição inicial do Neon Graveyard. Ver MSG-027.
-- [ ] M04-03 · Investigar recursos retidos ao sair do teste de desempenho.
+- [x] M04-03 · Codex · Teste gráfico libera o áudio antes de encerrar. MSG-028.
+
+- [x] M02-09 · Codex · Seleção do jogador e bots por identificador e testes de combate com o balanceamento do Gemini. MSG-028.

@@ -59,11 +59,15 @@ func run() -> void:
 			if hero.position.y < 697:
 				break
 		check(absf(hero.position.y-696)<1,"subida " + str(x))
-	for x in world.BRIDGES + [395,2949,1672]:
+	for x in world.BRIDGES + [395,2949]:
 		await place(x,696)
 		await jump(true)
 		await frames(35)
 		check(absf(hero.position.y-696)<1,"ponte ou base sólida "+str(x))
+	await place(1672,696)
+	await jump(true)
+	await frames(35)
+	check(absf(hero.position.y-986)<1,"descida central para a jungle")
 	await place(875,696)
 	await jump(true)
 	await frames(36)
@@ -95,10 +99,10 @@ func run() -> void:
 	await frames(40)
 	check(tower.hp==saved,"Mira não ignora defesa da torre")
 	bag.sell(bag.CATALOG[31])
-	await place(1800,1596)
-	world.skills.cast(0,Vector2.RIGHT)
+	await place(tower.position.x-150,1596)
+	check(world.skills.cast(0,Vector2.RIGHT),"lança disparada perto da torre")
 	await frames(52)
-	check(tower.hp == tower.max_hp-18-68, "habilidade de fora continua válida")
+	check(tower.hp == tower.max_hp-18, "lança dentro do alcance não causa dano na torre")
 	var plate = hero.get_node("Nameplate")
 	world.skills.receive_damage(40)
 	await frames(3)

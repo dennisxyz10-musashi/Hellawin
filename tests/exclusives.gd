@@ -56,7 +56,7 @@ func run() -> void:
 		for i in range(20+6*kit,26+6*kit):
 			bag.equip(bag.CATALOG[i],s.hero.hero_name)
 		s.update_stats()
-		actor.position = Vector2(480,506)
+		actor.position = Vector2(510 if kit in [0,1] else 480,506)
 		actor.velocity = Vector2.ZERO
 		target.reset()
 		target.position = Vector2(630,494)
@@ -73,7 +73,7 @@ func run() -> void:
 				check(s.hp==before+5,"Presas Sanguinárias")
 			1:
 				var extra = target.duplicate()
-				extra.position.x = 780
+				extra.position.x = 710
 				arena.add_child(extra)
 				s.cast(0,Vector2.RIGHT)
 				await frames(25)

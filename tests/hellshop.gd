@@ -63,6 +63,7 @@ func run() -> void:
 	var lycan = arena.fighters[0].get_node("Combat/Skills")
 	var ally = arena.fighters[1].get_node("Combat/Skills")
 	var enemy = arena.fighters[3].get_node("Combat/Skills")
+	arena.fighters[1].position = arena.fighters[0].position + Vector2(52,0)
 	lycan.ultimate = 4
 	await frames(10)
 	check(is_equal_approx(lycan.attack_rate(),1.25) and is_equal_approx(ally.attack_rate(),1.10) and is_equal_approx(enemy.attack_rate(),1.0),"aura do Lycan")

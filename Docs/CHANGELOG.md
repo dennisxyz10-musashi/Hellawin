@@ -1,5 +1,10 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.12 experimental
+
+- Seleção de Jack, Cerberus e bots usa os identificadores dos personagens ao entrar em Neon Graveyard.
+- Testes de alcance, perfuração, auras, queimadura e descida central adaptados aos ajustes do Gemini. O teste de desempenho aguarda a liberação do MP3.
+
 ## 31/12/2026 — v0.0.11 experimental
 
 - Banshee, Cerberus e Jack entram na seleção com os sprites 4×2 do Gemini. A sala privada permite escolher entre nove heróis e mantém seis vagas.
