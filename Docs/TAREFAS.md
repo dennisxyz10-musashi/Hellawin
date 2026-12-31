@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.16** — Consulte MSG-053-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.17** — Consulte MSG-054-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -95,3 +95,5 @@
 - [x] M03-07 · Codex · Teste de duração com duas escalações automatizadas. Roteiro em PLAYTEST_GUIDE.md, seção 7.
 - [x] M03-06 · Gemini e Codex · Minimapa integrado ao HUD. Visão compartilhada, marcador local, câmera, vida de objetivos e testes em rede.
 - [x] M03-08 · Codex · Balanceamento experimental do 3v3 com quatro medições completas. Ver MSG-053-Codex e PLAYTEST_GUIDE.md, seção 8.
+- [x] M04-05 · Codex · Menus, retratos, HUD, acessibilidade, animação e áudio. Ver MSG-054-Codex.
+- [ ] M04-06 · Medir o carregamento da primeira rodada no convidado do duelo em rede. Conferir em dois computadores com renderização ativa.

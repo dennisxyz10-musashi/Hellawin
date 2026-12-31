@@ -56,7 +56,7 @@ func _ready() -> void:
 	add_child(root_box)
 
 	var title := Label.new()
-	title.text = "HELLAWIN  •  SALA PRIVADA (EXPERIMENTAL)"
+	title.text = "HELLAWIN   /   SALA PRIVADA"
 	title.add_theme_font_size_override("font_size", 24)
 	title.modulate = Color("ffab55")
 	root_box.add_child(title)
@@ -76,11 +76,11 @@ func _ready() -> void:
 	var action_row := HBoxContainer.new()
 	action_row.add_theme_constant_override("separation", 10)
 	var host_btn := Button.new()
-	host_btn.text = "Criar sala (Host)"
+	host_btn.text = "Criar sala"
 	host_btn.pressed.connect(_on_host)
 	action_row.add_child(host_btn)
 	var join_btn := Button.new()
-	join_btn.text = "Entrar (IP)"
+	join_btn.text = "Entrar por IP"
 	join_btn.pressed.connect(_on_join)
 	action_row.add_child(join_btn)
 	root_box.add_child(action_row)
@@ -111,7 +111,7 @@ func _ready() -> void:
 	root_box.add_child(start)
 
 	status_label = Label.new()
-	status_label.text = "Desconectado. Crie uma sala ou informe o IP do host."
+	status_label.text = "Desconectado. Crie uma sala ou informe o IP do anfitrião."
 	status_label.modulate = Color("a4edff")
 	root_box.add_child(status_label)
 
@@ -128,6 +128,7 @@ func _ready() -> void:
 	draft.hide()
 	add_child(draft)
 	draft.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	preload("res://scripts/interface_style.gd").accent(host_btn)
 	host_btn.grab_focus()
 	_refresh()
 

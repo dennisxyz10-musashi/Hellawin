@@ -9,6 +9,12 @@ func _clock(seconds: float) -> String:
 	return "%02d:%02d" % [int(seconds/60),int(seconds)%60]
 
 func _ready() -> void:
+	$Info.hide()
+	$Loadout.hide()
+	var hud := preload("res://scripts/match_hud.gd").new()
+	hud.name = "CombatHUD"
+	add_child(hud)
+	move_child(hud,$Boss.get_index())
 	var mini := preload("res://scripts/minimap.gd").new()
 	mini.name = "Minimap"
 	mini.world = world
@@ -33,44 +39,14 @@ func _process(delta: float) -> void:
 	var team: int = world.progress.local_team
 	if network and world.paused_for_peer:
 		return
-	var hero: HeroDefinition = skills.hero
 	var progress = world.progress
-	world.hero.get_node("Body").color = hero.color
-	var slots := PackedStringArray()
-	for i in 3:
-		var skill: AbilityDefinition = skills.slots[i]
-		var wait: float = skills.cooldowns.get(skill,0.0)
-		var state := "%.1fs" % wait if wait > 0 else skill.title
-		if i == 2 and progress.level() < 12:
-			state = "Nv. 12"
-		slots.append(["Q", "E", "Espaço"][i] + "  " + state)
-	var xp := "MÁX" if progress.level() == 15 else "%d/%d XP" % [progress.xp[team] % progress.rules.xp_step, progress.rules.xp_step]
-	$Info.text = "Nv. %d   %s   •   %d Gold   •   F / View  %s     |     " % [
-		progress.level(), xp, progress.wallets[world.hero], "Talento disponível!" if progress.next_choice() else "Loja"]
-	$Info.text += "Onda %d  ·  %ds    |    Azuis %d   •   Vermelhas ↑ %d  ↓ %d" % [
-		world.wave, ceili(world.countdown), world.towers(0), world.towers(1,0), world.towers(1,1)]
-	$Info.text += "    |    " + _clock(world.elapsed)
-	if world.blood_moon_active:
-		$Info.text += "    |    BLOOD MOON +%d%% (%ds)" % [roundi(world.rules.blood_moon_bonus * 100), ceili(world.blood_moon_timer)]
-	elif world.blood_moon_warning:
-		$Info.text += "    |    Blood Moon em %ds" % ceili(world.blood_moon_timer)
-	var basic: float = skills.get_parent().remaining
-	var attack := "%.1fs" % basic if basic > 0 else "pronto"
-	var gear := PackedStringArray()
-	for item in skills.inventory.slots:
-		gear.append(item.title)
-	$Loadout.text = "%s    %d / %d HP    •    Ataque %s    •    %s    •    T  Trocar" % [
-		hero.hero_name,skills.hp,skills.maximum,attack,"     ".join(slots)]
-	if network:
-		$Loadout.text = $Loadout.text.replace("T  Trocar","Azul" if team==0 else "Vermelho")
-	$Loadout.text += "\n%s    •    Talentos %d / 4    •    %s" % [
-		hero.passive + (" • "+skills.extra.ELEMENTS[skills.extra.head] if hero.kit==HeroDefinition.Kit.CERBERUS else ""),progress.talents.size(),"Sem equipamentos" if gear.is_empty() else "  /  ".join(gear)]
+	world.hero.get_node("Body").color = skills.hero.color
 	$Boss.text = ""
 	for unit in world.units:
 		if unit.kind == world.Kind.CORE and world.open_core(unit.team) and absf(unit.position.x-world.hero.position.x) < 600:
 			$Boss.text = "%s   •   %d / %d HP   •   %d torres" % [
 				"Guardião" if unit.team == 0 else "Coveiro",unit.hp,unit.max_hp,world.towers(unit.team)]
-	$Hint.text = "Troque de rota perto das torres   •   M / R3   Visão geral"
+	$Hint.text = "Use as passagens perto das torres para mudar de rota.   •   Segure F para voltar à base."
 	if world.open_core(1-team):
 		$Hint.text = "Rota aberta! Derrote o Coveiro na base vermelha. Proteção das torres restantes: +%d%%" % roundi((world.core_factor(1)-1)*100)
 		if team==1:
@@ -95,7 +71,19 @@ func _process(delta: float) -> void:
 		$Result.text = "Retorno à base em %d" % ceili(world.respawn)
 	if world.finished:
 		if not $Summary.visible:
+			$Summary/Heading.text = "NEON GRAVEYARD     /     "+("VITÓRIA" if world.winner==team else "DERROTA")
+			if not get_node("/root/Music").reduced_motion:
+				preload("res://scripts/interface_style.gd").enter($Summary)
 			$Summary.show()
+			if not world.online_match:
+				$Summary/Actions.hide()
+				for i in 2:
+					var action := Button.new()
+					action.text = ["Jogar novamente  ·  R / Start","Menu inicial"][i]
+					action.position = Vector2(147+i*290,230)
+					action.size = Vector2(276,44)
+					action.pressed.connect(get_node("/root/SessionMenu")._select.bind(["Reiniciar","Menu inicial"][i]),CONNECT_DEFERRED)
+					$Summary.add_child(action)
 			$Result.anchor_top = 0.5
 			$Result.offset_top = -69
 			$Result.add_theme_font_size_override("font_size",23)

@@ -1,7 +1,7 @@
 extends Control
 
 const ART = preload("res://assets/art/neon_graveyard.png")
-const Visual = preload("res://scripts/hero_visual.gd")
+const UI = preload("res://scripts/interface_style.gd")
 const COLORS = [Color("65ecff"),Color("ff849a")]
 
 func _label(point: Vector2,caption: String,ink: Color,size_px: int) -> void:
@@ -35,9 +35,7 @@ func _draw() -> void:
 		var tint: Color = COLORS[side]
 		draw_rect(Rect2(point,Vector2(202,68)),Color("211d34"))
 		draw_rect(Rect2(point,Vector2(3,68)),tint)
-		var kit: Array = Visual.SPRITES[p.hero]
-		var cell: Vector2 = kit[0].get_size()/Vector2(kit[1])
-		draw_texture_rect_region(kit[0],Rect2(point+Vector2(5,3),Vector2(61,61)),Rect2(Vector2(kit[3]*cell.x,0),cell))
+		draw_texture_rect(UI.PORTRAITS[p.hero],Rect2(point+Vector2(6,7),Vector2(54,54)),false)
 		var title: String = room.HEROES[p.hero]+(" • Você" if token==room.local_token else "")
 		_label(point+Vector2(66,27),title,Color.WHITE,14)
 		var state := "Pronto" if p.ready else "Escolhendo"

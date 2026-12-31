@@ -15,6 +15,7 @@ const PRESETS := {
 var players: Array[AudioStreamPlayer] = []
 var cache := {}
 var cursor := 0
+var last_played := {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -28,6 +29,10 @@ func play(event_name: String) -> bool:
 		return false
 	if DisplayServer.get_name() == "headless":
 		return true
+	var now := Time.get_ticks_msec()
+	if now-last_played.get(event_name,-1000)<120:
+		return false
+	last_played[event_name] = now
 	var stream := _get_stream(event_name)
 	if stream == null or players.is_empty():
 		return false
@@ -36,7 +41,7 @@ func play(event_name: String) -> bool:
 	cursor = (cursor + 1) % players.size()
 	p.stream = stream
 	var music := get_node_or_null("/root/Music")
-	p.volume_db = music.channel_db(channel) - 8.0 if music else -12.0
+	p.volume_db = music.channel_db(channel) - 17.0 if music else -12.0
 	p.play()
 	return true
 

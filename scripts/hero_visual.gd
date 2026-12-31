@@ -29,9 +29,23 @@ var prev_ult := 0.0
 var attack_anim := 0.0
 var cast_anim := 0.0
 var last_aim_x := 1.0
+var stride := 0.0
+var old_position := Vector2.ZERO
+var last_hp := -1
+var gentle := false
+var prior_cast := 0.0
+@onready var music = get_node("/root/Music")
+
+func _audible() -> bool:
+	return is_visible_in_tree() and not actor.is_in_group("no_reticle") and get_viewport_rect().grow(25).has_point(get_global_transform_with_canvas().origin)
+
+func _cue(event: String) -> void:
+	if _audible():
+		get_node("/root/Sfx").play(event)
 
 func _ready() -> void:
 	if combat:
+		old_position = actor.position
 		actor.get_node("Body").hide()
 		actor.get_node("Nameplate").position.y = -29
 		skills.damaged.connect(_on_damage)
@@ -39,7 +53,7 @@ func _ready() -> void:
 
 func _on_damage() -> void:
 	hit = 0.16
-	if skills.hp > 0:
+	if skills.hp > 0 or music.reduced_motion or not is_visible_in_tree():
 		return
 	var burst := Node2D.new()
 	actor.get_parent().add_child(burst)
@@ -61,6 +75,17 @@ func _grounded() -> bool:
 func _process(delta: float) -> void:
 	if not combat:
 		return
+	gentle = music.reduced_motion
+	var travel: float = absf(actor.position.x-old_position.x)
+	if travel<80 and _grounded():
+		stride += travel/22.0
+	old_position = actor.position
+	if last_hp>=0 and skills.hp<last_hp:
+		_cue("hit")
+	if cast_anim>prior_cast+0.12:
+		_cue("skill")
+	prior_cast = cast_anim
+	last_hp = skills.hp
 	phase += delta * (13.0 if absf(actor.velocity.x)>10 else 3.0)
 	if attack_anim > 0.0 or cast_anim > 0.0 or absf(combat.aim.x - last_aim_x) > 0.05:
 		if absf(combat.aim.x) > 0.1:
@@ -78,9 +103,10 @@ func _process(delta: float) -> void:
 	scale.x = signf(scale.x)*visual_scale
 	scale.y = visual_scale*(1.0-landing+clampf(-actor.velocity.y/9000,-0.07,0.08))
 	position = Vector2(-signf(scale.x)*hit*35,24*(1-scale.y))
-	modulate = Color.WHITE.lerp(Color(2.4,0.55,0.55),hit/0.16)
+	modulate = Color.WHITE.lerp(Color(1.6,0.65,0.65),hit/0.16*(0.25 if gentle else 1.0))
 	if combat.remaining > prev_remaining + 0.01:
 		attack_anim = 0.16
+		_cue("attack")
 	prev_remaining = combat.remaining
 	if skills:
 		if skills.buff > prev_buff + 0.05 or skills.ultimate > prev_ult + 0.05 or skills.rushing > 0.0:
@@ -97,7 +123,30 @@ func _poly(points: Array, tint: Color) -> void:
 	vertices.append(vertices[0])
 	draw_polyline(vertices,INK,1.5,true)
 
+func _runes(kit: int,c: Color,cast: float) -> void:
+	var power := sin(PI*cast)
+	var center := Vector2(0,-7)
+	var radius := 22+cast*24
+	for i in 6:
+		var a := phase*0.18+i*TAU/6
+		var d := Vector2.from_angle(a)
+		var pos := center+d*radius
+		var color := Color(c.lightened(0.4),power*0.85)
+		match kit:
+			Kit.FRANK,Kit.ANKH:
+				var ortho := d.orthogonal()*3.0
+				draw_colored_polygon(PackedVector2Array([pos-d*7,pos+ortho,pos+d*7,pos-ortho]),color)
+			Kit.BANSHEE,Kit.SACI,Kit.PHANTOM:
+				draw_arc(center,radius-3*(i%2),a,a+0.7,12,color,2,true)
+			Kit.CERBERUS,Kit.JACK:
+				draw_line(pos,pos+Vector2(3,-10)*power,color,3,true)
+				draw_circle(pos,2.4,color)
+			_:
+				draw_line(pos-d*6,pos+d*5,color,1.6,true)
+
 func _impact() -> void:
+	if gentle:
+		return
 	if hit>0:
 		var t := 1.0-hit/0.16
 		for i in 7:
@@ -126,7 +175,7 @@ func _draw() -> void:
 		if not _grounded():
 			frame = cfg[4] if actor.velocity.y<0 else total-1
 		elif moving:
-			frame = int(phase) % total
+			frame = int(stride) % total
 		var attack := clampf(1-attack_anim/0.16,0,1)
 		var cast := clampf(1-cast_anim/0.28,0,1)
 		# A corrida continua por baixo do golpe. A pose segue a mira.
@@ -140,6 +189,10 @@ func _draw() -> void:
 		if kit==Kit.BANSHEE:
 			bob += sin(phase)*3.0
 		var lean := 0.0 if kit == Kit.VESPER else (0.03 * sin(phase) if moving and _grounded() else 0.0)
+		if not moving and _grounded() and not gentle:
+			bob += sin(phase)*0.95
+		if not _grounded() and not gentle:
+			lean += clampf(actor.velocity.y/5000.0,-0.11,0.12)
 		var lunge := (8.0 if melee else -4.0)*swing
 		lean += (0.13 if melee else -0.09)*swing-0.07*release
 		var sx := 1.0 + 0.08*swing-0.04*release
@@ -148,6 +201,19 @@ func _draw() -> void:
 			draw_set_transform(Vector2(0,20),0,Vector2(1,0.22))
 			draw_circle(Vector2.ZERO,21,Color("0c061575"))
 			draw_set_transform(Vector2.ZERO)
+		if not gentle:
+			if cast_anim>0:
+				_runes(kit,combat.definition.color,cast)
+			if moving and _grounded() and absf(actor.velocity.x)>140:
+				for i in 3:
+					var t := fposmod(stride*0.28+i*0.333,1.0)
+					draw_circle(Vector2(-signf(actor.velocity.x*scale.x)*(12+t*20),20-t*(6+i*2)),2.4-t,Color(combat.definition.color,0.5*(1-t)))
+			if skills.ultimate>0 or skills.buff>0:
+				for i in 3:
+					var a := phase*0.5+i*TAU/3
+					draw_set_transform(Vector2(0,18),0,Vector2(1,0.32))
+					draw_arc(Vector2.ZERO,26,a,a+1.55,15,Color(combat.definition.color,0.8),3,true)
+					draw_set_transform(Vector2.ZERO)
 		var modulate_tint := Color.WHITE.lerp(combat.definition.color.lightened(0.35), cast_anim / 0.28 * 0.55)
 		draw_set_transform(aim*lunge+Vector2(0,bob-2*release), lean, Vector2(sx, sy))
 		draw_texture_rect_region(sheet, cfg[2], region, modulate_tint)
@@ -164,7 +230,7 @@ func _draw() -> void:
 				var muzzle := Vector2(0,-5)+aim*32
 				for i in [-1,0,1]:
 					draw_line(muzzle,muzzle+aim.rotated(i*0.53)*(15-abs(i)*6)*swing,Color(c.lightened(0.55),swing),2,true)
-		if cast_anim > 0.0:
+		if cast_anim > 0.0 and not gentle:
 			var ca := cast_anim / 0.28
 			var c: Color = combat.definition.color
 			draw_arc(Vector2(0, -8), 22.0 + (1.0 - ca) * 26.0, 0.0, TAU, 24, Color(c.r, c.g, c.b, ca * 0.8), 3.0)

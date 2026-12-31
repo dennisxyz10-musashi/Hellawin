@@ -31,6 +31,15 @@ var silence := 0.0
 
 var native_team := -1
 var network_id := 0
+var displayed_hp := -1
+var impact_time := 0.0
+@onready var music = get_node("/root/Music")
+
+func _process(delta: float) -> void:
+	if displayed_hp>hp:
+		impact_time = 0.14
+	displayed_hp = hp
+	impact_time = maxf(0.0,impact_time-delta)
 
 func change_side(side: int) -> void:
 	team = side
@@ -232,8 +241,31 @@ func _draw() -> void:
 	elif absf(velocity.x)>1:
 		bob = -absf(sin(position.x/14))*3
 	var flip := team==1 and kind < Kind.TOWER
-	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if flip else 1,1))
-	draw_texture_rect_region(ART,Rect2(-width/2,size.y/2-height+bob,width,height),FRAMES[frame])
+	var fade := clampf(flash/0.14,0,1)
+	var motion := 0.0 if music.reduced_motion else 1.0
+	var recoil := sin(fade*PI)*motion
+	var angle := 0.0
+	var shift := Vector2.ZERO
+	var breath := 0.0
+	var clock: float = world.elapsed
+	if kind<Kind.TOWER:
+		angle = (0.055*sin(position.x*0.114) if absf(velocity.x)>1 else 0.0)+recoil*0.14
+		shift.x = (1 if flip else -1)*recoil*5
+		breath = 0.025*sin(clock*3.8+position.x*0.15)
+	elif kind==Kind.CORE:
+		breath = 0.014*sin(clock*2.4)
+		angle = 0.04*recoil
+		if warning>0:
+			shift.y = -8.0*sin(warning*PI)
+	else:
+		shift.x = (1 if team==1 else -1)*recoil*5
+		shift.y = 2*recoil
+	var foot := Vector2(0,size.y/2)
+	draw_set_transform(foot,0,Vector2(1,0.22))
+	draw_circle(Vector2.ZERO,width*0.33,Color("120c2190"))
+	draw_set_transform(foot+shift*motion,angle*motion,Vector2(-1 if flip else 1,1+breath*motion))
+	var flash_color := Color.WHITE.lerp(Color(1.8,1.25,1.1),motion*impact_time/0.14)
+	draw_texture_rect_region(ART,Rect2(-width/2,-height+bob,width,height),FRAMES[frame],flash_color)
 	draw_set_transform(Vector2.ZERO)
 	if kind >= Kind.TOWER:
 		var title := "T1" if outer else ("T2+" if empowered else "T2 • SELADA")
@@ -255,9 +287,21 @@ func _draw() -> void:
 	bar.size.x *= float(hp) / max_hp
 	draw_rect(bar, tint)
 	if flash > 0:
-		draw_line(Vector2.ZERO, to_local(beam), tint, 3)
+		var point := to_local(beam)
+		var origin := Vector2((1 if team==0 else -1)*47,-size.y*0.29) if kind==Kind.TOWER else Vector2.ZERO
+		draw_line(origin,point,Color(tint,0.27*fade),10,true)
+		draw_line(origin,point,Color(tint,fade),4,true)
+		draw_line(origin,point,Color(Color.WHITE,fade),1.5,true)
+		if motion>0:
+			draw_circle(point,fade*8,Color(tint,fade))
+			for i in 5:
+				var dir := Vector2.from_angle(TAU*i/5)
+				draw_line(point+dir*(1-fade)*18,point+dir*(1-fade)*32,Color(tint,fade),2)
 		if kind == Kind.TOWER and world.rules.tower_splash_radius > 0.0:
 			draw_arc(to_local(beam), world.rules.tower_splash_radius, 0, TAU, 24, Color(tint, 0.45), 2)
 	if warning > 0:
-		draw_circle(to_local(marked), world.SLAM_RADIUS, Color(1,0.35,0,0.3))
+		var fraction := 1.0-clampf(warning/maxf(world.rules.warning_time,0.01),0,1)
+		draw_circle(to_local(marked),world.SLAM_RADIUS,Color(1,0.15,0,0.18))
+		draw_circle(to_local(marked),world.SLAM_RADIUS*fraction,Color(1,0.34,0.12,0.33))
+		draw_arc(to_local(marked),world.SLAM_RADIUS-6,-PI/2,-PI/2+fraction*TAU,48,Color.WHITE,3)
 		draw_arc(to_local(marked), world.SLAM_RADIUS, 0, TAU, 48, Color.ORANGE, 4)

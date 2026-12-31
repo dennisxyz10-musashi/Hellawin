@@ -5,53 +5,117 @@ const MODES := [
 	["Treino livre", "Experimente os heróis e suas habilidades no nível 12.", "res://scenes/main.tscn"],
 	["Duelo local", "Teclado e mouse contra controle. Tela compartilhada.", "res://scenes/maps/duel.tscn"],
 	["3v3 contra bots", "Escolha seu herói, sorteie o mapa e jogue em Neon Graveyard.", "res://scenes/ui/bots_select.tscn"],
-	["Sala privada · 3v3", "Entre pelo IP do anfitrião. Escolha seu herói e jogue sem bots.", "res://scenes/ui/private_lobby.tscn"],
-	["Arena 3v3 · Experimental", "Um teclado e cinco controles. Sem bots.", "res://scenes/maps/teams.tscn"]
+	["Sala privada", "Entre pelo IP do anfitrião. Escolha seu herói e jogue sem bots.", "res://scenes/ui/private_lobby.tscn"],
+	["Arena local 3v3", "Um teclado e cinco controles. Sem bots.", "res://scenes/maps/teams.tscn"]
 ]
 
-func _ready() -> void:
-	var list := VBoxContainer.new()
-	list.position = Vector2(78,203)
-	list.custom_minimum_size.x = 390
-	list.add_theme_constant_override("separation",7)
-	add_child(list)
-	for mode in MODES:
-		var button := Button.new()
-		button.text = mode[0]
-		button.custom_minimum_size.y = 47
-		button.add_theme_font_size_override("font_size",21)
-		button.pressed.connect(_play.bind(mode[2]))
-		button.focus_entered.connect(_describe.bind(mode[1]))
-		button.mouse_entered.connect(button.grab_focus)
-		list.add_child(button)
-	var hint := Label.new()
-	hint.name = "Hint"
-	hint.position = Vector2(78,539)
-	hint.modulate = Color("a4edff")
-	add_child(hint)
-	list.get_child(0).grab_focus()
+const UI = preload("res://scripts/interface_style.gd")
+const CITY = preload("res://assets/art/neon_graveyard.png")
+const TAGS := ["SOLO","PRÁTICA","2 LOCAIS","3 × 3","REDE","6 LOCAIS"]
+const ORDER := [3,4,0,1,2,5]
+var elapsed := 0.0
+var row := 0
+var entries: Array[Button] = []
+var title_font := FontVariation.new()
+var hint := Label.new()
+var menu := Control.new()
+var music
 
-func _describe(text: String) -> void:
-	$Hint.text = text
+func _ready() -> void:
+	music = get_node("/root/Music")
+	title_font.base_font = ThemeDB.fallback_font
+	title_font.variation_embolden = 0.9
+	title_font.variation_transform = Transform2D(Vector2(1,0),Vector2(-0.09,1),Vector2.ZERO)
+	add_child(menu)
+	menu.position = Vector2(54,0)
+	menu.size = Vector2(410,648)
+	for i in ORDER.size():
+		var id: int = ORDER[i]
+		var b := Button.new()
+		b.text = "   "+MODES[id][0]
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.position = Vector2(0,154+i*55)
+		b.size = Vector2(397,46)
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		b.add_theme_font_size_override("font_size",18)
+		b.pressed.connect(_play.bind(MODES[id][2]))
+		b.focus_entered.connect(_highlight.bind(i))
+		b.mouse_entered.connect(b.grab_focus)
+		menu.add_child(b)
+		entries.append(b)
+		var tag := Label.new()
+		tag.text = TAGS[id]+"   ›"
+		tag.position = Vector2(273,12)
+		tag.size = Vector2(104,20)
+		tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		tag.add_theme_font_size_override("font_size",13)
+		tag.modulate = UI.CYAN
+		tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(tag)
+	menu.add_child(hint)
+	hint.position = Vector2(2,492)
+	hint.size = Vector2(395,55)
+	hint.modulate = Color("d6cee9")
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var settings := Button.new()
+	settings.text = "Controles e opções"
+	settings.pressed.connect(func(): get_node("/root/SessionMenu").open_options())
+	settings.position = Vector2(0,565)
+	settings.size = Vector2(210,40)
+	menu.add_child(settings)
+	entries[0].grab_focus()
+	_highlight(0)
+	if not music.reduced_motion:
+		UI.enter(menu)
+
+func _highlight(index: int) -> void:
+	row = index
+	hint.text = MODES[ORDER[index]][1]
+	for i in entries.size():
+		if i==index:
+			UI.accent(entries[i])
+		else:
+			entries[i].remove_theme_stylebox_override("normal")
+			entries[i].remove_theme_color_override("font_color")
+		entries[i].get_child(0).modulate = UI.GOLD if i==index else UI.CYAN
 
 func _play(path: String) -> void:
+	get_node("/root/Sfx").play("buy")
 	get_tree().change_scene_to_file(path)
+
+func _process(delta: float) -> void:
+	menu.position.y = (size.y-648)*0.5
+	if not music.reduced_motion:
+		elapsed += delta
+		queue_redraw()
 
 func _draw() -> void:
 	var font := ThemeDB.fallback_font
-	var moon := Vector2(size.x - 270,260)
-	for i in range(12,0,-1):
-		draw_circle(moon, 125 + 13*i, Color(0.58,0.15,0.58,0.032))
-	draw_circle(moon,128,Color("ff994e"))
-	for layer in 3:
-		for i in range(24):
-			var h := 60 + (i * 73 + layer * 41) % 152
-			var p := Vector2(size.x - 39*i, size.y - h - (2-layer)*60)
-			var c := Color("422758").darkened(layer*0.28)
-			draw_rect(Rect2(p, Vector2(37,size.y)),c)
-			draw_line(p + Vector2(18,-25),p+Vector2(18,0),c,5)
-			draw_line(p + Vector2(9,-16),p+Vector2(27,-16),c,5)
-	draw_rect(Rect2(0,0,540,size.y),Color("110e21"))
-	draw_string(font, Vector2(76,140), "HELLAWIN", HORIZONTAL_ALIGNMENT_LEFT,-1,76,Color("ffab55"))
-	draw_string(font, Vector2(81,181), "NEON GRAVEYARD     /     PROTÓTIPO LOCAL", HORIZONTAL_ALIGNMENT_LEFT,-1,17,Color("cdc2ef"))
-	draw_string(font, Vector2(78,size.y-48), "Esc / Start    Menu      •      F3    Diagnóstico", HORIZONTAL_ALIGNMENT_LEFT,-1,16,Color("b9aecf"))
+	var t := elapsed
+	var h := maxf(size.y*1.16,size.x*0.67)
+	var center := Vector2(465+(size.x-465)*0.5+6*sin(t*0.18),-5)
+	var rect := Rect2(center-Vector2(h*0.89,0),Vector2(h*1.78,h))
+	draw_rect(Rect2(Vector2.ZERO,size),UI.INK)
+	draw_texture_rect(CITY,rect,false,Color("e7dafa"))
+	for i in 40:
+		var x := 450+fposmod(i*131.5+12*sin(t*0.7+i),size.x-450)
+		var y := size.y-fposmod(i*91.1+t*(11+i%5*4),size.y)
+		var a := 0.45+0.25*sin(t*2+i)
+		draw_circle(Vector2(x,y),4,Color(1,0.45,0.14,0.17*a))
+		draw_circle(Vector2(x,y),1.6,Color(1,0.81,0.39,a))
+	for i in 4:
+		var at := Vector2(480+fposmod(t*33+i*47,size.x-455),110+28*sin(t+i*4))
+		var wing := 6*sin(t*8+i)
+		for side in [-1,1]:
+			draw_colored_polygon(PackedVector2Array([at,at+Vector2(side*7,-4),at+Vector2(side*15,wing-3),at+Vector2(side*7,2),at+Vector2(0,5)]),Color("211632"))
+	draw_rect(Rect2(0,0,434,size.y),Color("0e0b1af8"))
+	for i in 64:
+		draw_rect(Rect2(434+3*i,0,3.1,size.y),Color(0.055,0.043,0.102,0.97*pow(1-i/64.0,1.6)))
+	var y0 := (size.y-648)*0.5
+	draw_set_transform(Vector2(54,y0))
+	draw_string(font,Vector2(4,46),"N E O N    G R A V E Y A R D",HORIZONTAL_ALIGNMENT_LEFT,-1,14,UI.CYAN)
+	draw_string(title_font,Vector2(1,118),"HELLAWIN",HORIZONTAL_ALIGNMENT_LEFT,-1,73,Color("972c28"))
+	draw_string(title_font,Vector2(1,114),"HELLAWIN",HORIZONTAL_ALIGNMENT_LEFT,-1,73,Color("ffbf60"))
+	draw_line(Vector2(3,134),Vector2(399,134),Color("6d4855"),1)
+	draw_string(font,Vector2(309,591),"v"+str(ProjectSettings.get_setting("application/config/version")),HORIZONTAL_ALIGNMENT_RIGHT,85,14,Color("ab9fbf"))
+	draw_set_transform(Vector2.ZERO)

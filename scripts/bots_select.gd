@@ -81,23 +81,17 @@ func _build_ui() -> void:
 	for i in roster.size():
 		var h := roster[i]
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(104, 86)
+		btn.custom_minimum_size = Vector2(104, 108)
 		btn.text = h.hero_name
 		btn.add_theme_font_size_override("font_size", 15)
 		btn.pressed.connect(_choose.bind(i))
 		if not online:
 			btn.focus_entered.connect(_select.bind(i))
-		else:
-			var kit: Array = preload("res://scripts/hero_visual.gd").SPRITES[h.kit]
-			var cell: Vector2 = kit[0].get_size()/Vector2(kit[1])
-			var portrait := AtlasTexture.new()
-			portrait.atlas = kit[0]
-			portrait.region = Rect2(Vector2(kit[3]*cell.x,0),cell)
-			btn.icon = portrait
-			btn.expand_icon = true
-			btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-			btn.add_theme_constant_override("icon_max_width",52)
+		btn.icon = preload("res://scripts/interface_style.gd").PORTRAITS[h.kit]
+		btn.expand_icon = true
+		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		btn.add_theme_constant_override("icon_max_width",74)
 		grid.add_child(btn)
 		hero_buttons.append(btn)
 
@@ -148,13 +142,14 @@ func _build_ui() -> void:
 	map_status.size = Vector2(640, 46)
 	map_status.add_theme_font_size_override("font_size", 17)
 	map_status.modulate = Color("ffce79")
-	map_status.text = "Mapa: sorteio aleatório ao confirmar (disponível: Neon Graveyard)"
+	map_status.text = "Neon Graveyard   •   Derrube as torres e derrote o Coveiro."
 	add_child(map_status)
 
 	confirm_btn = Button.new()
 	confirm_btn.position = Vector2(706, 534)
 	confirm_btn.size = Vector2(260, 50)
-	confirm_btn.text = "Confirmar e Sortear Mapa"
+	confirm_btn.text = "Confirmar e jogar"
+	preload("res://scripts/interface_style.gd").accent(confirm_btn)
 	confirm_btn.add_theme_font_size_override("font_size", 17)
 	confirm_btn.pressed.connect(_start_match)
 	add_child(confirm_btn)
@@ -190,6 +185,7 @@ func _select(index: int) -> void:
 		"E: %s\n" % h.skill_b.title +
 		"Ultimate (Nv. 12): %s" % h.ultimate.title
 	)
+	info_body.text += "\n\nRECARGAS   •   Q  %.1fs    E  %.1fs    Ult.  %.1fs"%[h.skill_a.cooldown,h.skill_b.cooldown,h.ultimate.cooldown]
 	for i in hero_buttons.size():
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color("241c3d") if i == selected else Color("171329")
@@ -231,7 +227,7 @@ func _start_match() -> void:
 		map_status.text = "Sorteando mapa...  %s" % pick[0]
 		await get_tree().create_timer(0.14).timeout
 	var chosen: Array = MAPS[randi() % MAPS.size()]
-	map_status.text = "MAPA SORTEADO: %s — %s" % [chosen[0], chosen[1]]
+	map_status.text = "MAPA SORTEADO   •   "+chosen[0]
 	# A simulação alterna azul e vermelho. Guarde a escalação para reinícios.
 	var picks := [selected,red_bots[0],blue_bots[0],red_bots[1],blue_bots[1],red_bots[2]]
 	get_node("/root/Music").set_meta("bot_picks",picks)
@@ -239,8 +235,5 @@ func _start_match() -> void:
 	get_tree().change_scene_to_file("res://scenes/maps/bot_graveyard.tscn")
 
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), Color("110e21"))
-	var moon := Vector2(size.x - 160, 140)
-	for i in range(8, 0, -1):
-		draw_circle(moon, 70 + 14 * i, Color(0.58, 0.15, 0.58, 0.03))
-	draw_circle(moon, 72, Color("ff994e"))
+	draw_texture_rect(preload("res://assets/art/neon_graveyard.png"),Rect2(Vector2.ZERO,size),false)
+	draw_rect(Rect2(Vector2.ZERO,size),Color("100c23c9"))

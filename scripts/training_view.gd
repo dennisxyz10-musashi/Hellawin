@@ -81,3 +81,25 @@ func _health_changed(hp: int, maximum: int, lost: int) -> void:
 		var tween := number.create_tween()
 		tween.tween_property(number, "position:y", -123, 0.48)
 		tween.tween_callback(number.queue_free)
+
+func _ready() -> void:
+	var panel := ColorRect.new()
+	panel.color = Color("0b0c23ce")
+	panel.size = Vector2(1152,172)
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$Guide.add_child(panel)
+	$Guide.move_child(panel,0)
+	$Target/Block.self_modulate = Color.TRANSPARENT
+	$Target/Mark.hide()
+	var dummy := Sprite2D.new()
+	dummy.texture = preload("res://assets/art/graveyard_units.png")
+	dummy.region_enabled = true
+	dummy.region_rect = Rect2(500,500,236,267)
+	dummy.scale = Vector2.ONE * 0.26
+	$Target/Block.add_child(dummy)
+
+func _draw() -> void:
+	var city := preload("res://assets/art/neon_graveyard.png")
+	draw_texture_rect_region(city,Rect2(0,0,1800,530),Rect2(0,0,city.get_width(),city.get_height()*0.35),Color("8c7eac"))
+	for x in range(24,1800,48):
+		draw_line(Vector2(x,530),Vector2(x,520),Color("fbb760"),2)

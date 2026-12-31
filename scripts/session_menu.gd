@@ -3,6 +3,10 @@ extends CanvasLayer
 var overlay := ColorRect.new()
 var diagnostics := Label.new()
 var resume: Button
+var previous_focus: Control
+var pause_actions: Array[Button] = []
+var title := Label.new()
+const UI = preload("res://scripts/interface_style.gd")
 
 func _ready() -> void:
 	for binding in [["ui_accept",JOY_BUTTON_A],["ui_cancel",JOY_BUTTON_B]]:
@@ -13,18 +17,25 @@ func _ready() -> void:
 			InputMap.action_add_event(binding[0],event)
 	layer = 90
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	overlay.color = Color(0.035,0.025,0.09,0.9)
+	overlay.color = Color(0.035,0.025,0.09,0.77)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
 	overlay.hide()
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(center)
+	var card := PanelContainer.new()
+	var style := UI.panel(Color("151126fa"),Color("715582"),14)
+	style.set_content_margin_all(25)
+	card.add_theme_stylebox_override("panel",style)
+	center.add_child(card)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation",42)
+	card.add_child(columns)
 	var box := VBoxContainer.new()
 	box.custom_minimum_size.x = 360
 	box.add_theme_constant_override("separation",12)
-	center.add_child(box)
-	var title := Label.new()
+	columns.add_child(box)
 	title.text = "HELLAWIN   /   PAUSA"
 	title.add_theme_font_size_override("font_size",26)
 	title.modulate = Color("ffb360")
@@ -35,7 +46,10 @@ func _ready() -> void:
 		button.text = text
 		button.pressed.connect(_select.bind(text))
 		box.add_child(button)
-		if text == "Continuar":
+		if text != "Continuar":
+			pause_actions.append(button)
+		else:
+			UI.accent(button)
 			resume = button
 	var audio_title := Label.new()
 	audio_title.text = "CONFIGURAÇÕES DE ÁUDIO"
@@ -62,14 +76,54 @@ func _ready() -> void:
 		)
 		box.add_child(label)
 		box.add_child(slider)
+	var motion := CheckButton.new()
+	motion.text = "Reduzir movimento e flashes"
+	motion.button_pressed = Music.reduced_motion
+	motion.toggled.connect(Music.set_reduced_motion)
+	box.add_child(motion)
+	var guide := VBoxContainer.new()
+	guide.custom_minimum_size.x = 425
+	guide.add_theme_constant_override("separation",8)
+	columns.add_child(guide)
+	for item in [["COMO JOGAR",""],["Mover","A e D  /  Analógico"],["Saltar","W ou ↑  /  A"],["Descer pela passagem","S ou ↓  /  ↓"],["Atacar","Clique esquerdo  /  RT"],["Habilidades","Q e E  /  LB e RB"],["Ultimate • nível 12","Espaço  /  Y"],["Visão geral","M  /  R3"],["Loja na base","F  /  View"],["Silenciar música","P"]]:
+		var line := HBoxContainer.new()
+		guide.add_child(line)
+		for i in 2:
+			var lab := Label.new()
+			lab.text = item[i]
+			lab.custom_minimum_size.x = 207
+			lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i==0 else HORIZONTAL_ALIGNMENT_RIGHT
+			lab.modulate = UI.CYAN if i==1 else (UI.GOLD if item[1]=="" else UI.PALE)
+			lab.add_theme_font_size_override("font_size",22 if item[1]=="" else 15)
+			line.add_child(lab)
+	var tip := Label.new()
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.text = "NEON GRAVEYARD\nDestrua as duas torres de uma rota e derrote o guardião rival. Para voltar à base, segure F ou View por 3 segundos sem sofrer dano."
+	tip.modulate = Color("eac48f")
+	guide.add_child(tip)
 	add_child(diagnostics)
 	diagnostics.position = Vector2(24,95)
 	diagnostics.add_theme_constant_override("outline_size",6)
 	diagnostics.hide()
 
+func open_options() -> void:
+	if overlay.visible:
+		return
+	var home: bool = get_tree().current_scene.name=="Home"
+	previous_focus = get_viewport().gui_get_focus_owner()
+	for b in pause_actions:
+		b.visible = not home
+	title.text = "OPÇÕES" if home else "PARTIDA PAUSADA"
+	resume.text = "Voltar" if home else "Continuar"
+	get_tree().paused = true
+	overlay.show()
+	resume.grab_focus()
+
 func _select(option: String) -> void:
 	overlay.hide()
 	get_tree().paused = false
+	if is_instance_valid(previous_focus) and previous_focus.is_visible_in_tree():
+		previous_focus.grab_focus()
 	if option == "Reiniciar":
 		get_tree().reload_current_scene()
 	elif option == "Menu inicial":
@@ -78,12 +132,19 @@ func _select(option: String) -> void:
 
 func _input(event: InputEvent) -> void:
 	var scene := get_tree().current_scene
-	if not scene or scene.name == "Home":
+	if not scene:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F3:
 		diagnostics.visible = not diagnostics.visible
 		return
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
+		return
+	if scene.name=="Home":
+		if overlay.visible:
+			_select("Continuar")
+		else:
+			open_options()
+		get_viewport().set_input_as_handled()
 		return
 	if scene.name=="PrivateLobby" and scene.duel:
 		if scene.duel==scene.map_link and scene.duel.arena.get_node("Display/BuildMenu").visible:
@@ -96,9 +157,7 @@ func _input(event: InputEvent) -> void:
 	elif not get_tree().paused:
 		if event.is_action_pressed("restart_map") and (scene.get("finished") == true or scene.get("over") == true):
 			return
-		get_tree().paused = true
-		overlay.show()
-		resume.grab_focus()
+		open_options()
 	else:
 		return
 	get_viewport().set_input_as_handled()

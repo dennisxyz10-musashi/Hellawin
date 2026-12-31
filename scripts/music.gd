@@ -1,16 +1,19 @@
 extends AudioStreamPlayer
 
 const CONFIG_PATH := "user://audio.cfg"
+const DEFAULT_MUSIC := 0.30
 var toggle := Button.new()
 var muted := false
+var reduced_motion := false
 var volumes := {
-	"music": 0.75,
+	"music": DEFAULT_MUSIC,
 	"actions": 0.85,
 	"ambient": 0.70,
 }
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	preload("res://scripts/interface_style.gd").style_root(get_tree().root)
 	_load_volumes()
 	var song := load("res://assets/audio/supernatural_mischief.mp3") as AudioStreamMP3
 	song.loop = true
@@ -77,6 +80,7 @@ func _apply_music_volume() -> void:
 func _load_volumes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CONFIG_PATH) == OK:
+		reduced_motion = cfg.get_value("display","reduced_motion",false)
 		for key in volumes.keys():
 			volumes[key] = clampf(float(cfg.get_value("audio", key, volumes[key])), 0.0, 1.0)
 
@@ -84,7 +88,12 @@ func _save_volumes() -> void:
 	var cfg := ConfigFile.new()
 	for key in volumes.keys():
 		cfg.set_value("audio", key, volumes[key])
+	cfg.set_value("display","reduced_motion",reduced_motion)
 	cfg.save(CONFIG_PATH)
+
+func set_reduced_motion(enabled: bool) -> void:
+	reduced_motion = enabled
+	_save_volumes()
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_music"):

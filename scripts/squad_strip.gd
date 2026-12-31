@@ -1,6 +1,6 @@
 extends Node2D
 
-const Visual = preload("res://scripts/hero_visual.gd")
+const UI = preload("res://scripts/interface_style.gd")
 const COLORS := [Color("63e4ff"),Color("ff728d")]
 const PANEL := Color("100f22ee")
 var game
@@ -41,10 +41,7 @@ func _draw() -> void:
 		draw_rect(Rect2(pos,Vector2(119,43)),PANEL)
 		draw_rect(Rect2(pos,Vector2(119,43)),Color(tint,0.48),false,1)
 		draw_rect(Rect2(pos,Vector2(3,43)),tint)
-		var art: Array = Visual.SPRITES[def.kit]
-		var cell: Vector2 = art[0].get_size()/Vector2(art[1])
-		var rect := Rect2(Vector2(art[3]*cell.x,0),cell)
-		draw_texture_rect_region(art[0],Rect2(pos+Vector2(2,1),Vector2(39,40)),rect,Color.WHITE if active else Color("706779"))
+		draw_texture_rect(UI.PORTRAITS[def.kit],Rect2(pos+Vector2(5,5),Vector2(32,34)),false)
 		var label := def.hero_name
 		if not active:
 			label = "FORA"

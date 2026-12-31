@@ -1,5 +1,11 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.17 experimental
+
+- Menu animado de Neon Graveyard, controles e opções antes da partida. Música inicial a 30%, com preferência salva respeitada. Nova opção de reduzir movimento e flashes.
+- Nove retratos na seleção e no HUD. Vida, experiência, habilidades, ouro, inventário e eventos da equipe no mapa. Placas de vida separadas no combate próximo e botões no resultado local.
+- Passos, golpes, conjuração, projéteis, impactos, unidades e tiros de defesa com novas animações e sinais sonoros. Névoa, plataformas móveis, treino e arena local revisados. Regras de combate preservadas.
+
 ## 31/12/2026 — v0.0.16 experimental
 
 - Neon Graveyard 3v3 com bots ou em rede inicia com 7.200 de vida por torre e 22.000 no Guardião e no Coveiro. Modos menores preservam 2.400 e 5.500.

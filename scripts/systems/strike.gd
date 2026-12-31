@@ -83,6 +83,12 @@ func _advance(distance: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if speed>0 and not tornado and not get_node("/root/Music").reduced_motion:
+		var tint := Color(stats.color,0.24)
+		for i in 4:
+			var offset := -direction*(9+i*8)+direction.orthogonal()*sin(effect_time*31+i)*3
+			draw_circle(offset,6.0-i,tint)
+		draw_circle(Vector2.ZERO,10,Color(stats.color,0.18))
 	if tornado:
 		for i in 7:
 			var angle := distance_left * 0.05 + i
@@ -126,5 +132,10 @@ func _draw() -> void:
 			draw_arc(direction * 14.0, r - 3.0, angle - 0.72, angle + 0.72, 16, Color("ffbe33"), 6.0)
 			draw_arc(direction * 14.0, r - 5.0, angle - 0.55, angle + 0.55, 14, Color("fff7c2"), 2.5)
 		else:
-			draw_line(Vector2.ZERO, end, stats.color, 7.0)
-			draw_line(Vector2.ZERO, end, Color.WHITE, 2.0)
+			var f := clampf(fade_left/0.09,0,1)
+			var angle := direction.angle()
+			var length := maxf(12,end.length())
+			for i in 3:
+				draw_arc(Vector2.ZERO,length-4*i,angle-0.64*f,angle+0.64*f,22,Color(stats.color,0.8*f/(i+1)),3,true)
+			draw_line(direction*12,end,Color(stats.color,f),4,true)
+			draw_circle(end,3*f,Color.WHITE)

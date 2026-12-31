@@ -13,11 +13,18 @@ func snap(label: String) -> void:
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
-	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
+	for scene in ["ui/home","ui/bots_select","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
 		var level = load("res://scenes/" + scene + ".tscn").instantiate()
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="ui/home":
+			for frame in 18:
+				await process_frame
+			await snap("home")
+			root.get_node("SessionMenu").open_options()
+			await snap("options")
+			root.get_node("SessionMenu")._select("Continuar")
 		if scene=="maps/bot_graveyard":
 			level.overview = true
 			for i in 330:
@@ -28,6 +35,11 @@ func run() -> void:
 				if unit.kind==level.Kind.TOWER and unit.outer and unit.lane==0:
 					unit.take_damage(roundi(unit.hp*0.6),false)
 			await snap("minimap")
+			level.hero.position = Vector2(1590,696)
+			await physics_frame
+			level.get_node("Hero/Combat/Skills").cast(1,Vector2.RIGHT)
+			level.get_node("Hero/Combat").command(Vector2.RIGHT,true,false)
+			await snap("battle")
 		if scene=="ui/private_lobby":
 			level.bind_address = "127.0.0.1"
 			level.port_input.text = "27525"
@@ -60,13 +72,16 @@ func run() -> void:
 			await snap("jungle")
 			level.hero.position = Vector2(1270,696)
 			await snap("fog")
-			for unit in level.units.duplicate():
-				if unit.kind == level.Kind.TOWER and unit.lane==0 and unit.team==1:
-					unit.take_damage(99999)
+			for outer in [true,false]:
+				for unit in level.units.duplicate():
+					if unit.kind==level.Kind.TOWER and unit.outer==outer and unit.lane==0 and unit.team==1:
+						unit.take_damage(99999)
 			for unit in level.units:
 				if unit.kind==level.Kind.CORE and unit.team==1:
 					unit.take_damage(99999)
 					break
+			for i in 16:
+				await process_frame
 			await snap("result")
 		level.queue_free()
 		await process_frame

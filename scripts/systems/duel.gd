@@ -128,28 +128,12 @@ func opponent(actor):
 	return red if actor == blue else blue
 
 func _draw() -> void:
+	var city := preload("res://assets/art/neon_graveyard.png")
 	draw_rect(Rect2(0,0,1152,648),Color("110e23"))
-	for i in 16:
-		draw_circle(Vector2(576,226),380-i*17,Color(0.85,0.28,0.38,0.019))
-	for i in 80:
-		draw_circle(Vector2((i*79)%1152,65+(i*131)%280),0.65+i%3*0.3,Color("cd92ff88"))
-	draw_circle(Vector2(576,235),105,Color("582438"))
-	draw_circle(Vector2(576,235),92,Color("e77550"))
-	draw_circle(Vector2(576,235),86,Color("ff995c"))
-	for side in [-1,1]:
-		draw_colored_polygon(PackedVector2Array([Vector2(576+side*58,196),Vector2(576+side*10,226),Vector2(576+side*41,224)]),Color("692544"))
-	var grin := PackedVector2Array()
-	for i in 11:
-		grin.append(Vector2(516+i*12,261-0.65*pow(i-5,2)+9*(i%2)))
-	draw_polyline(grin,Color("692544"),6,true)
-	for i in 34:
-		var h := 75 + (i*67)%154
-		var p := Vector2(i*35,560-h)
-		draw_rect(Rect2(p,Vector2(33,h)),Color("251c3b"))
-		for j in 4:
-			draw_rect(Rect2(p+Vector2(6+j%2*13,12+floorf(j/2.0)*21),Vector2(5,11)),Color("d9747440") if i%3 else Color("89bef94f"))
-		draw_line(p+Vector2(16,-22),p+Vector2(16,0),Color("251c3b"),4)
-		draw_line(p+Vector2(9,-16),p+Vector2(23,-16),Color("251c3b"),4)
+	var crop := Rect2(city.get_width()*0.24,0,city.get_width()*0.52,city.get_height()*0.35)
+	draw_texture_rect_region(city,Rect2(0,0,1152,560),crop,Color("c7b8db"))
+	for i in 32:
+		draw_rect(Rect2(0,240+i*10,1152,10),Color(0.05,0.03,0.14,i*0.022))
 
 func _pick(actor, prefix: String) -> bool:
 	var combat = actor.get_node("Combat")
