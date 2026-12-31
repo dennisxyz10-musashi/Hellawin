@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/titan_heart.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"stable_pact"
+title = "Pacto Estável"
+description = "Reduz o custo de vida de Blood Pact (E) em 35%."
+price = 500
+category = 4
+value = 0.35
+secondary = 0
+exclusive_to = &"Vesper"

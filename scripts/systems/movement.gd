@@ -3,18 +3,19 @@ extends CharacterBody2D
 @export var profile: MovementProfile
 var ignored_floor: PhysicsBody2D
 var speed_factor := 1.0
+var wings := 0.0
 var walk_bonus := 0.0
 var dash := Vector2.ZERO
 var rooted := 0.0
 
 func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool) -> void:
-	var control := 1.0 if is_on_floor() else profile.air_control
+	var control := 1.0 if is_on_floor() else profile.air_control*(1.0+wings)
 	var ground_bonus := 1.0 + walk_bonus if is_on_floor() and not jump else 1.0
 	velocity.x = move_toward(velocity.x, axis * profile.speed * speed_factor * ground_bonus,
 		profile.acceleration * control * speed_factor * delta)
 	velocity.y = minf(velocity.y + profile.gravity * delta, profile.fall_limit)
 	if held and not down and profile.glide_limit > 0.0:
-		velocity.y = minf(velocity.y, profile.glide_limit)
+		velocity.y = minf(velocity.y, profile.glide_limit*(1.0-wings))
 	if is_on_floor() and rooted <= 0:
 		if down:
 			_drop_through()

@@ -55,5 +55,5 @@ movement = SubResource("movement")
 attack_name = "Blood Pistols"
 damage = 18
 cooldown = 0.24
-reach = 670.0
+reach = 310.0
 projectile_speed = 940.0

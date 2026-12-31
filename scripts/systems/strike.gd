@@ -1,5 +1,7 @@
 extends Node2D
 
+const MAX_BASIC_REACH := 310.0
+
 var excluded: Array[RID] = []
 var impact: Callable
 var pierces := false
@@ -23,6 +25,15 @@ func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 	direction = aim
 	stats = definition
 	distance_left = skill.reach if skill else stats.reach
+	if not skill:
+		var limit := MAX_BASIC_REACH
+		var scene := get_tree().current_scene
+		if scene and scene.get("rules") != null and scene.rules.get("tower_range") != null:
+			limit = float(scene.rules.tower_range)
+		distance_left = minf(distance_left, limit)
+		# Somente a Mira da Vesper é aplicada depois do teto. A torre valida sua própria defesa.
+		if actor.has_node("Combat/Skills"):
+			distance_left += actor.get_node("Combat/Skills").inventory.value("twilight")
 	speed = skill.speed if skill else stats.projectile_speed
 	if speed == 0.0:
 		_advance(distance_left)

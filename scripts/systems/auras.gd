@@ -40,5 +40,5 @@ func lycan_haste(owner) -> float:
 		for ally in owner.get_tree().get_nodes_in_group("hero_skills"):
 			if ally != owner and ally.hp > 0 and ally.moon() and owner.actor.collision_layer == ally.actor.collision_layer:
 				if owner.global_position.distance_to(ally.global_position) <= ally.hero.ultimate.reach:
-					return ally.hero.ultimate.ally_haste
+					return ally.hero.ultimate.ally_haste + ally.inventory.value("pack_fury")
 	return 0

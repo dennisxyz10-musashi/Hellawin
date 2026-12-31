@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ghoststep.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"neon_collar"
+title = "Coleira de Néon"
+description = "Aumenta o raio da passiva de perseguição em +120 px."
+price = 500
+category = 4
+value = 120
+secondary = 0
+exclusive_to = &"Lycan"

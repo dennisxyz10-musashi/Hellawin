@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/hellclaw.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"seismic"
+title = "Manoplas Sísmicas"
+description = "Ruptura Sísmica (Ult) aumenta a duração do snare em +0,7 s."
+price = 600
+category = 4
+value = 0.7
+secondary = 0
+exclusive_to = &"Frank"

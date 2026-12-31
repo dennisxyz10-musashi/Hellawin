@@ -1,8 +1,8 @@
-# HELLSHOP v0.0.8
+# HELLSHOP v0.0.10
 
 Em Neon Graveyard, segure F ou View por três segundos sem sofrer dano. Solte e pressione novamente na base para abrir a loja. A partida solo pausa. Selecione o ícone para ler o efeito, depois use Comprar. Selecione um item equipado e use Vender para conferir o valor e confirmar ou cancelar.
 
-O inventário tem seis espaços compartilhados, sem duplicatas. Os seis espaços laterais reservam ofertas exclusivas ainda sem preços ou efeitos aprovados. Cada venda confirmada do jogador usa o preço pago, arredondado para baixo após aplicar 50% na primeira, 25% na segunda e 15% nas seguintes. Recomprar não reinicia a contagem. Exemplo com Hellclaw de 450 Gold, retornos de 225, 112 e 67.
+O inventário tem seis espaços compartilhados, sem duplicatas. A coluna lateral mostra os [exclusivos experimentais](EXCLUSIVES.md) de Lycan, Vesper, Frank e Saci. Cada perfil inicial dispõe de 26 ofertas e os outros dois de 20. Cada venda confirmada do jogador usa o preço pago, arredondado para baixo após aplicar 50% na primeira, 25% na segunda e 15% nas seguintes. Recomprar não reinicia a contagem. Exemplo com Hellclaw de 450 Gold, retornos de 225, 112 e 67.
 
 | Item | Gold | Efeito |
 | --- | ---: | --- |

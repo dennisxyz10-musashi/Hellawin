@@ -6,6 +6,7 @@ signal lobby_updated
 const DEFAULT_PORT := 7777
 const MAX_PLAYERS := 6
 
+var in_match := false
 var peer: ENetMultiplayerPeer
 var players := {} # token -> { "peer_id": int, "team": int, "hero": int, "connected": bool }
 var peer_to_token := {} # peer_id -> token
@@ -35,6 +36,7 @@ func join(address: String, port := DEFAULT_PORT) -> Error:
 	return err
 
 func close() -> void:
+	in_match = false
 	if peer:
 		peer.close()
 		peer = null
@@ -45,7 +47,7 @@ func close() -> void:
 
 @rpc("any_peer", "reliable")
 func request_join(token: String, hero: int) -> void:
-	if not multiplayer.is_server() or token.length()!=64:
+	if in_match or not multiplayer.is_server() or token.length()!=64:
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if peer_to_token.has(sender):
@@ -65,12 +67,12 @@ func request_join(token: String, hero: int) -> void:
 
 @rpc("any_peer", "reliable")
 func request_hero(hero: int) -> void:
-	if multiplayer.is_server() and reserve_hero(peer_to_token.get(multiplayer.get_remote_sender_id(),""),hero):
+	if not in_match and multiplayer.is_server() and reserve_hero(peer_to_token.get(multiplayer.get_remote_sender_id(),""),hero):
 		broadcast_lobby()
 
 @rpc("any_peer", "reliable")
 func request_lobby_ready(state: bool) -> void:
-	if multiplayer.is_server() and set_ready(peer_to_token.get(multiplayer.get_remote_sender_id(),""),state):
+	if not in_match and multiplayer.is_server() and set_ready(peer_to_token.get(multiplayer.get_remote_sender_id(),""),state):
 		broadcast_lobby()
 
 func broadcast_lobby() -> void:

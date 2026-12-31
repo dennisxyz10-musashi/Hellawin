@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/overdrive.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"fast_breath"
+title = "Sopro Veloz"
+description = "Passiva carrega em 200 px percorridos (em vez de 300 px)."
+price = 450
+category = 4
+value = 200
+secondary = 0
+exclusive_to = &"Saci"

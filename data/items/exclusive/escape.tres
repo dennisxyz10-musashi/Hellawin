@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/time_rift.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"escape"
+title = "Fuga do Vento"
+description = "Reduz recarga de Q e E em 15%."
+price = 500
+category = 4
+value = 0.15
+secondary = 0
+exclusive_to = &"Saci"

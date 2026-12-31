@@ -14,6 +14,9 @@ var hero_btn: Button
 var ready_btn: Button
 var hero_idx := 0
 var is_ready := false
+var root_box := VBoxContainer.new()
+var start := Button.new()
+var duel
 
 func _ready() -> void:
 	session.name = "Session"
@@ -22,7 +25,6 @@ func _ready() -> void:
 	multiplayer.connection_failed.connect(_lost)
 	multiplayer.server_disconnected.connect(_lost)
 	session.lobby_updated.connect(_refresh)
-	var root_box := VBoxContainer.new()
 	root_box.position = Vector2(78, 90)
 	root_box.custom_minimum_size = Vector2(460, 480)
 	root_box.add_theme_constant_override("separation", 12)
@@ -67,6 +69,10 @@ func _ready() -> void:
 	ready_btn.text = "Confirmar prontidão"
 	ready_btn.pressed.connect(_on_toggle_ready)
 	root_box.add_child(ready_btn)
+	start.text = "Iniciar duelo 1×1"
+	start.disabled = true
+	start.pressed.connect(_start)
+	root_box.add_child(start)
 
 	status_label = Label.new()
 	status_label.text = "Desconectado. Crie uma sala ou informe o IP do host."
@@ -113,6 +119,7 @@ func _connected() -> void:
 	status_label.text = "Conectado. Aguardando confirmação da sala."
 
 func _lost() -> void:
+	_clear_match()
 	session.close()
 	local_token = ""
 	is_ready = false
@@ -144,15 +151,62 @@ func _on_toggle_ready() -> void:
 	else:
 		session.request_lobby_ready.rpc_id(1,not is_ready)
 
+func _start() -> void:
+	if start.disabled or duel or not multiplayer.is_server():
+		return
+	for p in session.players.values():
+		if p.peer_id!=1:
+			_begin([hero_idx,p.hero],p.peer_id)
+			_begin.rpc_id(p.peer_id,[hero_idx,p.hero],p.peer_id)
+			break
+
+@rpc("authority","call_remote","reliable")
+func _begin(picks: Array,guest: int) -> void:
+	if duel:
+		return
+	root_box.hide()
+	session.in_match = true
+	duel = preload("res://scripts/systems/private_duel.gd").new()
+	duel.name = "Match"
+	add_child(duel)
+	duel.completed.connect(_return_room)
+	duel.launch(picks,guest)
+
+func _return_room() -> void:
+	if not multiplayer.is_server():
+		return
+	for p in session.players.values():
+		p.ready = false
+	_clear_match.rpc()
+	session.broadcast_lobby()
+
+@rpc("authority","call_local","reliable")
+func _clear_match() -> void:
+	if duel:
+		duel.remote_id = 0
+		duel.queue_free()
+		duel = null
+	session.in_match = false
+	root_box.show()
+	hero_btn.grab_focus()
+
+func _exit_tree() -> void:
+	if multiplayer and multiplayer.has_multiplayer_peer():
+		multiplayer.multiplayer_peer = null
+
 func _on_back() -> void:
 	session.close()
 	get_tree().change_scene_to_file("res://scenes/ui/home.tscn")
 
 func _refresh() -> void:
+	if duel and multiplayer.is_server() and not session.all_ready():
+		_return_room()
+		return
+	start.disabled = not (session.peer and multiplayer.is_server() and session.players.size()==2 and session.all_ready())
 	if session.players.has(local_token):
 		hero_idx = session.players[local_token].hero
 		is_ready = session.players[local_token].ready
-		status_label.text = "Todos prontos • sala de teste" if session.all_ready() else "Escolha o herói e confirme."
+		status_label.text = "Todos prontos • duelo disponível com dois jogadores" if session.all_ready() else "Escolha o herói e confirme."
 	hero_btn.text = "Herói: " + HEROES[hero_idx]
 	ready_btn.text = "Cancelar prontidão" if is_ready else "Confirmar prontidão"
 	var lines := PackedStringArray(["Jogadores na sala: %d" % session.players.size()])

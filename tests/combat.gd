@@ -69,6 +69,25 @@ func run() -> void:
 	check(target.hp == 368, "projétil em trânsito")
 	await frames(24)
 	check(target.hp == 350, "impacto único de Vesper")
+	check(combat.definition.reach==310,"alcance de Vesper")
+	hero.position.x = 260
+	combat.command(Vector2.RIGHT,true,false)
+	await frames(30)
+	check(target.hp==350,"fora do alcance de 310 px")
+	var bag = combat.get_node("Skills").inventory
+	var sight = bag.CATALOG[31]
+	check(sight.id==&"twilight" and bag.equip(sight,"Vesper"),"Mira Crepuscular equipada")
+	hero.position.x = 215
+	combat.command(Vector2.RIGHT,true,false)
+	await frames(32)
+	check(target.hp==350,"Mira não alcança 391 px")
+	hero.position.x = 217
+	combat.command(Vector2.RIGHT,true,false)
+	await frames(32)
+	check(target.hp==332,"Mira alcança 389 px")
+	bag.sell(sight)
+	target.hp = 350
+	hero.position.x = 300
 	var wall := StaticBody2D.new()
 	var shape := CollisionShape2D.new()
 	shape.shape = RectangleShape2D.new()

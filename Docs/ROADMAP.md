@@ -14,19 +14,17 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [ ] M02 · Seis heróis, itens e testes 3v3
 - [ ] M03 · Objetivos e acabamento de Neon Graveyard
 - [ ] M04 · Arte, áudio e desempenho
-- [ ] M05 · Partidas privadas online
+- [ ] M05 · Duelo local em rede implementado. Falta validar em PCs distintos e expandir para 3v3
 - [ ] M06 · Balanceamento, segundo mapa e Steam Deck
 - [ ] M10 · Validação comercial e lançamento
 
-## Situação em 30/12/2026
+## Situação em 31/12/2026
 
-Concluídos na v0.0.9 conforme MSG-002 em PASSAGEM.md, seleção 3v3, revanche, correções de Q e loja, resumo da partida e medição gráfica local. Permanecem os testes presenciais.
+v0.0.10 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa a arena de eliminação. Escolha com T e confirme com W. O modo [Sala privada](NET_PLAN.md) permite duelo em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
-Base v0.0.1 confirmada em 015c183. A v0.0.9 inclui menu, HUD, painel F3, loja, duelo local e exportação Windows. Permanecem em validação as etapas 5 e 6. Phantom e Ankh e a arena 3v3 antecipam parte da 0.2. Faltam testes presenciais, controle físico, Steam Deck, exclusivos, balanceamento e marcos posteriores.
+## Neon Graveyard v0.0.10
 
-## Neon Graveyard v0.0.9
-
-1. Pressione F5 e escolha Neon Graveyard. T troca o herói. A/D move, W ou ↑ salta e S ou ↓ desce um piso por toque nas passagens e plataformas móveis. M alterna a visão geral.
+1. Pressione F5 e escolha Neon Graveyard. T troca o herói. A/D move, W ou ↑ salta e S ou ↓ desce um piso por toque nas passagens junto às torres e nas plataformas móveis. A base e as pontes são sólidas. M alterna a visão geral.
 2. Mire com mouse, ataque com clique esquerdo e use Q/E. Espaço libera a ultimate a partir do nível 12. No controle use analógico direito, RT, LB/RB e Y.
 3. Siga as tropas, entre na névoa das pontes ou desça à caverna para enfrentar os três neutros. Aproxime-se das mortes para receber XP e participe do dano para ganhar Gold.
 4. Segure F ou View por 3 s sem sofrer dano para retornar. Na base, toque novamente para acessar a [HELLSHOP](ITEMS.md) e talentos dos níveis 3, 6, 9 e 15. P pausa a música.
@@ -45,8 +43,8 @@ Base v0.0.1 confirmada em 015c183. A v0.0.9 inclui menu, HUD, painel F3, loja, d
 | --- | --- | --- | --- | --- |
 | Lycan | Acelera ao perseguir alvo ferido visível | Atravessa inimigos e aplica dano e sangramento em cada alvo | Enfraquece alvos próximos e acelera ataques | 50% de resistência a todos os danos, 20% de dreno nos ataques e magias, +25% de velocidade de ataque e aura de +10% para aliados próximos |
 | Vesper | Recupera vida ao acertar ataques e lança | Perfura alvos | Troca vida por dano básico | Morcegos drenam vida ao redor |
-| Frank | Receber dano carrega o próximo efeito | Lança alvos próximos para cima | Puxa alvos | Soco no chão com onda direcional de alto dano e snare |
-| Saci | Movimento carrega o próximo ataque | Tornado ergue e atordoa | Tornado próprio acelera sem atravessar corpos | Furacão atrai e causa dano periódico |
+| Frank | Receber dano carrega o próximo efeito | Lança alvos próximos para cima | Agarra, aplica choques e arremessa na direção da mira | Soco no chão com onda direcional de alto dano e snare |
+| Saci | Movimento carrega o próximo ataque | Tornado ergue e atordoa | Tornado próprio acelera sem atravessar corpos | Tornado avança, empurra e deixa lentidão ao expirar |
 
 ### Teste de Q e da nova ultimate do Frank
 

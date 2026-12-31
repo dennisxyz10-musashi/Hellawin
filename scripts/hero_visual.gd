@@ -6,12 +6,18 @@ const SPRITES := {
 	Kit.FRANK: [preload("res://assets/art/frank_run.png"), Vector2i(4, 2), Rect2(-41, -54, 82, 82), 1, 0],
 	Kit.VESPER: [preload("res://assets/art/vesper_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
 	Kit.SACI: [preload("res://assets/art/saci_run.png"), Vector2i(4, 1), Rect2(-36, -46, 72, 72), 0, 2],
+	Kit.PHANTOM: [preload("res://assets/art/phantom_run.png"), Vector2i(4, 2), Rect2(-38, -48, 76, 76), 0, 2],
+	Kit.ANKH: [preload("res://assets/art/ankh_run.png"), Vector2i(4, 2), Rect2(-38, -48, 76, 76), 0, 3],
 }
 const INK := Color("161329")
 const METAL := Color("8387aa")
 @onready var actor = get_parent()
 @onready var combat = actor.get_node_or_null("Combat")
 @onready var skills = combat.get_node_or_null("Skills") if combat else null
+@export_range(1.0,1.6,0.05) var visual_scale := 1.25
+var hit := 0.0
+var was_air := false
+var landing := 0.0
 var phase := 0.0
 var prev_remaining := 0.0
 var prev_buff := 0.0
@@ -22,6 +28,30 @@ var cast_anim := 0.0
 func _ready() -> void:
 	if combat:
 		actor.get_node("Body").hide()
+		actor.get_node("Nameplate").position.y = -29
+		skills.damaged.connect(_on_damage)
+		skills.casted.connect(func(): cast_anim = 0.28)
+
+func _on_damage() -> void:
+	hit = 0.16
+	if skills.hp > 0:
+		return
+	var burst := Node2D.new()
+	actor.get_parent().add_child(burst)
+	burst.global_position = global_position
+	var color: Color = combat.definition.color
+	for i in 12:
+		var shard := Polygon2D.new()
+		shard.polygon = PackedVector2Array([Vector2(-3,0),Vector2(0,-7),Vector2(3,0),Vector2(0,7)])
+		shard.color = color.lightened(0.35 if i%2 else 0.0)
+		burst.add_child(shard)
+		var tween := shard.create_tween().set_parallel()
+		tween.tween_property(shard,"position",Vector2.from_angle(i*TAU/12)*55+Vector2.UP*30,0.48)
+		tween.tween_property(shard,"modulate:a",0.0,0.5)
+	burst.create_tween().tween_interval(0.55).finished.connect(burst.queue_free)
+
+func _grounded() -> bool:
+	return actor.get_meta("on_floor",actor.is_on_floor())
 
 func _process(delta: float) -> void:
 	if not combat:
@@ -29,6 +59,15 @@ func _process(delta: float) -> void:
 	phase += delta * (13.0 if absf(actor.velocity.x)>10 else 3.0)
 	if absf(combat.aim.x) > 0.1:
 		scale.x = signf(combat.aim.x)
+	hit = maxf(0,hit-delta)
+	if was_air and _grounded():
+		landing = 0.12
+	was_air = not _grounded()
+	landing = maxf(0,landing-delta)
+	scale.x = signf(scale.x)*visual_scale
+	scale.y = visual_scale*(1.0-landing+clampf(-actor.velocity.y/9000,-0.07,0.08))
+	position = Vector2(-signf(scale.x)*hit*35,24*(1-scale.y))
+	modulate = Color.WHITE.lerp(Color(2.4,0.55,0.55),hit/0.16)
 	if combat.remaining > prev_remaining + 0.01:
 		attack_anim = 0.16
 	prev_remaining = combat.remaining
@@ -58,14 +97,18 @@ func _draw() -> void:
 		var total: int = grid.x * grid.y
 		var moving := absf(actor.velocity.x) > 10.0
 		var frame: int = cfg[3]
-		if not actor.is_on_floor():
-			frame = cfg[4]
+		if not _grounded():
+			frame = cfg[4] if actor.velocity.y<0 else total-1
 		elif moving:
 			frame = int(phase) % total
+		if attack_anim>0:
+			frame = int((1-attack_anim/0.16)*total)%total
+		if cast_anim>0:
+			frame = (total-1)-int(cast_anim/0.28*(total-1))
 		var cell := sheet.get_size() / Vector2(grid)
 		var region := Rect2(Vector2((frame % grid.x) * cell.x, (frame / grid.x) * cell.y), cell)
-		var bob := -absf(sin(phase * 1.15)) * (5.0 if kit == Kit.VESPER else 2.0) if moving and actor.is_on_floor() else 0.0
-		var lean := (0.07 if kit == Kit.VESPER else 0.03) * sin(phase) if moving and actor.is_on_floor() else 0.0
+		var bob := -absf(sin(phase * 1.15)) * (5.0 if kit == Kit.VESPER else 2.0) if moving and _grounded() else 0.0
+		var lean := (0.07 if kit == Kit.VESPER else 0.03) * sin(phase) if moving and _grounded() else 0.0
 		var lunge := 6.0 * (attack_anim / 0.16)
 		var sx := 1.0 + 0.10 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
 		var sy := 1.0 - 0.07 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
@@ -84,7 +127,7 @@ func _draw() -> void:
 		return
 	var tint: Color = combat.definition.color
 	var step := sin(phase)*6.0 if absf(actor.velocity.x)>10 else 0.0
-	if not actor.is_on_floor():
+	if not _grounded():
 		step = -4.0
 	for side in [-1,1]:
 		if kit == Kit.SACI and side == -1:

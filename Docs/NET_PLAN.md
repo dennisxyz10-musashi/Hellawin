@@ -2,6 +2,12 @@
 
 Documento de planejamento (**EXPERIMENTAL** / pré-implementação) para a etapa **M05 — Partidas privadas online**, sem introdução de servidores, APIs ou dependências pagas nesta fase. Referências: [GDD](GDD.md), [Decisões](DECISIONS.md) e [Tarefas](TAREFAS.md).
 
+## O que funciona na v0.0.10
+
+Em uma rede local de confiança, um jogador abre Sala privada e escolhe Criar sala. O outro informa o IP local desse computador, mantém a mesma porta e escolhe Entrar. Para duas instâncias no mesmo PC, use 127.0.0.1. Após as duas confirmações, o anfitrião inicia o duelo. O resultado volta à sala. Esc durante o duelo sai da partida.
+
+O anfitrião simula a arena 1×1 e o convidado envia comandos. A sala guarda a escolha após reconexão com o mesmo cliente ainda aberto. Desconexão durante o duelo encerra a rodada. O teste lobby_pair.gd usa duas instâncias com SceneMultiplayer e ENet em loopback no mesmo processo. Falta validar dois PCs, latência, reconexão em jogo, grupos maiores e Neon Graveyard em rede. Os efeitos exibidos no convidado são simplificados. Não há autenticação de contas, serviço de descoberta nem infraestrutura pública. As seções seguintes descrevem o plano futuro.
+
 ## 1. Escopo da fase M05
 
 - **Objetivo:** permitir partidas privadas 1v1 até 3v3 em `Neon Graveyard` entre amigos (host dedicado local ou *listen server* via `ENetMultiplayerPeer` nativo da Godot 4.8), sem matchmaking público nem backend pago.

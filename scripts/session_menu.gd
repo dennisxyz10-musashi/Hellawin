@@ -60,6 +60,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
 		return
+	if scene.name=="PrivateLobby" and scene.duel:
+		scene._on_back()
+		get_viewport().set_input_as_handled()
+		return
 	if overlay.visible:
 		_select("Continuar")
 	elif not get_tree().paused:

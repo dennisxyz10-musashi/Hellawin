@@ -55,7 +55,7 @@ func _tile(x: int,y: int,d: int) -> Button:
 
 func _style(button: Button, tint: Color, selected: bool) -> void:
 	var style := StyleBoxFlat.new()
-	if button in purchases:
+	if purchases.find(button) in range(20):
 		style.content_margin_bottom = 21
 		style.content_margin_top = 4
 	style.bg_color = Color("191b27")
@@ -75,12 +75,7 @@ func _ready() -> void:
 	funds = _label(646,27,222,44,23,GOLD)
 	_button(905,30,126,38,"Fechar  [F]").pressed.connect(_close)
 	hero_title = _label(32,138,142,52,15,GOLD)
-	for i in 6:
-		var button := _tile(71,200+i*61,55)
-		button.disabled = true
-		button.text = "—"
-		_style(button,Color("60566c"),false)
-	_label(28,562,146,32,12,Color("c5b6cf")).text = "Em desenvolvimento"
+	_label(28,562,146,32,12,Color("c5b6cf")).text = "Experimentais"
 	for i in 20:
 		var item: HellItem = bag.CATALOG[i]
 		var x := 241 + (i%4)*101
@@ -96,6 +91,17 @@ func _ready() -> void:
 		var dark := StyleBoxFlat.new()
 		dark.bg_color = Color("191b27")
 		price.add_theme_stylebox_override("normal",dark)
+	for i in range(20,bag.CATALOG.size()):
+		var item: HellItem = bag.CATALOG[i]
+		var button := _button(34,200+((i-20)%6)*60,138,54,"")
+		button.icon = item.icon
+		button.expand_icon = true
+		button.add_theme_constant_override("icon_max_width",38)
+		button.add_theme_font_size_override("font_size",13)
+		button.tooltip_text = item.title+" • "+item.description
+		button.focus_entered.connect(_select.bind(i))
+		button.pressed.connect(_select.bind(i))
+		purchases.append(button)
 	_label(194,518,460,22,14,GOLD).text = "INVENTÁRIO     /     6 ESPAÇOS"
 	for i in 6:
 		var button := _tile(222+i*69,543,55)
@@ -103,7 +109,7 @@ func _ready() -> void:
 		button.focus_entered.connect(_slot.bind(i))
 		slots.append(button)
 	category = _label(752,92,275,25,14)
-	item_name = _label(752,116,275,40,23)
+	item_name = _label(752,116,275,40,20)
 	preview = TextureRect.new()
 	preview.position = Vector2(657,88)
 	preview.size = Vector2(80,80)
@@ -158,9 +164,11 @@ func _input(event: InputEvent) -> void:
 			_close()
 		elif world.at_base() and not get_tree().paused:
 			get_tree().paused = true
+			if not bag.active(bag.CATALOG[selection]):
+				selection = 0
 			show()
 			_refresh()
-			purchases[selection].grab_focus()
+			_focus_selection()
 		get_viewport().set_input_as_handled()
 	elif visible and event.is_action_pressed("ui_cancel"):
 		_close()
@@ -169,6 +177,14 @@ func _input(event: InputEvent) -> void:
 func _close() -> void:
 	hide()
 	get_tree().paused = false
+
+func _focus_selection() -> void:
+	if purchases[selection].visible:
+		purchases[selection].grab_focus()
+	elif bag.slots.has(bag.CATALOG[selection]):
+		slots[bag.slots.find(bag.CATALOG[selection])].grab_focus()
+	else:
+		purchases[0].grab_focus()
 
 func _select(index: int) -> void:
 	selection = index
@@ -181,7 +197,7 @@ func _slot(index: int) -> void:
 func _buy() -> void:
 	progress.buy(world.hero,selection)
 	_refresh()
-	purchases[selection].grab_focus()
+	_focus_selection()
 
 func _request_sale() -> void:
 	var item: HellItem = bag.CATALOG[selection]
@@ -200,14 +216,16 @@ func _cancel_sale() -> void:
 func _sell() -> void:
 	if pending and visible:
 		progress.sell(world.hero,pending)
+		if not bag.active(pending):
+			selection = 0
 	pending = null
 	_refresh()
-	purchases[selection].grab_focus()
+	_focus_selection()
 
 func _choose(index: int) -> void:
 	progress.choose(progress.next_choice(),index)
 	_refresh()
-	purchases[selection].grab_focus()
+	_focus_selection()
 
 func _refresh() -> void:
 	var gold: int = progress.wallets[world.hero]
@@ -216,7 +234,12 @@ func _refresh() -> void:
 	funds.text = "%d  GOLD" % gold
 	hero_title.text = "EXCLUSIVOS\n" + world.skills.hero.hero_name
 	item_name.text = tr(item.title)
-	category.text = TYPES[item.category]
+	category.text = TYPES[item.category] if selection<20 else "EXCLUSIVO • "+str(item.exclusive_to).to_upper()
+	for i in range(20,bag.CATALOG.size()):
+		var offer: HellItem = bag.CATALOG[i]
+		purchases[i].visible = bag.active(offer)
+		purchases[i].text = offer.title.get_slice(" ",0)+"\n"+("✓" if bag.slots.has(offer) else str(offer.price))
+		_style(purchases[i],GOLD,selection==i)
 	category.modulate = COLORS[item.category]
 	preview.texture = item.icon
 	details.text = tr(item.description)
@@ -228,13 +251,14 @@ func _refresh() -> void:
 		var full: bool = i < bag.slots.size()
 		slots[i].icon = bag.slots[i].icon if full else null
 		slots[i].disabled = not full
+		slots[i].modulate = Color.WHITE if not full or bag.active(bag.slots[i]) else Color("827e91")
 		slots[i].text = "" if full else "+"
 		_style(slots[i],Color("716680"),full and bag.slots[i]==item)
-	buy_button.disabled = owned or gold < item.price or bag.slots.size() >= 6
+	buy_button.disabled = not bag.active(item) or owned or gold < item.price or bag.slots.size() >= 6
 	sell_button.disabled = not owned
 	state.text = "%d Gold" % item.price
 	if owned:
-		state.text = "Equipado   •   Revenda por %d Gold" % bag.refund(item)
+		state.text = ("Equipado" if bag.active(item) else "Inativo") + "   •   Revenda por %d Gold" % bag.refund(item)
 	elif bag.slots.size() >= 6:
 		state.text += "   •   Inventário cheio"
 	elif gold < item.price:

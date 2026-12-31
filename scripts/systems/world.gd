@@ -23,6 +23,7 @@ var block_recall := false
 @onready var progress = $Progression
 @onready var skills = $Hero/Combat/Skills
 var units: Array = []
+var tower_count := [[0,0],[0,0]]
 var gates := {}
 var wave := 0
 var countdown := 0.0
@@ -49,9 +50,10 @@ func _ready() -> void:
 	_build_map()
 	for side in 2:
 		_gate(side,-1,SAFE_GATE,800,1800)
+		_gate(side,2,BASE_GATE,1150,300)
 		spawn(Kind.CORE,side,-1,Vector2(_mirror(side,390),1075))
 		for lane in 2:
-			_gate(side,lane,BASE_GATE,520 if lane == 0 else 1450,1160 if lane == 0 else 700)
+			_gate(side,lane,BASE_GATE,475 if lane == 0 else 1550,1050 if lane == 0 else 500)
 			for x in [635,925]:
 				var tower = spawn(Kind.TOWER,side,lane,Vector2(_mirror(side,x),FLOORS[lane]))
 				tower.outer = x == 925
@@ -69,33 +71,36 @@ func _build_map() -> void:
 		for y in FLOORS:
 			var top: bool = y == FLOORS[0]
 			_surface(_mirror(side,80),y,160,0,false)
-			_surface(_mirror(side,225),y,130,460 if not top else 0,top)
-			_surface(_mirror(side,395),y,210,460 if not top else 0,top)
+			_surface(_mirror(side,225),y,130,0,false)
+			_surface(_mirror(side,395),y,210,0,false)
 			_surface(_mirror(side,590),y,180,0,false)
 			_surface(_mirror(side,755),y,150,460 if not top else 0,top)
 			_surface(_mirror(side,890),y,120,0,false)
 			_surface(_mirror(side,1025),y,150,440 if not top else 0,top)
-			_surface(bridge,y,340,440 if not top else 0,top,true)
-		_surface(_mirror(side,550),MIDDLE,1100,460,true)
-		_surface(_mirror(side,1200),MIDDLE,200,460,true)
-		_surface(_mirror(side,1105),1370,220,190,true)
-		_surface(_mirror(side,1170),908,220,188,true)
-		_surface(_mirror(side,1340),1010,160,290,true)
+			_surface(bridge,y,340,0,false,true)
+		_surface(_mirror(side,340),MIDDLE,680,0,false)
+		_surface(_mirror(side,755),MIDDLE,150,460,true)
+		_surface(_mirror(side,890),MIDDLE,120,0,false)
+		_surface(_mirror(side,1025),MIDDLE,150,460,true)
+		_surface(_mirror(side,1180),MIDDLE,160,280,true)
+		_surface(_mirror(side,1416),1320,232,0,false)
+		_surface(_mirror(side,1105),1370,128,190,true)
+		_surface(_mirror(side,1170),908,128,188,true)
+		_surface(_mirror(side,1340),1010,96,290,true)
 		var shuttle := AnimatableBody2D.new()
-		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(210,20), Color("55346c"))
+		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(148,14), Color("55346c"))
 		shuttle.get_child(0).one_way_collision = true
 		shuttle.add_to_group("one_way")
 		shuttle.set_meta("jump_height",229 + rules.jump_clearance)
 		shuttle.set_script(preload("res://scripts/systems/shuttle.gd"))
 		shuttle.travel = Vector2(sign_x*120,0)
-		_mark(shuttle,210,Color("cc9afe"))
 		add_child(shuttle)
-	_surface(WIDTH/2,720,464,0,true)
-	_surface(WIDTH/2,1010,584,290,true)
-	_surface(WIDTH/2,1320,744,310,true)
-	_surface(WIDTH/2,1620,464,300,false)
+	_surface(WIDTH/2,720,464,0,false)
+	_surface(WIDTH/2,1010,220,290,true)
+	_surface(WIDTH/2,1320,280,310,true)
+	_surface(WIDTH/2,1620,464,0,false)
 
-func _surface(x: float, y: float, width: float, rise: float, drop: bool, fog := false) -> void:
+func _surface(x: float, y: float, width: float, rise: float, drop: bool, _fog := false) -> void:
 	var body := StaticBody2D.new()
 	_block(body,Vector2(x,y+6),Vector2(width,12), Color.TRANSPARENT)
 	if drop:
@@ -103,26 +108,7 @@ func _surface(x: float, y: float, width: float, rise: float, drop: bool, fog := 
 		body.add_to_group("one_way")
 	if rise > 0:
 		body.set_meta("jump_height",rise + rules.jump_clearance)
-	if drop or rise > 0:
-		_mark(body,width,Color("d6a5ff") if fog else Color("86fff6"))
-		if width < 850:
-			for i in [-1,0,1]:
-				var arrow := Line2D.new()
-				arrow.position = Vector2(i*21,4)
-				arrow.points = PackedVector2Array([Vector2(-6,-3),Vector2(0,3),Vector2(6,-3)])
-				arrow.scale.y = 1 if drop else -1
-				arrow.width = 3
-				arrow.default_color = Color("eee0ff") if fog else Color("95fff4")
-				body.add_child(arrow)
 	add_child(body)
-
-func _mark(body: PhysicsBody2D, width: float, color: Color) -> void:
-	for weight in [8,2]:
-		var line := Line2D.new()
-		line.points = PackedVector2Array([Vector2(4-width/2,-6),Vector2(width/2-4,-6)])
-		line.width = weight
-		line.default_color = Color(color,0.16 if weight==8 else 0.82)
-		body.add_child(line)
 
 func at_base() -> bool:
 	return not finished and respawn <= 0 and skills.hp > 0 and hero.position.x < SAFE_GATE
@@ -199,6 +185,8 @@ func spawn(kind: int, team: int, lane: int, point: Vector2):
 	var unit := Unit.new()
 	unit.configure(self, kind, team, lane, point)
 	units.append(unit)
+	if kind == Kind.TOWER:
+		tower_count[team][lane] += 1
 	add_child(unit)
 	return unit
 
@@ -213,11 +201,9 @@ func send_wave() -> void:
 				spawn(kind, side, lane, Vector2(_mirror(side, 740 - 48 * i), FLOORS[lane]))
 
 func towers(team: int, lane := -1) -> int:
-	var total := 0
-	for unit in units:
-		if unit.team == team and unit.kind == Kind.TOWER and (lane == -1 or unit.lane == lane):
-			total += 1
-	return total
+	if lane<0:
+		return tower_count[team][0]+tower_count[team][1]
+	return tower_count[team][lane]
 
 func core_factor(team: int) -> float:
 	return 1.0 + rules.core_bonus * towers(team)
@@ -238,6 +224,7 @@ func remove_unit(unit) -> void:
 		Kind.NEUTRAL:
 			camps[unit.home] = rules.neutral_return
 		Kind.TOWER:
+			tower_count[unit.team][unit.lane] -= 1
 			for other in units:
 				if other.kind == Kind.TOWER and other.team == unit.team and other.lane == unit.lane and not other.outer:
 					other.strengthen()
@@ -245,6 +232,10 @@ func remove_unit(unit) -> void:
 				var key := Vector2i(unit.team,unit.lane)
 				gates[key].queue_free()
 				gates.erase(key)
+				var middle := Vector2i(unit.team,2)
+				if gates.has(middle):
+					gates[middle].queue_free()
+					gates.erase(middle)
 				if unit.team == 1 and opened_at < 0:
 					opened_at = elapsed
 		Kind.CORE:
@@ -301,7 +292,7 @@ func find_target(unit):
 		if unit.kind >= Kind.TOWER and enemy.kind >= Kind.TOWER:
 			continue
 		var distance := absf(enemy.position.x - unit.position.x)
-		if distance < score and can_attack(unit, enemy):
+		if distance <= unit.reach and distance < score and can_attack(unit, enemy):
 			best = enemy
 			score = distance
 	if unit.team == 1 and (best == null or unit.kind != Kind.TOWER) and can_attack(unit, hero):

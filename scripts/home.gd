@@ -4,19 +4,21 @@ const MODES := [
 	["Neon Graveyard", "Avance pelas duas rotas e derrote o Coveiro.", "res://scenes/maps/neon_graveyard.tscn"],
 	["Treino livre", "Experimente os heróis e suas habilidades no nível 12.", "res://scenes/main.tscn"],
 	["Duelo local", "Teclado e mouse contra controle. Tela compartilhada.", "res://scenes/maps/duel.tscn"],
+	["3v3 contra bots", "Escolha seu herói e lute com dois aliados automáticos.", "res://scenes/maps/bots.tscn"],
+	["Sala privada · Teste", "Duelo 1×1 experimental em rede local de confiança.", "res://scenes/ui/private_lobby.tscn"],
 	["Arena 3v3 · Experimental", "Um teclado e cinco controles. Sem bots.", "res://scenes/maps/teams.tscn"]
 ]
 
 func _ready() -> void:
 	var list := VBoxContainer.new()
-	list.position = Vector2(78,230)
+	list.position = Vector2(78,203)
 	list.custom_minimum_size.x = 390
-	list.add_theme_constant_override("separation",12)
+	list.add_theme_constant_override("separation",7)
 	add_child(list)
 	for mode in MODES:
 		var button := Button.new()
 		button.text = mode[0]
-		button.custom_minimum_size.y = 58
+		button.custom_minimum_size.y = 47
 		button.add_theme_font_size_override("font_size",21)
 		button.pressed.connect(_play.bind(mode[2]))
 		button.focus_entered.connect(_describe.bind(mode[1]))
@@ -24,7 +26,7 @@ func _ready() -> void:
 		list.add_child(button)
 	var hint := Label.new()
 	hint.name = "Hint"
-	hint.position = Vector2(78,515)
+	hint.position = Vector2(78,539)
 	hint.modulate = Color("a4edff")
 	add_child(hint)
 	list.get_child(0).grab_focus()

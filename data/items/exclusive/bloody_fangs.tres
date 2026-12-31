@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bloodfang.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"bloody_fangs"
+title = "Presas Sanguinárias"
+description = "+10% de dreno extra contra alvos sangrando."
+price = 550
+category = 4
+value = 0.1
+secondary = 0
+exclusive_to = &"Lycan"

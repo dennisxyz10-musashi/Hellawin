@@ -13,7 +13,7 @@ func snap(label: String) -> void:
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
-	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","main"]:
+	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","ui/private_lobby","main"]:
 		var level = load("res://scenes/" + scene + ".tscn").instantiate()
 		root.add_child(level)
 		current_scene = level
@@ -27,6 +27,8 @@ func run() -> void:
 			shop._refresh()
 			shop.purchases[16].grab_focus()
 			await snap("hellshop")
+			shop.purchases[20].grab_focus()
+			await snap("exclusive")
 			shop.hide()
 			level.overview = true
 			await snap("map")

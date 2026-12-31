@@ -21,8 +21,43 @@ const CATALOG := [
 	preload("res://data/items/voodoo_circuit.tres"),
 	preload("res://data/items/warbeat.tres"),
 	preload("res://data/items/soulkeeper.tres"),
-	preload("res://data/items/hellbanner.tres")
+	preload("res://data/items/hellbanner.tres"),
+	preload("res://data/items/exclusive/black_claws.tres"),
+	preload("res://data/items/exclusive/neon_collar.tres"),
+	preload("res://data/items/exclusive/pack_fury.tres"),
+	preload("res://data/items/exclusive/bloody_fangs.tres"),
+	preload("res://data/items/exclusive/wolf_step.tres"),
+	preload("res://data/items/exclusive/alpha.tres"),
+	preload("res://data/items/exclusive/crimson_spear.tres"),
+	preload("res://data/items/exclusive/polymer_wings.tres"),
+	preload("res://data/items/exclusive/stable_pact.tres"),
+	preload("res://data/items/exclusive/night_swarm.tres"),
+	preload("res://data/items/exclusive/vamp_ammo.tres"),
+	preload("res://data/items/exclusive/twilight.tres"),
+	preload("res://data/items/exclusive/tesla.tres"),
+	preload("res://data/items/exclusive/seismic.tres"),
+	preload("res://data/items/exclusive/chassis.tres"),
+	preload("res://data/items/exclusive/magnet.tres"),
+	preload("res://data/items/exclusive/heavy_impact.tres"),
+	preload("res://data/items/exclusive/static_charge.tres"),
+	preload("res://data/items/exclusive/cyber_cap.tres"),
+	preload("res://data/items/exclusive/cutting_wind.tres"),
+	preload("res://data/items/exclusive/turbo.tres"),
+	preload("res://data/items/exclusive/fast_breath.tres"),
+	preload("res://data/items/exclusive/double_gust.tres"),
+	preload("res://data/items/exclusive/escape.tres")
 ]
+var active_hero := ""
+
+func active(item: HellItem) -> bool:
+	return item.exclusive_to == &"" or item.exclusive_to == active_hero
+
+func secondary(id: StringName) -> float:
+	for item in slots:
+		if item.id == id and active(item):
+			return item.secondary
+	return 0.0
+
 var slots: Array[HellItem] = []
 var paid := {}
 var sales := 0
@@ -31,7 +66,7 @@ var last_stand := 0.0
 
 func value(id: StringName) -> float:
 	for item in slots:
-		if item.id == id:
+		if item.id == id and active(item):
 			return item.value
 	return 0.0
 

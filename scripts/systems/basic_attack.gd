@@ -35,7 +35,7 @@ func command(direction: Vector2, fire: bool, cycle: bool) -> void:
 	remaining = definition.cooldown / $Skills.attack_rate()
 	recovery.emit(remaining)
 	var strike := preload("res://scripts/systems/strike.gd").new()
-	get_tree().current_scene.add_child(strike)
+	get_parent().get_parent().add_child(strike)
 	strike.launch(get_parent(), aim, definition, $Skills.basic_impact())
 
 func _draw() -> void:

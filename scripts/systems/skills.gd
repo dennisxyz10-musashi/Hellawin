@@ -1,5 +1,6 @@
 extends Node2D
 
+signal casted
 signal damaged
 signal feedback(message: String)
 
@@ -12,6 +13,7 @@ var hero: HeroDefinition
 var slots: Array[AbilityDefinition]
 var cooldowns: Dictionary = {}
 var hp: int
+var reflecting := false
 var charge := 0.0
 var previous := Vector2.ZERO
 var buff := 0.0
@@ -28,6 +30,10 @@ var hurricane_dir := Vector2.RIGHT
 var hurricane_hits := []
 var slow_time := 0.0
 var slow_amount := 0.0
+var grab_target: Node2D
+var grab_time := 0.0
+var grab_tick := 0.0
+var grab_power := 1.0
 var generation := 0
 @export var training_mode := true
 var inventory = preload("res://scripts/systems/inventory.gd").new()
@@ -44,7 +50,7 @@ func moon() -> bool:
 
 func health_limit() -> int:
 	var growth: float = progress.growth() if progress else 1.0
-	return roundi(hero.max_hp * (growth + inventory.value("titan_heart")))
+	return roundi(hero.max_hp * (growth + inventory.value("titan_heart") + inventory.value("chassis")))
 var maximum := 1
 var shield := 0
 var shield_time := 0.0
@@ -70,6 +76,8 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 		return
 	var lost := maxi(1, roundi(amount * (1.0 - progress.talent(1)))) if progress else amount
 	var protection: float = inventory.value("spellguard" if magic else "ironhide") + auras.bonus(self,"soulkeeper")
+	if not magic:
+		protection += inventory.secondary("chassis")
 	lost = maxi(1,roundi(lost*(1.0-protection*(1.0-pierce))))
 	if moon():
 		lost = maxi(1,roundi(lost * (1.0-hero.ultimate.resistance)))
@@ -87,17 +95,28 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 		shield_time = EQUIPMENT.emergency_duration
 		inventory.last_stand = EQUIPMENT.emergency_cooldown
 	if hero.kit == Kit.FRANK:
-		charge = 1.0
+		charge = minf(2,charge+1.0+inventory.value("tesla"))
+		if inventory.value("tesla")==0:
+			charge = 1.0
+		if not reflecting and inventory.value("static_charge")>0 and hp>0:
+			reflecting = true
+			for nearby in _targets(global_position,inventory.secondary("static_charge")):
+				if not nearby.has_method("is_structure") or not nearby.is_structure():
+					_deal(nearby,int(inventory.value("static_charge")))
+			reflecting = false
 
 func equip(profile: HeroDefinition) -> void:
 	var fraction := float(hp) / maximum if hero and not training_mode else 1.0
 	generation += 1
 	hero = profile
+	inventory.active_hero = hero.hero_name
 	shield = 0
 	marked = null
 	rift_time = 0
 	silence = 0
 	curse = 0
+	grab_target = null
+	grab_time = 0.0
 	slots = [hero.skill_a, hero.skill_b, hero.ultimate]
 	maximum = health_limit()
 	hp = maxi(1, floori(maximum * fraction))
@@ -125,6 +144,9 @@ func _rush_step(delta: float) -> void:
 			rush_hits[id] = true
 			if _deal(target,skill.damage) > 0 and target.hp > 0:
 				target.bleed_from(skill, _deal.bind(true,null,generation))
+				target.ticks += int(inventory.value("black_claws"))
+				if target.is_in_group("duelists"):
+					cooldowns[skill] = maxf(0,cooldowns.get(skill,0.0)-inventory.value("wolf_step"))
 	var blocked: bool = not segment.is_zero_approx() and actor.is_on_wall()
 	if remaining <= 0.01 or blocked or actor.rooted > 0 or rushing <= 0:
 		if rush_hits.is_empty():
@@ -180,7 +202,7 @@ func attack_rate() -> float:
 
 func _power() -> float:
 	if hero.kit == Kit.FRANK and charge >= 1.0:
-		charge = 0
+		charge -= 1
 		return 1.0 + hero.passive_bonus
 	return 1.0
 
@@ -191,21 +213,27 @@ func _outgoing(amount: int) -> int:
 
 func basic_impact() -> Callable:
 	var power := _power()
+	var pierce := 0.0
 	if hero.kit == Kit.SACI and charge >= 1.0:
 		power += hero.passive_bonus
+		pierce = inventory.value("double_gust")
 		charge = 0
 	if hero.kit == Kit.VESPER and buff > 0:
 		power += hero.skill_b.bonus
 	if progress:
 		power *= progress.growth()
-	return _hit.bind(roundi(hero.damage * power), hero, generation, false, global_position)
+	return _hit.bind(roundi(hero.damage * power), hero, generation, false, global_position,pierce)
 
 func _control(duration: float, target) -> float:
 	var boost := minf(EQUIPMENT.control_cap, inventory.value("voodoo_circuit"))
 	var defense: float = target.get_node("Combat/Skills").inventory.value("unbound") if target.is_in_group("duelists") else 0.0
+	if target.is_in_group("duelists"):
+		var victim = target.get_node("Combat/Skills")
+		if victim.moon():
+			defense += victim.inventory.value("alpha")
 	return duration * (1.0+boost) * (1.0-defense)
 
-func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, token := -1) -> int:
+func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, token := -1, extra_pierce := 0.0) -> int:
 	var structure: bool = target.has_method("is_structure") and target.is_structure()
 	if ult != null and structure and not ult.damages_structures:
 		return 0
@@ -219,6 +247,9 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 			bonus += inventory.value("bounty_hunter")
 	var damage := _outgoing(roundi(amount*(1.0+bonus)))
 	var penetration: float = inventory.value("soulpiercer" if magic else "bonebreaker")
+	penetration = minf(1,penetration+extra_pierce)
+	if not magic and target.has_meta("armor_until") and Engine.get_physics_frames()<target.get_meta("armor_until"):
+		penetration = minf(1.0,penetration+float(target.get_meta("armor_loss")))
 	var dealt: int
 	if target.is_in_group("duelists"):
 		dealt = target.take_damage(damage,magic,penetration)
@@ -228,6 +259,10 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 		dealt = target.take_damage(damage)
 	if dealt > 0 and (token == -1 or generation == token):
 		var drain: float = inventory.value("soul_eater" if magic else "bloodfang")
+		if target.ticks>0:
+			drain += inventory.value("bloody_fangs")
+		if not magic and hp*2<maximum:
+			drain += inventory.value("vamp_ammo")
 		if moon():
 			drain += hero.ultimate.drain
 		lifesteal += dealt * drain
@@ -235,7 +270,7 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 		lifesteal -= int(lifesteal)
 	return dealt
 
-func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, special: bool, origin := Vector2.ZERO) -> void:
+func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, special: bool, origin := Vector2.ZERO,pierce := 0.0) -> void:
 	if not special and target.has_method("accepts_basic") and not target.accepts_basic(origin):
 		feedback.emit("Entre no alcance da torre para acertar o ataque básico")
 		return
@@ -245,14 +280,14 @@ func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, specia
 			marked = null
 		else:
 			marked = weakref(target)
-	var dealt: int = _deal(target,damage,special,null,token)
+	var dealt: int = _deal(target,damage,special,null,token,pierce)
 	if dealt <= 0:
 		return
 	if progress and not special and generation == token:
 		_heal(roundi(dealt * progress.talent(0)))
 	if owner_profile.kit == Kit.SACI and special:
 		target.velocity.y = -owner_profile.skill_a.impulse
-		target.stun = _control(owner_profile.skill_a.duration,target)
+		target.stun = _control(owner_profile.skill_a.duration+inventory.value("cyber_cap"),target)
 	if owner_profile.kit == Kit.VESPER and generation == token:
 		_heal(roundi(dealt * owner_profile.passive_bonus))
 	if owner_profile.kit == Kit.ANKH:
@@ -276,7 +311,8 @@ func cast(slot: int, aim: Vector2) -> bool:
 	if slot == 2 and current_level() < 12:
 		feedback.emit("Ultimate disponível no nível 12")
 		return false
-	if cooldowns.get(skill, 0.0) > 0 or hp <= skill.cost:
+	var cost := roundi(skill.cost*(1.0-inventory.value("stable_pact")))
+	if cooldowns.get(skill, 0.0) > 0 or hp <= cost:
 		if cooldowns.get(skill, 0.0) > 0:
 			feedback.emit("%s • recarga %.1f s" % [skill.title, cooldowns[skill]])
 		return false
@@ -290,10 +326,11 @@ func cast(slot: int, aim: Vector2) -> bool:
 		if not possessed:
 			feedback.emit("Possession exige uma tropa inimiga próxima")
 			return false
-	hp -= skill.cost
+	casted.emit()
+	hp -= cost
 	var discount: float = progress.talent(2) if progress else 0.0
 	if slot != 2:
-		discount += inventory.value("time_rift")
+		discount += inventory.value("time_rift")+inventory.value("escape")
 	cooldowns[skill] = skill.cooldown * (1.0 - minf(discount,EQUIPMENT.cooldown_cap))
 	aim = aim.normalized()
 	match slot:
@@ -314,8 +351,10 @@ func cast(slot: int, aim: Vector2) -> bool:
 				return true
 			if hero.kit == Kit.FRANK:
 				var wave := preload("res://scripts/systems/shockwave.gd").new()
-				get_tree().current_scene.add_child(wave)
-				wave.launch(actor, aim, skill, roundi(skill.damage * _power()), _deal, _control)
+				actor.get_parent().add_child(wave)
+				var shock := skill.duplicate() as AbilityDefinition
+				shock.duration += inventory.value("seismic")
+				wave.launch(actor, aim, shock, roundi(skill.damage * _power()), _deal, _control)
 				return true
 			ultimate = skill.duration
 			pulse = 0
@@ -328,7 +367,7 @@ func cast(slot: int, aim: Vector2) -> bool:
 
 func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 	var flash := preload("res://scripts/q_effect.gd").new()
-	get_tree().current_scene.add_child(flash)
+	actor.get_parent().add_child(flash)
 	flash.start(actor, hero, aim)
 	match hero.kit:
 		Kit.LYCAN:
@@ -351,6 +390,9 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 				feedback.emit("Thunder Slam • nenhum alvo próximo")
 			for target in targets:
 				target.velocity.y = -skill.impulse
+				if inventory.value("heavy_impact")>0:
+					target.set_meta("armor_loss",inventory.value("heavy_impact"))
+					target.set_meta("armor_until",Engine.get_physics_frames()+roundi(inventory.secondary("heavy_impact")*Engine.physics_ticks_per_second))
 				_deal(target,roundi(skill.damage * power))
 		Kit.PHANTOM:
 			var end := global_position + aim * skill.reach
@@ -361,12 +403,20 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 			rift_tick = 0
 		Kit.VESPER, Kit.SACI, Kit.ANKH:
 			var shot := preload("res://scripts/systems/strike.gd").new()
-			get_tree().current_scene.add_child(shot)
+			actor.get_parent().add_child(shot)
 			var impact := _hit.bind(skill.damage, hero, generation, true)
+			if inventory.value("crimson_spear")>0:
+				var count := [0]
+				var owner_profile := hero
+				var token := generation
+				var bonus: float = inventory.value("crimson_spear")
+				impact = func(victim):
+					_hit(victim,roundi(skill.damage*(1+count[0]*bonus)),owner_profile,token,true)
+					count[0] += 1
 			shot.launch(actor, aim, hero, impact, skill, hero.kit == Kit.VESPER)
 
 func _second(skill: AbilityDefinition) -> void:
-	buff = skill.duration
+	buff = skill.duration + inventory.value("turbo")
 	if hero.kit == Kit.ANKH:
 		shield = skill.damage
 		shield_time = skill.duration
@@ -379,10 +429,23 @@ func _second(skill: AbilityDefinition) -> void:
 			target.weakened = skill.duration
 			target.reduction = skill.bonus
 	elif hero.kit == Kit.FRANK:
-		var power := _power()
-		for target in _targets(global_position, skill.reach):
-			target.pull(global_position, skill.impulse, _control(skill.duration,target))
-			_deal(target,roundi(skill.damage * power))
+		var closest: Node2D = null
+		var best := INF
+		for target in _targets(global_position, skill.reach + inventory.value("magnet")):
+			if target.has_method("is_structure") and target.is_structure():
+				continue
+			var d := global_position.distance_to(target.global_position)
+			if d < best:
+				best = d
+				closest = target
+		if closest == null:
+			feedback.emit("Magnetic Grip • nenhum alvo no alcance")
+			return
+		grab_target = closest
+		grab_time = _control(skill.duration,closest)
+		grab_tick = 0.0
+		grab_power = _power()
+		feedback.emit("Magnetic Grip • choque!")
 
 func _tick_ultimate() -> void:
 	if hero.kit in [Kit.ANKH,Kit.PHANTOM]:
@@ -393,7 +456,7 @@ func _tick_ultimate() -> void:
 	if hero.kit != Kit.SACI:
 		center = global_position
 	var power := _power()
-	for target in _targets(center, skill.reach):
+	for target in _targets(center, skill.reach+inventory.value("night_swarm")):
 		var lost: int = _deal(target,roundi(skill.periodic_damage * power),true,skill)
 		if lost <= 0:
 			continue
@@ -406,6 +469,7 @@ func _tick_ultimate() -> void:
 
 func _physics_process(delta: float) -> void:
 	auras.refresh(self,delta)
+	actor.wings = inventory.value("polymer_wings")
 	actor.walk_bonus = inventory.value("ghoststep")
 	inventory.last_stand = maxf(0,inventory.last_stand-delta)
 	if hp > 0 and hp < maximum and inventory.value("reanimator") > 0:
@@ -442,24 +506,49 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(target) and target.hp > 0:
 					var dur := _control(2.5, target)
 					if target.has_method("apply_slow"):
-						target.apply_slow(dur, hero.ultimate.bonus)
+						target.apply_slow(dur, hero.ultimate.bonus+inventory.value("cutting_wind"))
 					elif target.is_in_group("duelists"):
 						var target_skills = target.get_node("Combat/Skills")
 						target_skills.slow_time = maxf(target_skills.slow_time, dur)
-						target_skills.slow_amount = maxf(target_skills.slow_amount, hero.ultimate.bonus)
+						target_skills.slow_amount = maxf(target_skills.slow_amount, hero.ultimate.bonus+inventory.value("cutting_wind"))
 			hurricane_hits.clear()
 	if not actor.dash.is_zero_approx():
 		_rush_step(delta)
+	if is_instance_valid(grab_target) and grab_time > 0.0:
+		if grab_target.hp <= 0 or hp <= 0:
+			grab_target = null
+			grab_time = 0.0
+		else:
+			var facing := signf(get_parent().aim.x) if absf(get_parent().aim.x) > 0.1 else 1.0
+			var anchor := global_position + Vector2(facing*42.0,-6.0)
+			var path := PhysicsRayQueryParameters2D.create(global_position,anchor,1|8|32,[actor.get_rid(),grab_target.get_rid()])
+			if not get_world_2d().direct_space_state.intersect_ray(path).is_empty():
+				grab_time = 0
+				grab_target = null
+				return
+			grab_target.global_position = anchor
+			grab_target.velocity = Vector2.ZERO
+			grab_target.stun = maxf(grab_target.stun, 0.12)
+			if grab_tick <= 0.00001:
+				grab_tick += hero.skill_b.interval
+				_deal(grab_target, roundi(hero.skill_b.periodic_damage * grab_power))
+			grab_tick -= delta
+			grab_time -= delta
+			if grab_time <= 0.00001:
+				var throw_dir: Vector2 = get_parent().aim.normalized() if not get_parent().aim.is_zero_approx() else Vector2(facing, -0.2).normalized()
+				grab_target.pull(grab_target.global_position + throw_dir * hero.skill_b.impulse * 0.45, hero.skill_b.impulse, 0.35)
+				grab_target = null
 	slow_time = maxf(0.0, slow_time - delta)
 	if slow_time <= 0.0:
 		slow_amount = 0.0
 	actor.speed_factor = 1.0 - slow_amount
 	if hero.kit == Kit.SACI:
-		charge = minf(1, charge + previous.distance_to(global_position) / hero.passive_distance)
+		var threshold: float = inventory.value("fast_breath") if inventory.value("fast_breath")>0 else hero.passive_distance
+		charge = minf(1, charge + previous.distance_to(global_position) / threshold)
 		if buff > 0:
-			actor.speed_factor += hero.skill_b.bonus
+			actor.speed_factor += hero.skill_b.bonus+inventory.secondary("turbo")
 	elif hero.kit == Kit.LYCAN:
-		for target in _targets(global_position, hero.passive_distance):
+		for target in _targets(global_position, hero.passive_distance+inventory.value("neon_collar")):
 			if target.visible and target.hp < target.max_hp and actor.velocity.x * (target.global_position.x - global_position.x) > 0:
 				actor.speed_factor += hero.passive_bonus
 				break
@@ -484,7 +573,7 @@ func _draw() -> void:
 	if ultimate <= 0:
 		return
 	var offset := to_local(center) if hero.kit == Kit.SACI else Vector2.ZERO
-	var radius := 40.0 if hero.kit == Kit.LYCAN else hero.ultimate.reach
+	var radius := 40.0 if hero.kit == Kit.LYCAN else hero.ultimate.reach+inventory.value("night_swarm")
 	draw_circle(offset, radius, Color(hero.color, 0.09))
 	draw_arc(offset, radius, 0, TAU, 80, hero.color, 2)
 	if hero.kit == Kit.SACI:

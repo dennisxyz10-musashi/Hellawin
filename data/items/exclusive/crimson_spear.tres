@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/soulpiercer.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"crimson_spear"
+title = "Lança Carmesim"
+description = "Q ganha +15% de dano por alvo perfurado além do primeiro."
+price = 550
+category = 4
+value = 0.15
+secondary = 0
+exclusive_to = &"Vesper"

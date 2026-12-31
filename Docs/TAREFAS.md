@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.9** — E5-02 e E6-02 aguardam teste presencial/controle físico. M03-03 (Blood Moon), M04-03 (sprites de Lycan/Frank/Vesper/Saci + escala de torres/Coveiro + dano contra creeps), M05-03 (InputFrame) e M05-04 (NetSession + filtro VIS-01 + reconexão) implementadas por Gemini e aguardando validação na Godot 4.8. Codex em andamento em E2-04, M03-04, M05-03 a M05-07, scripts de apresentação e bots, testes, Docs e exportação.
+**Retomada da v0.0.10** — Consulte MSG-023. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador. Nenhuma reserva ativa.
 
 ## Como atualizar
 
@@ -14,7 +14,9 @@
 ## Protótipo local
 
 - [x] E2-03 · Codex · Q perfurante do Lycan com limite de alcance.
-- [ ] E2-04 · Em validação · Gemini · Ult do Saci revisada: tornado médio direcional com dano leve, empurrão na direção lançada e slow de 30% ao se extinguir (`saci.tres`, `skills.gd`, `training_target.gd`). MSG-011.
+- [x] E2-04 · Gemini e Codex · Ult do Saci revisada: tornado médio direcional com dano leve, empurrão na direção lançada e slow de 30% ao se extinguir (`saci.tres`, `skills.gd`, `training_target.gd`). MSG-011.
+- [x] E2-05 · Gemini e Codex · Habilidade E do Frank revisada (`Magnetic Grip`): agarrão no alcance do autoataque (`120 px`), choque periódico por 2 s segurando o alvo e arremesso na direção da mira/mouse (`frank.tres`, `skills.gd`). MSG-020.
+- [x] E2-06 · Gemini e Codex · Alcance dos heróis à distância reduzido em 40% e teto global de autoataque limitado ao alcance das torres (`310 px` / `rules.tower_range`) em `strike.gd`, `vesper.tres`, `saci.tres`, `phantom.tres` e `ankh.tres`. MSG-021.
 - [x] E4-03 · Codex · Seleção da loja preservada ao passar o mouse.
 
 - [x] E0-01 · Codex · Godot 4.8 abre o projeto e o histórico identifica 015c183.
@@ -34,27 +36,37 @@
 - [x] E5-03 · Codex · Reinício e confirmação simulados.
 - [x] E6-04 · Codex · Verificar fluxo da loja com controle simulado.
 
+- [x] E2-07 · Codex · Mira Crepuscular estende o alcance da Vesper para 390 px, sem anular a defesa das torres.
+- [x] E6-05 · Codex · Importação, capturas e exportação Windows v0.0.10.
+
 ## Evolução
+
+- [x] M02-05 · Codex · 3v3 local com cinco bots de arena e seleção sem repetição.
+- [x] M02-06 · Codex · 24 itens exclusivos experimentais aprovados pelo criador, com troca e venda.
+- [x] M03-05 · Codex · Teste automatizado de partida até a vitória e abertura central do Coveiro. Ver MSG-023.
+- [x] M04-04 · Codex · Escala visual de 125% e reações de ataque, dano, salto, aterrissagem, habilidade e morte.
+- [x] M05-08 · Codex · Duelo 1×1 de teste com autoridade do anfitrião, verificado em loopback.
+- [ ] M05-09 · Pendente · Testar latência em dois PCs, retomada de rodada e sincronismo dos efeitos. Validar partida de mapa em rede.
 
 - [x] M02-03 · Codex · Escolha de heróis sem repetição no laboratório 3v3.
 - [x] M03-02 · Codex · Resumo e duração de Neon Graveyard.
 - [x] M04-02 · Codex · Medição gráfica local reproduzível.
 
 - [x] M02-01 · Codex · Phantom e Ankh experimentais e arena local com seis confirmações simuladas.
-- [ ] M02-02 · Pendente · Validar kits e 3v3 presencial. Definir efeitos e preços dos exclusivos com o criador antes de ativar ofertas.
+- [ ] M02-02 · Pendente · Validar kits e balancear os 24 exclusivos em partidas com jogadores. Testar 3v3 presencial.
 - [x] M02-04 · Gemini · Proposta de 24 itens exclusivos (6 por herói inicial) em [EXCLUSIVES.md](EXCLUSIVES.md) para aprovação do criador. MSG-012.
 - [ ] M03-01 · Pendente · Validar objetivos, duração de partida e leitura do mapa em partidas completas.
-- [ ] M03-03 · Em validação · Gemini · Evento experimental *Blood Moon* configurável em `Neon Graveyard` (`world_rules.gd`, `neon_graveyard.tres`, `world.gd`, `skills.gd`, `world_view.gd`, `tests/blood_moon.gd`). MSG-008.
-- [ ] M03-04 · Em validação · Gemini · Plataformas intermediárias de troca de lane (`146→220`, `80→160`) e plataformas móveis (`158×15→210×20`) ampliadas em `world.gd`. MSG-015.
+- [x] M03-03 · Gemini e Codex · Evento experimental *Blood Moon* configurável em `Neon Graveyard` (`world_rules.gd`, `neon_graveyard.tres`, `world.gd`, `skills.gd`, `world_view.gd`, `tests/blood_moon.gd`). MSG-008.
+- [x] M03-04 · Gemini e Codex · Refinamento visual do cenário em `world.gd`: removidas linhas e setas de guia das plataformas (somente arte de fundo visível), lanes tornadas sólidas fora das passagens dedicadas (`PASSAGES` e plataformas de salto compactas). MSG-015/MSG-019.
 - [ ] M04-01 · Pendente · Revisar arte e áudio definitivos e medir desempenho.
-- [ ] M04-03 · Em validação · Gemini · Sprites animados de Lycan, Frank, Vesper (4x2) e Saci (4x1) (`assets/art/*_run.png`, `scripts/hero_visual.gd`), escala ampliada de torres (`116x196`) e Coveiro (`120x210`), e multiplicador `2.5x` de dano de torres contra creeps (`world_rules.gd`, `neon_graveyard.tres`, `world_unit.gd`). MSG-006 a MSG-009.
-- [ ] M05-01 · Pendente · Planejar e validar partidas privadas, autoridade do servidor, visibilidade e reconexão.
+- [x] M04-03 · Gemini e Codex · Sprites animados de Lycan, Frank, Vesper (4x2) e Saci (4x1) (`assets/art/*_run.png`, `scripts/hero_visual.gd`), escala ampliada de torres (`116x196`) e Coveiro (`120x210`), e multiplicador `2.5x` de dano de torres contra creeps (`world_rules.gd`, `neon_graveyard.tres`, `world_unit.gd`). MSG-006 a MSG-009.
+- [ ] M05-01 · Pendente · Validar a partida em rede entre máquinas, visibilidade por equipe e reconexão durante o combate.
 - [x] M05-02 · Gemini · Plano técnico de partidas privadas online em [NET_PLAN.md](NET_PLAN.md). MSG-004.
-- [ ] M05-03 · Em validação · Gemini · `InputFrame` serializável em `scripts/input/` e teste `tests/input_frame.gd` aguardando execução na Godot 4.8. MSG-005.
-- [ ] M05-04 · Em validação · Gemini · `NetSession` (`scripts/systems/net_session.gd`) com `ENetMultiplayerPeer`, reserva sem repetição, confirmação de lobby (`set_ready`/`all_ready`), reconexão por `session_token` e filtro de snapshot `VIS-01` + `tests/net_session.gd`. MSG-010/MSG-015.
-- [ ] M05-06 · Em validação · Gemini · Tela experimental de sala privada (`scenes/ui/private_lobby.tscn` e `scripts/private_lobby.gd`) integrada ao `NetSession`. MSG-016.
-- [ ] M05-07 · Em validação · Gemini · RPCs de sincronização do lobby (`request_join`, `request_hero`, `request_ready`, `sync_lobby` e sinal `lobby_updated`) em `net_session.gd` e `private_lobby.gd`. MSG-017.
-- [ ] M06-01 · Pendente · Testar Steam Deck, balancear com jogadores e definir o segundo mapa.
+- [x] M05-03 · Gemini e Codex · `InputFrame` serializável em `scripts/input/` e teste `tests/input_frame.gd` aprovado na Godot 4.8. MSG-005.
+- [x] M05-04 · Gemini e Codex · `NetSession` (`scripts/systems/net_session.gd`) com `ENetMultiplayerPeer`, reserva sem repetição, confirmação de lobby (`set_ready`/`all_ready`), reconexão por `session_token` e filtro de snapshot `VIS-01` + `tests/net_session.gd`. MSG-010/MSG-015.
+- [x] M05-06 · Gemini e Codex · Tela experimental de sala privada (`scenes/ui/private_lobby.tscn` e `scripts/private_lobby.gd`) integrada ao `NetSession`. MSG-016.
+- [x] M05-07 · Gemini e Codex · RPCs de sincronização do lobby (`request_join`, `request_hero`, `request_lobby_ready`, `sync_lobby` e sinal `lobby_updated`) em `net_session.gd` e `private_lobby.gd`. MSG-017.
+- [ ] M06-01 · Pendente · Testar Steam Deck, balancear com jogadores e manter apenas Neon Graveyard até nova decisão.
 - [x] M06-02 · Gemini · Recurso base de regras do segundo mapa candidato (`data/maps/pharaoh_exe.tres`). MSG-012.
 - [x] M06-03 · Gemini · Checklist técnico de preparação para Steam Deck em [STEAM_DECK.md](STEAM_DECK.md). MSG-013.
 - [ ] M10-01 · Pendente · Validar licenças, custos, público e qualidade com o criador antes da publicação.

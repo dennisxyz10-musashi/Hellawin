@@ -194,7 +194,7 @@ São cinco marcos de progressão (3, 6, 9, 12 e 15), com quatro escolhas e uma u
 
 Consulte o [catálogo de 20 itens](ITEMS.md). Seis espaços, sem duplicatas, revenda progressiva de 50%, 25% e 15%. Loja somente na base invulnerável. Segurar F por três segundos sem dano retorna à base. Pressionar F na base abre a loja. Cura gradual de 30% por segundo em teste.
 
-**EM ABERTO** — Exclusivos, melhorias e balanceamento. Sem monetização.
+Os [24 exclusivos experimentais](EXCLUSIVES.md) dos quatro heróis iniciais usam as mesmas vagas. Equipamentos de outro perfil ficam inativos e podem ser vendidos. Preços e efeitos em balanceamento. Sem monetização.
 
 ## 7. Mapas — Neon Graveyard
 
@@ -207,6 +207,8 @@ Consulte o [catálogo de 20 itens](ITEMS.md). Seis espaços, sem duplicatas, rev
 **APROVADO**  —  Ondas curtas aumentam até limite fixo de aproximadamente 3–5 criaturas por turno. Zumbis e esqueletos no cemitério; múmias e esfinges no Egito. Eventos simples e objetivos regulares coexistem.
 
 **EXPERIMENTAL**  —  Blood Moon: durante janela anunciada, dano mágico aumenta 30% para ambas as equipes. Duração, periodicidade, afetação de estruturas e definição de dano mágico/elemental precisam de teste. Não introduzir minigames complexos.
+
+Base e pontes sólidas. A troca de rota é feita nas passagens próximas às torres. A eliminação de uma dupla de torres libera o acesso central ao Coveiro. A Mira Crepuscular da Vesper permite 80 px extras além do teto de ataque básico de 310 px, sem dispensar a proteção defensiva da torre.
 
 Ultimates não causam dano a estruturas, salvo autorização explícita na habilidade. Ataques básicos de herói exigem alcance defensivo da torre no disparo e no impacto.
 
@@ -394,7 +396,7 @@ Corpo robusto, punhos hidráulicos e reator verde; salto curto e pesado.
 | Ataque | Hydraulic Fists: golpes lentos e fortes. |
 | Passiva | Living Battery: dano recebido fortalece efeito seguinte; não é custo de habilidade. |
 | Skill A | Thunder Slam: impacto elétrico e lançamento para cima. |
-| Skill B | Magnetic Grip: atrai inimigo. |
+| Skill B | Magnetic Grip agarra o inimigo mais próximo em 120 px, causa quatro choques em 2 s e arremessa na direção da mira. |
 | Ultimate (12) | Soco no chão que gera uma onda de choque na direção do alvo, com dano alto e snare (aprovado pelo criador). Nome experimental: Ruptura Sísmica. |
 
 > Seis itens exclusivos — propostas (efeitos e preços a detalhar): Tesla Coil, Hydraulic Plates, Core Capacitor, Magnet Driver, Reactor Shield, Heavy Bearings.
@@ -417,7 +419,7 @@ Uma perna, gorro vermelho, magia de vento; salto impulsionado e ótimo controle 
 | Passiva | Mischief: movimento fortalece próximo ataque. |
 | Skill A | Twister: tornado lançado que ergue e atordoa inimigos (ideia aprovada). |
 | Skill B | Wind Rider: tornado em si mesmo aumenta velocidade (ideia aprovada; respeitar colisão total). |
-| Ultimate (12) | Hurricane: grande tornado que atrai e causa dano periódico. |
+| Ultimate (12) | Hurricane avança, empurra e causa dano periódico. Ao expirar, reduz em 30% a velocidade dos atingidos por 2,5 s. |
 
 > Seis itens exclusivos — propostas (efeitos e preços a detalhar): Kinetic Boot, Red Cap Rune, Wind Conduit, Air Compressor, Leaf Charm, Cyclone Amplifier.
 

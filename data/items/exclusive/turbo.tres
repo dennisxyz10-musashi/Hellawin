@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ghoststep.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"turbo"
+title = "Redemoinho Turbo"
+description = "Wind Rider (E) dura +1 s e concede +15% de velocidade extra."
+price = 500
+category = 4
+value = 1
+secondary = 0.15
+exclusive_to = &"Saci"

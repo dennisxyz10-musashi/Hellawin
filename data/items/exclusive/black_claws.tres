@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/hellclaw.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"black_claws"
+title = "Garras de Prata Negra"
+description = "Savage Rush (Q) aplica +1 pulso extra de sangramento."
+price = 550
+category = 4
+value = 1
+secondary = 0
+exclusive_to = &"Lycan"

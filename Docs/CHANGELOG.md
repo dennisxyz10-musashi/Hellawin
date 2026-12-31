@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.10 experimental
+
+- Passagens de rota nas torres, base e pontes sólidas, acesso ao Coveiro após abrir uma rota. Testes de queda e pouso atualizados para a geometria real.
+- Novos testes de Hurricane, Magnetic Grip, alcance básico de 310 px e Mira Crepuscular com exceção de +80 px. Saci tem 309 px.
+- 24 exclusivos ativados para os quatro heróis iniciais, seis heróis animados, arena contra bots, sala e duelo experimental em rede local.
+- Testes reproduzíveis e limitações em [MSG-023](PASSAGEM.md). A v0.0.9 foi registrada no commit 889765f.
+
 ## 30/12/2026 — v0.0.9
 
 Q perfurante, loja mantém seleção, controle A/B, revanche, escolha 3v3, resumo da partida e medição gráfica. Ver MSG-002.

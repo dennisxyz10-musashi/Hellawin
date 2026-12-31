@@ -58,7 +58,7 @@ func _process(delta: float) -> void:
 		if unit.kind == world.Kind.CORE and world.open_core(unit.team) and absf(unit.position.x-world.hero.position.x) < 600:
 			$Boss.text = "%s   •   %d / %d HP   •   %d torres" % [
 				"Guardião" if unit.team == 0 else "Coveiro",unit.hp,unit.max_hp,world.towers(unit.team)]
-	$Hint.text = "Avance com as tropas e limpe uma rota.   •   M / R3   Visão geral"
+	$Hint.text = "Troque de rota perto das torres   •   M / R3   Visão geral"
 	if world.open_core(1):
 		$Hint.text = "Rota aberta! Derrote o Coveiro na base vermelha. Proteção das torres restantes: +%d%%" % roundi((world.core_factor(1)-1)*100)
 	if absf(world.hero.position.x - world.WIDTH/2) < 380 and absf(world.hero.position.y-1296)<105:
@@ -66,14 +66,14 @@ func _process(delta: float) -> void:
 			progress.rules.neutral_xp,progress.rules.neutral_gold,world.rules.neutral_return]
 	var zone: int = world.zone_at(world.hero.position)
 	if zone >= 0:
-		$Hint.text = "Ponte na névoa   •   Oculto para quem está fora   •   " + ("S / ↓ para descer" if zone<2 else "W / ↑ para subir")
+		$Hint.text = "Ponte na névoa   •   Oculto para quem está fora   •   Piso sólido"
 	for x in world.PASSAGES:
 		if absf(world.hero.position.x - x) < 76:
 			$Hint.text = "Passagem   •   W / ↑ para subir     •     S / ↓ para descer"
 	if timer > 0:
 		$Hint.text = message
 	if world.at_base():
-		$Hint.text = "BASE PROTEGIDA   •   Cura ativa    •    F / View   HELLSHOP    •    P   Música    •    M   Mapa"
+		$Hint.text = "Base protegida    •    F / View   Loja    •    Siga até as torres para mudar de rota"
 	elif world.recall > 0:
 		$Hint.text = "Retornando à base em %.1f s    •    Mantenha F / View pressionado" % (world.rules.recall_seconds-world.recall)
 	$Result.text = ""

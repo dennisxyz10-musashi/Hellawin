@@ -3,6 +3,7 @@ extends Node2D
 const ACTIONS := ["move_left","move_right","move_down","jump","aim_left","aim_right",
 	"aim_up","aim_down","attack","next_hero","skill_a","skill_b","ultimate"]
 @export var roster: Array[HeroDefinition]
+@export var bots_mode := false
 @export var teams_mode := false
 var fighters := []
 var confirmed := {}
@@ -49,7 +50,11 @@ func _ready() -> void:
 				actor.get_node("Nameplate").team_color = Color("ff516a")
 			actor.get_node("Nameplate").tag = "J%d " % (i+1)
 			fighters.append(actor)
+			if bots_mode and i>0:
+				attach_bot(actor)
 		$Canvas/Help.text = "T / →   Trocar herói     •     W / A   Confirmar     •     Conecte os controles antes de entrar"
+		if bots_mode:
+			$Canvas/Help.text = "T   Trocar herói     •     W   Começar com cinco bots"
 		return
 	blue = _fighter(240, "key_", 0)
 	red = _fighter(912, "pad_", 1)
@@ -58,6 +63,11 @@ func _ready() -> void:
 	red.get_node("Combat/Input").direction = Vector2.LEFT
 	red.get_node("Combat").aim = Vector2.LEFT
 	$Canvas/Help.text = "J1   T para trocar, W para confirmar     •     J2   Direcional → para trocar, A para confirmar"
+
+func attach_bot(actor) -> void:
+	actor.get_node("LocalInput").set_physics_process(false)
+	actor.get_node("Combat/Input").set_physics_process(false)
+	actor.add_child(preload("res://scripts/input/arena_bot.gd").new())
 
 func _floor(point: Vector2, size: Vector2, one_way := false) -> void:
 	var floor_body := StaticBody2D.new()
@@ -174,11 +184,17 @@ func _next_available(actor) -> void:
 func _teams_step() -> void:
 	if choosing:
 		for actor in fighters:
-			if confirmed.has(actor):
+			if confirmed.has(actor) or (bots_mode and actor!=fighters[0]):
 				continue
 			var prefix: String = actor.get_node("LocalInput").prefix
 			if Input.is_action_just_pressed(prefix+"next_hero"):
+				var original: int = actor.get_node("Combat").index
 				_next_available(actor)
+				if bots_mode:
+					for bot in fighters.slice(1):
+						if bot.get_node("Combat").index==actor.get_node("Combat").index:
+							bot.get_node("Combat")._select(original)
+							break
 			if Input.is_action_just_pressed(prefix+"jump"):
 				confirmed[actor] = true
 				actor.get_node("Nameplate").tag = "✓ J%d " % (fighters.find(actor)+1)
@@ -189,6 +205,11 @@ func _teams_step() -> void:
 			actor.get_node("Body").color = actor.get_node("Combat").definition.color
 		$Canvas/Status.text = "ARENA 3v3    /    %d de 6 prontos    •    %d controles conectados" % [
 			confirmed.size(),Input.get_connected_joypads().size()]
+		if bots_mode:
+			$Canvas/Status.text = "ARENA 3v3    /    J1 + dois bots contra três bots"
+			if confirmed.has(fighters[0]):
+				for bot in fighters.slice(1):
+					confirmed[bot] = true
 		if confirmed.size() == 6:
 			choosing = false
 			for actor in fighters:

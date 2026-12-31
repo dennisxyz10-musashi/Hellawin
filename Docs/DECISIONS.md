@@ -1,5 +1,11 @@
 # HELLAWIN | Registro de decisões
 
+## 31/12/2026 — v0.0.10
+
+O criador aprovou os 24 exclusivos em caráter experimental e a exceção da Mira Crepuscular ao limite de 310 px. A proteção das torres continua valendo. Pontes e base sólidas, passagens próximas às torres, segundo mapa adiado. Ganho de 25% no tamanho dos desenhos dos heróis sem ampliar colisões. Planeio de Asas de Polímero 15% mais lento, Sobrecarga Estática com raio de 100 px, Bobina de Tesla acumula carga residual. São hipóteses de teste.
+
+A simulação com estruturas cinco vezes mais resistentes foi apenas um experimento. O mapa preserva 2.400 de vida nas torres externas e 5.500 no Coveiro. Não se deve inferir duração de partidas humanas a partir de uma única estratégia automatizada.
+
 ## 30/12/2026 — Revisão v0.0.8
 
 Estas decisões substituem os controles e parâmetros anteriores no protótipo. As regras numéricas de balanceamento permanecem experimentais.

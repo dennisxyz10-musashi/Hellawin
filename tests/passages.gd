@@ -38,7 +38,7 @@ func run() -> void:
 		unit.set_physics_process(false)
 		if unit.team == 1 and unit.kind == world.Kind.TOWER and unit.outer and unit.lane == 1:
 			tower = unit
-	for x in world.PASSAGES + world.BRIDGES + [395,2949]:
+	for x in world.PASSAGES:
 		await place(x,696)
 		for key in [KEY_S,KEY_DOWN,KEY_S,KEY_DOWN]:
 			for pressed in [true,false]:
@@ -59,6 +59,11 @@ func run() -> void:
 			if hero.position.y < 697:
 				break
 		check(absf(hero.position.y-696)<1,"subida " + str(x))
+	for x in world.BRIDGES + [395,2949,1672]:
+		await place(x,696)
+		await jump(true)
+		await frames(35)
+		check(absf(hero.position.y-696)<1,"ponte ou base sólida "+str(x))
 	await place(875,696)
 	await jump(true)
 	await frames(36)
@@ -82,6 +87,14 @@ func run() -> void:
 		await frames(52)
 		var allowed: bool = pair[0]==2280 and pair[1]==2280
 		check(tower.hp == before - (18 if allowed else 0), "tiro " + str(pair))
+	var bag = world.skills.inventory
+	bag.equip(bag.CATALOG[31],"Vesper")
+	await place(2050,1596)
+	var saved: int = tower.hp
+	combat.command(Vector2.RIGHT,true,false)
+	await frames(40)
+	check(tower.hp==saved,"Mira não ignora defesa da torre")
+	bag.sell(bag.CATALOG[31])
 	await place(1800,1596)
 	world.skills.cast(0,Vector2.RIGHT)
 	await frames(52)

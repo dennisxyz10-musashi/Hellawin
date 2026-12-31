@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bonebreaker.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"heavy_impact"
+title = "Impacto Pesado"
+description = "Q reduz a armadura dos inimigos lançados em 15% por 3 s."
+price = 500
+category = 4
+value = 0.15
+secondary = 3
+exclusive_to = &"Frank"

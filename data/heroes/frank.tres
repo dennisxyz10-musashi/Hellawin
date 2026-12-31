@@ -17,11 +17,13 @@ impulse = 560
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("ability")
 title = "Magnetic Grip"
-cooldown = 6
-duration = 0.38
-reach = 440
-damage = 25
-impulse = 800
+cooldown = 7
+duration = 2.0
+interval = 0.5
+reach = 120
+damage = 0
+periodic_damage = 18
+impulse = 720
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("ability")
