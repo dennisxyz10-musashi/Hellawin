@@ -9,6 +9,8 @@ const VESPER_E_ART = preload("res://assets/art/vesper_e.png")
 const VESPER_ULT_ART = preload("res://assets/art/vesper_ult.png")
 const LYCAN_Q_ART = preload("res://assets/art/lycan_q.png")
 const LYCAN_ULT_ART = preload("res://assets/art/lycan_ult.png")
+const SACI_VFX_ART = preload("res://assets/art/saci_vfx.png")
+const FRANK_VFX_ART = preload("res://assets/art/frank_vfx.png")
 const SHOP_AURA_ART = preload("res://assets/art/shop_aura.png")
 var extra := Expansion.new()
 const Kit = HeroDefinition.Kit
@@ -326,6 +328,9 @@ func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, specia
 		if special:
 			target.restrain(_control(owner_profile.skill_a.duration,target),0)
 
+func health_cost(skill: AbilityDefinition) -> int:
+	return roundi(skill.cost*(1.0-inventory.value("stable_pact")))
+
 func cast(slot: int, aim: Vector2) -> bool:
 	if slot < 0 or slot >= slots.size() or aim.is_zero_approx():
 		return false
@@ -339,10 +344,12 @@ func cast(slot: int, aim: Vector2) -> bool:
 	if slot == 2 and current_level() < 12:
 		feedback.emit("Ultimate disponível no nível 12")
 		return false
-	var cost := roundi(skill.cost*(1.0-inventory.value("stable_pact")))
+	var cost := health_cost(skill)
 	if cooldowns.get(skill, 0.0) > 0 or hp <= cost:
 		if cooldowns.get(skill, 0.0) > 0:
 			feedback.emit("%s • recarga %.1f s" % [skill.title, cooldowns[skill]])
+		else:
+			feedback.emit("%s exige mais de %d de vida" % [skill.title,cost])
 		return false
 	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
 	if slot == 1 and hero.kit == Kit.PHANTOM:
@@ -648,6 +655,26 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
 			draw_texture_rect_region(LYCAN_ULT_ART, Rect2(-72, -82, 144, 144), lreg, Color(1, 1, 1, 0.92))
 			draw_set_transform(Vector2.ZERO)
+	if hero and hero.kit == Kit.SACI:
+		var sf := int(t * 15.0) % 8
+		var sc := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
+		var sreg := Rect2(Vector2((sf % 4) * sc.x, (sf / 4) * sc.y), sc)
+		if buff > 0.0:
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+			draw_texture_rect_region(SACI_VFX_ART, Rect2(-60, -54, 120, 108), sreg, Color(1, 1, 1, 0.88))
+			draw_set_transform(Vector2.ZERO)
+		if ultimate > 0.0:
+			var sr: float = maxf(hero.ultimate.reach, 46.0) * 1.4
+			draw_set_transform(to_local(center), 0.0, Vector2(signf(hurricane_dir.x) if absf(hurricane_dir.x) > 0.1 else 1.0, 1.0))
+			draw_texture_rect_region(SACI_VFX_ART, Rect2(-sr, -sr, sr * 2.0, sr * 2.0), sreg, Color(1, 1, 1, 0.9))
+			draw_set_transform(Vector2.ZERO)
+	if hero and hero.kit == Kit.FRANK and is_instance_valid(grab_target) and grab_time > 0.0:
+		var ff := int(t * 16.0) % 8
+		var fc := FRANK_VFX_ART.get_size() / Vector2(4.0, 2.0)
+		var freg := Rect2(Vector2((ff % 4) * fc.x, (ff / 4) * fc.y), fc)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+		draw_texture_rect_region(FRANK_VFX_ART, Rect2(-18, -46, 98, 86), freg, Color(1, 1, 1, 0.92))
+		draw_set_transform(Vector2.ZERO)
 	if rift_time > 0:
 		draw_circle(to_local(rift_center),hero.skill_a.area_radius,Color(hero.color,0.22))
 		draw_arc(to_local(rift_center),hero.skill_a.area_radius,0,TAU,42,hero.color,2)

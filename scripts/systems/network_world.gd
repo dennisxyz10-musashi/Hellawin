@@ -6,6 +6,7 @@ const Economy = preload("res://scripts/systems/progression.gd")
 const Effects = preload("res://scripts/systems/duel_effects.gd")
 const Snapshot = preload("res://scripts/systems/fighter_snapshot.gd")
 var effects := Effects.new()
+var public_builds: Array = []
 var fighters := []
 var seats := []
 var local_slot := 0
@@ -271,11 +272,20 @@ func pack_bag(p) -> Array:
 		ids.append(bag.CATALOG.find(item))
 	return [ids,bag.sales]
 
+# Equipamentos são públicos mesmo na névoa. Não inclui coordenadas, vida ou ouro.
+func build_for(i: int) -> Array:
+	if not authority:
+		return public_builds[i] if i<public_builds.size() else [PackedByteArray(),{}]
+	var p = fighters[i]
+	return [pack_bag(p)[0],p.get_node("Combat/Skills").progress.talents.duplicate()]
+
 func snapshot(slot: int) -> Dictionary:
 	var team := slot%2
 	var actors := {}
+	var builds := []
 	for i in fighters.size():
 		var p = fighters[i]
+		builds.append(build_for(i))
 		if i%2!=team and (not living(p) or not team_sees(team,p.position)):
 			continue
 		var state := Snapshot.capture(p)
@@ -301,7 +311,7 @@ func snapshot(slot: int) -> Dictionary:
 	var fx := effects.capture(self,team)
 	var seat: Dictionary = seats[slot]
 	var player = fighters[slot]
-	return {"actors":actors,"units":rows,"fx":fx,"coins":coins,"xp":progress.xp.duplicate(),
+	return {"builds":builds,"actors":actors,"units":rows,"fx":fx,"coins":coins,"xp":progress.xp.duplicate(),
 		"gold":progress.wallets[player],"talents":player.get_node("Combat/Skills").progress.talents.duplicate(),
 		"score":[seat.dead,seat.returning,seat.deaths,seat.kills,seat.jungle,opened[team]],
 		"clock":[elapsed,wave,countdown,blood_moon_timer,blood_moon_active,blood_moon_warning,winner],
@@ -350,6 +360,7 @@ func _sync_units(rows: PackedFloat32Array) -> void:
 func apply_snapshot(packet: Dictionary) -> void:
 	if authority or finished:
 		return
+	public_builds = packet.get("builds",[])
 	var time: Array = packet.clock
 	elapsed = time[0]
 	wave = time[1]

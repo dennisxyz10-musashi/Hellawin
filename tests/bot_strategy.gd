@@ -17,6 +17,29 @@ func run() -> void:
 	var p = w.fighters[1]
 	var b = w.brains[1]
 	var s = p.get_node("Combat/Skills")
+	p.position = Vector2(1700,696)
+	w.hero.position = Vector2(1610,696)
+	b.target = w.hero
+	b.reaction = 1
+	var kite = b.think(w,p,0.01)
+	check(kite.attack and kite.move_x>0 and kite.aim.x<0,"Vesper recua mirando no inimigo")
+	w.hero.position.x = 1535
+	var hold = b.think(w,p,0.01)
+	check(hold.attack and hold.move_x==0,"mantém distância na faixa ideal")
+	w.hero.position.x = 1495
+	var advance = b.think(w,p,0.01)
+	check(advance.attack and advance.move_x<0,"avança atirando no limite de alcance")
+	var frank = w.fighters[2]
+	frank.position = Vector2(1625,696)
+	var melee = w.brains[2]
+	melee.target = p
+	melee.reaction = 1
+	var chase = melee.think(w,frank,0.01)
+	check(chase.attack and chase.move_x>0,"Frank pressiona mesmo em alcance de ataque")
+	melee.reset()
+	w._home(2)
+	w._home(0)
+	w._home(1)
 	w.progress.wallets[p] = 5000
 	w.progress.xp[1] = w.progress.rules.xp_step*5
 	w.progress.changed.emit()

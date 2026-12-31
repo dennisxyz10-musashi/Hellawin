@@ -11,6 +11,17 @@ const HERO_PATHS := [
 	"res://data/heroes/cerberus.tres",
 	"res://data/heroes/jack.tres",
 ]
+const GUIDE := [
+	["Atravesse inimigos causando dano.","Enfraqueça inimigos próximos.","Ganhe resistência, dreno e velocidade de ataque. Acelere seus aliados."],
+	["Perfure inimigos em linha reta.","Sacrifique vida para aumentar o dano.","Drene a vida de inimigos próximos."],
+	["Lance os inimigos ao ar.","Agarre e eletrocute o alvo mais próximo.","Soque o chão e imobilize inimigos na direção da mira."],
+	["Lance e atordoe o alvo.","Use o vento para se deslocar.","Arraste inimigos com um furacão."],
+	["Abra uma fenda na direção da mira.","Tome o controle de uma tropa inimiga.","Silencie inimigos ao seu redor."],
+	["Imobilize o alvo e reduza sua cura.","Proteja aliados próximos com escudos.","Atordoe e cause dano em área."],
+	["Silencie em cone e interrompa ataques especiais.","Empurre os inimigos ao redor.","Cause dano e silêncio em pulsos."],
+	["Ataque com o elemento ativo.","Alterne entre as três cabeças.","Combine os três elementos em cone."],
+	["Lance três bombas em sequência.","Deixe minas no caminho.","Solte bombas abaixo de você."]
+]
 const MAPS := [
 	["Neon Graveyard", "Duas rotas, névoa nas pontes, Blood Moon e Coveiro.", "res://scenes/maps/neon_graveyard.tscn"],
 ]
@@ -106,7 +117,7 @@ func _build_ui() -> void:
 	info_body.position = Vector2(456, 140)
 	info_body.size = Vector2(304, 360)
 	info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	info_body.add_theme_font_size_override("font_size", 15)
+	info_body.add_theme_font_size_override("font_size", 14)
 	info_body.modulate = Color("e5def8")
 	add_child(info_body)
 
@@ -180,12 +191,14 @@ func _select(index: int) -> void:
 	info_body.text = (
 		"Vida: %d HP   •   %s\n" % [h.max_hp, style_type] +
 		"Ataque: %s (%d dano • %d px)\n\n" % [h.attack_name, h.damage, roundi(h.reach)] +
-		"Passiva: %s\n\n" % h.passive +
-		"Q: %s\n" % h.skill_a.title +
-		"E: %s\n" % h.skill_b.title +
-		"Ultimate (Nv. 12): %s" % h.ultimate.title
+		"Passiva: %s\n\n" % h.passive
 	)
-	info_body.text += "\n\nRECARGAS   •   Q  %.1fs    E  %.1fs    Ult.  %.1fs"%[h.skill_a.cooldown,h.skill_b.cooldown,h.ultimate.cooldown]
+	for i in 3:
+		var spell: AbilityDefinition = [h.skill_a,h.skill_b,h.ultimate][i]
+		var key: String = ["Q","E","Ult. 12"][i]
+		info_body.text += "%s   %s   ·   %.1f s\n%s" % [key,spell.title,spell.cooldown,GUIDE[h.kit][i]]
+		if i<2:
+			info_body.text += "\n\n"
 	for i in hero_buttons.size():
 		var st := StyleBoxFlat.new()
 		st.bg_color = Color("241c3d") if i == selected else Color("171329")

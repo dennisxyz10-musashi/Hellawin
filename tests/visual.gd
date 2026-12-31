@@ -12,6 +12,7 @@ func snap(label: String) -> void:
 		print(label, " ",texture.get_size()," ",texture.save_png(ProjectSettings.globalize_path("res://../build/"+label+".png")))
 
 func run() -> void:
+	set_meta("playtest",true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
 	for scene in ["ui/home","ui/bots_select","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
 		var level = load("res://scenes/" + scene + ".tscn").instantiate()
@@ -22,6 +23,9 @@ func run() -> void:
 			for frame in 18:
 				await process_frame
 			await snap("home")
+			level.history.open()
+			await snap("history")
+			level.history.close()
 			root.get_node("SessionMenu").open_options()
 			await snap("options")
 			root.get_node("SessionMenu")._select("Continuar")
@@ -40,6 +44,17 @@ func run() -> void:
 			level.get_node("Hero/Combat/Skills").cast(1,Vector2.RIGHT)
 			level.get_node("Hero/Combat").command(Vector2.RIGHT,true,false)
 			await snap("battle")
+			level.progress.xp[0] = level.progress.rules.xp_step*2
+			level.get_node("TalentMenu").open_menu()
+			await snap("talents")
+			level.get_node("TalentMenu").close_menu()
+			for i in level.fighters.size():
+				var stats = level.fighters[i].get_node("Combat/Skills")
+				for j in 2+i%3:
+					stats.inventory.equip(stats.inventory.CATALOG[(i*3+j)%20],stats.hero.hero_name)
+			level.get_node("Display/BuildBoard").show()
+			await snap("builds")
+			level.get_node("Display/BuildBoard").hide()
 		if scene=="ui/private_lobby":
 			level.bind_address = "127.0.0.1"
 			level.port_input.text = "27525"

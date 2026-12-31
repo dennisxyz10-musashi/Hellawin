@@ -88,3 +88,26 @@ Repita os dois comandos da seção 7 para a configuração publicada. Para compa
 A primeira configuração atingiu a meta com menor aumento de vida. A média dos dois tempos foi 18min37s. Validar com jogadores pela seção 6 e anotar se atacar a base continua interessante após a abertura da rota.
 
 No canto inferior direito, o aro dourado identifica o jogador. Círculos indicam os demais heróis, quadrados representam torres e losangos representam as bases. Pontos roxos indicam criaturas neutras. Confira a barra de vida após dano, o desaparecimento da torre destruída e a área da câmera. Em uma sala privada, compare a visão das duas equipes quando alguém entra e sai de uma ponte. O minimapa deve sumir na loja, no resultado e na visão geral com M.
+
+## 9. Duração com os bots por alcance e interface da v0.0.20
+
+Use os comandos da seção 7 com normal e extra. Após o elenco acrescente hp=3,4 para a referência anterior ou hp=2.5,3.5 para a alternativa com menos vida. A configuração adotada corresponde a hp=3,4.5. Física a 60 Hz, semente 312026, seis bots e uma execução por par de elenco e configuração. Os ensaios de referência usaram --headless e as alternativas também usaram --disable-render-loop.
+
+| Torre e base | Elenco | Primeira torre | Primeira rota aberta | Fim | Vitória |
+| --- | --- | --- | --- | --- | --- |
+| 7.200 e 22.000 | normal | 4min09s | 5min47s | 15min58s | Azul |
+| 7.200 e 22.000 | extra | 3min30s | 4min47s | 14min57s | Vermelho |
+| 6.000 e 19.250 | normal | 3min43s | 4min37s | 11min07s | Azul |
+| 6.000 e 19.250 | extra | 3min37s | 7min42s | 13min32s | Vermelho |
+| 7.200 e 24.750 | normal | 4min09s | 5min47s | 16min32s | Azul |
+| 7.200 e 24.750 | extra | 3min30s | 4min47s | 15min11s | Vermelho |
+
+Com a nova IA, só a última combinação manteve as duas partidas entre 15 e 25 minutos. A média foi de 15min51,5s. A pequena margem do elenco extra merece atenção. Repetir com participantes reais e outras composições. A simulação não mede a experiência de jogadores humanos.
+
+### Conferência da interface
+
+1. No 3v3, toque em Tab para comparar as duas equipes. Segure por mais de 350 ms para fechar ao soltar. Passe o ponteiro sobre um item. Confira uma compra e uma venda sem pausar o relógio.
+2. Entre na névoa da ponte. O time adversário pode consultar os equipamentos e talentos, mas a posição deve sumir se nenhum adversário estiver na mesma névoa.
+3. Use G para os talentos. Em rede a partida continua e a escolha exige estar na base. Use F para a loja e Esc para fechar o painel.
+4. Confira a mira, os contadores dos efeitos e o salto ao pressionar até 100 ms antes do pouso. Teste controle e teclado.
+5. Termine a partida, volte ao menu e abra Histórico. Compare duração, vitória e herói com o resumo. O histórico guarda até 50 resultados de Neon Graveyard localmente.

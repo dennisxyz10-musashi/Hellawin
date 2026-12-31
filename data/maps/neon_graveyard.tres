@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("rules")
+jump_height_ratio = 0.25
 wave_interval = 14
 first_wave = 3
 wave_limit = 5
@@ -17,7 +18,7 @@ neutral_range = 175
 neutral_return = 42
 tower_hp = 2400
 tower_hp_3v3 = 3.0
-core_hp_3v3 = 4.0
+core_hp_3v3 = 4.5
 tower_damage = 32
 tower_creep_multiplier = 2.5
 tower_splash_ratio = 0.3

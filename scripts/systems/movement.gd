@@ -8,8 +8,21 @@ var walk_bonus := 0.0
 var flight := Vector2.ZERO
 var dash := Vector2.ZERO
 var rooted := 0.0
+var lifting := false
+var jump_pending := 0.0
+var lift_top := INF
+var lift_speed := 0.0
 
 func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool) -> void:
+	# Aceita o toque logo antes de pousar, sem permitir saltos extras no ar.
+	jump_pending = maxf(0.0,jump_pending-delta)
+	if down or rooted>0 or not flight.is_zero_approx() or not dash.is_zero_approx():
+		jump_pending = 0.0
+	elif jump and velocity.y>0 and not is_on_floor():
+		jump_pending = profile.jump_buffer
+	if is_on_floor() and jump_pending>0:
+		jump = true
+		jump_pending = 0.0
 	var control := 1.0 if is_on_floor() else profile.air_control*(1.0+wings)
 	var ground_bonus := 1.0 + walk_bonus if is_on_floor() and not jump else 1.0
 	velocity.x = move_toward(velocity.x, axis * profile.speed * speed_factor * ground_bonus,
@@ -17,6 +30,11 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 	velocity.y = minf(velocity.y + profile.gravity * delta, profile.fall_limit)
 	if held and not down and profile.glide_limit > 0.0:
 		velocity.y = minf(velocity.y, profile.glide_limit*(1.0-wings))
+	if not held or down or rooted>0 or not dash.is_zero_approx() or not flight.is_zero_approx() or is_on_floor():
+		if lifting:
+			velocity.y = maxf(velocity.y,0)
+		lift_top = INF
+		lifting = false
 	if is_on_floor() and rooted <= 0:
 		if down:
 			_drop_through()
@@ -26,8 +44,28 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 			for i in get_slide_collision_count():
 				var contact := get_slide_collision(i)
 				var floor_body := contact.get_collider()
-				if contact.get_normal().y < -0.9 and floor_body.has_meta("jump_height"):
-					velocity.y = -sqrt(2.0 * profile.gravity * float(floor_body.get_meta("jump_height")))
+				if contact.get_normal().y >= -0.9:
+					continue
+				var ratio := float(floor_body.get_meta("jump_ratio",1.0))
+				if floor_body.has_meta("jump_height"):
+					var height := float(floor_body.get_meta("jump_height"))
+					velocity.y = -sqrt(2.0 * profile.gravity * height)
+					if ratio<1.0 and held:
+						lift_top = position.y-height
+						lift_speed = floor_body.get_meta("lift_speed",550.0)
+				# Compensa o primeiro passo da física, que ainda não aplica gravidade.
+				var half_step := profile.gravity * delta * 0.5
+				velocity.y = minf(0.0,(velocity.y-half_step)*sqrt(ratio)+half_step)
+				break
+	# Segurar até o ápice aciona o elevador da passagem, sem outro salto.
+	if lift_top != INF and (velocity.y>=-30.0 or lifting):
+		if position.y<=lift_top+0.1 or position.y-lift_top>600 or is_on_ceiling():
+			lift_top = INF
+			lifting = false
+			velocity.y = maxf(velocity.y,0)
+		else:
+			lifting = true
+			velocity.y = -minf(lift_speed,(position.y-lift_top)/delta)
 	if not dash.is_zero_approx():
 		velocity = dash
 	if not flight.is_zero_approx() and (not has_method("can_act") or call("can_act")):

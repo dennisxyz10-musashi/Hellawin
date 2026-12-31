@@ -42,7 +42,7 @@ func _process(delta: float) -> void:
 		var state := "%.1f s" % wait if wait > 0 else "pronta"
 		if i == 2 and skills.training_level < 12:
 			state = "nível 12"
-		elif skills.hp <= skill.cost:
+		elif skills.hp <= skills.health_cost(skill):
 			state = "vida insuficiente"
 		labels.append("%s  %s · %s" % [["Q/LB", "E/RB", "Espaço/Y"][i], skill.title, state])
 	var passive := hero.passive

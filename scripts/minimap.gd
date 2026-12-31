@@ -1,6 +1,7 @@
 class_name Minimap
 extends Control
 
+const PORTRAITS = preload("res://scripts/interface_style.gd").PORTRAITS
 const MAP_W := 3344.0
 const MAP_H := 1880.0
 const PAD := 6.0
@@ -54,9 +55,9 @@ func visible_markers() -> Array:
 			continue
 		var side: int = world.progress.teams[p]
 		if _known(p,side):
-			markers.append({"pos":map_to_mini(p.position),"kind":HERO,"team":side})
+			markers.append({"pos":map_to_mini(p.position),"kind":HERO,"team":side,"kit":p.get_node("Combat").definition.kit})
 	if world.hero.visible and world.skills.hp>0:
-		markers.append({"pos":map_to_mini(world.hero.position),"kind":SELF,"team":world.progress.local_team})
+		markers.append({"pos":map_to_mini(world.hero.position),"kind":SELF,"team":world.progress.local_team,"kit":world.skills.hero.kit})
 	return markers
 
 func _draw() -> void:
@@ -87,6 +88,7 @@ func _draw() -> void:
 	if frame.has_area():
 		draw_rect(frame,Color("dfecff12"))
 		draw_rect(frame,Color("dfecff70"),false,1)
+	var faces := []
 	for m in visible_markers():
 		var col: Color = TEAMS[m.team]
 		var pos: Vector2 = m.pos
@@ -98,11 +100,7 @@ func _draw() -> void:
 			draw_rect(bar,col)
 		match m.kind:
 			SELF,HERO:
-				draw_circle(pos,6,INK)
-				draw_circle(pos,5,col)
-				draw_circle(pos,3.5,Color("ffd262") if m.kind==SELF else INK)
-				if m.kind==SELF:
-					draw_arc(pos,7,0,TAU,24,Color("ffd262"),1.5)
+				faces.push_front(m)
 			world.Kind.CORE:
 				draw_colored_polygon(PackedVector2Array([pos+Vector2.UP*7,pos+Vector2.RIGHT*6,pos+Vector2.DOWN*7,pos+Vector2.LEFT*6]),col)
 				draw_circle(pos,2,INK)
@@ -111,3 +109,37 @@ func _draw() -> void:
 				draw_rect(Rect2(pos-Vector2(3,4),Vector2(6,8)),col)
 			_:
 				draw_circle(pos,3 if m.team==2 else 1.8,col)
+	var occupied := []
+	for face in faces:
+		var point := _face_slot(face.pos,occupied)
+		occupied.append(point)
+		var color: Color = TEAMS[face.team]
+		if point.distance_to(face.pos)>5:
+			draw_line(face.pos,point,color,1.5)
+			draw_circle(face.pos,2,color)
+	# Desenha os retratos sobre todas as linhas, mantendo o jogador em primeiro plano.
+	for i in range(faces.size()-1,-1,-1):
+		var face: Dictionary = faces[i]
+		var point: Vector2 = occupied[i]
+		var color: Color = TEAMS[face.team]
+		draw_circle(point,10,INK)
+		draw_texture_rect(PORTRAITS[face.kit],Rect2(point-Vector2(8,8),Vector2(16,16)),false)
+		draw_arc(point,10,0,TAU,24,color,1.6,true)
+		if face.kind==SELF:
+			draw_arc(point,12,0,TAU,24,Color("ffd262"),2,true)
+
+func _face_slot(origin: Vector2, occupied: Array) -> Vector2:
+	var point := origin.clamp(Vector2(13,40),size-Vector2(13,13)).round()
+	for ring in 3:
+		for direction in (1 if ring==0 else 8):
+			var candidate := (point+Vector2.RIGHT.rotated(direction*PI/4)*ring*23).round()
+			if not Rect2(12,38,size.x-23,size.y-49).has_point(candidate):
+				continue
+			var clear := true
+			for taken in occupied:
+				if candidate.distance_squared_to(taken)<22*22:
+					clear = false
+					break
+			if clear:
+				return candidate
+	return point

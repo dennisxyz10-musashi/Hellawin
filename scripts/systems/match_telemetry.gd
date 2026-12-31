@@ -1,0 +1,58 @@
+class_name MatchTelemetry
+extends RefCounted
+
+const HISTORY_PATH := "user://match_history.json"
+
+static func capture(world) -> Dictionary:
+	var hero_name := ""
+	if is_instance_valid(world.hero) and world.hero.has_node("Combat"):
+		hero_name = world.hero.get_node("Combat").definition.hero_name
+	return {
+		"elapsed_s": snappedf(world.elapsed, 0.1),
+		"winner": world.winner,
+		"team": world.progress.local_team,
+		"mode": "Sala privada" if world.online_match else ("3v3 • Bots" if world.has_method("trade") else "Solo"),
+		"kit": world.hero.get_node("Combat").definition.kit,
+		"date": Time.get_date_string_from_system(),
+		"finished": world.finished,
+		"hero": hero_name,
+		"wave": world.wave,
+		"level_blue": world.progress.level(0),
+		"level_red": world.progress.level(1),
+		"towers_blue": world.towers(0),
+		"towers_red": world.towers(1),
+		"deaths": world.deaths,
+		"last_hits": world.last_hits,
+		"jungle_kills": world.jungle_kills,
+		"opened_at_s": snappedf(world.opened_at, 0.1),
+		"gold": world.progress.wallets.get(world.hero, 0),
+	}
+
+static func format_summary(record: Dictionary) -> String:
+	var mins := int(float(record.get("elapsed_s", 0.0)) / 60.0)
+	var secs := int(record.get("elapsed_s", 0.0)) % 60
+	return "%s | %02d:%02d | Nv.%d vs Nv.%d | Torres %d-%d | Mortes %d | Farm %d+%d | %dG" % [
+		record.get("hero", "?"), mins, secs,
+		int(record.get("level_blue", 1)), int(record.get("level_red", 1)),
+		int(record.get("towers_blue", 0)), int(record.get("towers_red", 0)),
+		int(record.get("deaths", 0)), int(record.get("last_hits", 0)),
+		int(record.get("jungle_kills", 0)), int(record.get("gold", 0)),
+	]
+
+static func history_from(path := HISTORY_PATH) -> Array:
+	if not FileAccess.file_exists(path):
+		return []
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed.filter(func(row): return row is Dictionary) if parsed is Array else []
+
+static func save_record(record: Dictionary, path := HISTORY_PATH) -> bool:
+	var history := history_from(path)
+	if history.is_empty() and FileAccess.file_exists(path) and FileAccess.get_file_as_string(path).strip_edges()!="[]":
+		return false
+	history.append(record)
+	history = history.slice(-50)
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(history, "\t"))
+	return true

@@ -85,7 +85,7 @@ func _build_map() -> void:
 			_surface(_mirror(side,755),y,150,460 if not top else 0,top)
 			_surface(_mirror(side,890),y,120,0,false)
 			_surface(_mirror(side,1025),y,150,440 if not top else 0,top)
-			_surface(bridge,y,340,0,false,true)
+			_surface(bridge,y,340,440 if not top else 0,top,true)
 		_surface(_mirror(side,340),MIDDLE,680,0,false)
 		_surface(_mirror(side,755),MIDDLE,150,460,true)
 		_surface(_mirror(side,890),MIDDLE,120,0,false)
@@ -163,6 +163,8 @@ func _mirror(side: int, x: float) -> float:
 	return x if side == 0 else WIDTH - x
 
 func _block(body: PhysicsBody2D, point: Vector2, size: Vector2, color: Color) -> void:
+	body.set_meta("jump_ratio",rules.jump_height_ratio)
+	body.set_meta("lift_speed",rules.lift_speed)
 	body.position = point
 	var shape := CollisionShape2D.new()
 	shape.shape = RectangleShape2D.new()

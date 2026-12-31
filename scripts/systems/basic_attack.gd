@@ -5,6 +5,7 @@ signal recovery(seconds: float)
 
 @export var roster: Array[HeroDefinition]
 var index := 0
+var full_cycle := 0.0
 var remaining := 0.0
 var aim := Vector2.RIGHT
 var definition: HeroDefinition:
@@ -33,6 +34,7 @@ func command(direction: Vector2, fire: bool, cycle: bool) -> void:
 	if not fire or remaining > 0.0 or aim.is_zero_approx():
 		return
 	remaining = definition.cooldown / $Skills.attack_rate()
+	full_cycle = remaining
 	recovery.emit(remaining)
 	var strike := preload("res://scripts/systems/strike.gd").new()
 	get_parent().get_parent().add_child(strike)
@@ -46,6 +48,19 @@ func _draw() -> void:
 	if inp and inp.mouse_active:
 		target_pos = get_local_mouse_position()
 	var c: Color = definition.color
+	if not aim.is_zero_approx() and (not get_parent().is_in_group("duelists") or get_parent().is_in_group("map_fighters")):
+		var distance := preload("res://scripts/systems/strike.gd").basic_reach(get_parent(),definition)
+		var point := aim*distance
+		var side := aim.orthogonal()
+		var color := Color(c.lightened(0.35),0.86 if remaining<=0 else 0.42)
+		var tip := PackedVector2Array([point-aim*7+side*6,point,point-aim*7-side*6])
+		draw_polyline(tip,Color("130c22bb"),4,true)
+		draw_polyline(tip,color,2,true)
+		if distance>140:
+			for i in 4:
+				draw_circle(aim*lerpf(48,distance-18,i/4.0),1.4,Color(color,0.52))
+	if remaining>0 and full_cycle>0:
+		draw_arc(target_pos,16,-PI*0.5,TAU*(1.0-remaining/full_cycle)-PI*0.5,32,Color("ffca74"),2,true)
 	draw_arc(target_pos, 9.0, 0.0, TAU, 20, Color("100d22"), 3.5)
 	draw_arc(target_pos, 9.0, 0.0, TAU, 20, c, 1.8)
 	for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:

@@ -105,3 +105,9 @@ A prioridade do teste foi observar como a estratégia altera o tempo de partida.
 ## 31/12/2026 — v0.0.16 experimental
 
 O criador autorizou o balanceamento da duração. Para o 3v3 em Neon Graveyard, adotamos multiplicadores de vida de 3 para torres e 4 para bases. Os dois elencos atingiram a meta e mantiveram a abertura de rota mais cedo que na alternativa 4 e 5. As propriedades tower_hp_3v3 e core_hp_3v3 ficam no recurso do mapa e são aplicadas a uma cópia para seis participantes. O reforço da segunda torre, as proteções, o dano, a economia e os valores dos modos menores permanecem iguais. Reavaliar com pessoas conforme M03-01.
+
+## 31/12/2026 · v0.0.20 · Duração experimental e consulta de builds
+
+Mantida a meta de 15 a 25 minutos. Após seis simulações com a nova IA, o multiplicador da base no 3v3 passou de 4 para 4,5. Torres permanecem em 3 e modos menores preservam os valores originais. Medições em PLAYTEST_GUIDE.md, seção 9. Validar M03-01 com pessoas.
+
+Tab mostra itens e talentos de ambas as equipes durante a partida de Neon Graveyard. A posição de quem está na névoa continua filtrada pela visão compartilhada. G abre talentos. Em partidas privadas a escolha passa pela autoridade da sala na base. Usar a mesma versão nos participantes.

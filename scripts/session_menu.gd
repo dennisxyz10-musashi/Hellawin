@@ -85,7 +85,7 @@ func _ready() -> void:
 	guide.custom_minimum_size.x = 425
 	guide.add_theme_constant_override("separation",8)
 	columns.add_child(guide)
-	for item in [["COMO JOGAR",""],["Mover","A e D  /  Analógico"],["Saltar","W ou ↑  /  A"],["Descer pela passagem","S ou ↓  /  ↓"],["Atacar","Clique esquerdo  /  RT"],["Habilidades","Q e E  /  LB e RB"],["Ultimate • nível 12","Espaço  /  Y"],["Visão geral","M  /  R3"],["Loja na base","F  /  View"],["Silenciar música","P"]]:
+	for item in [["COMO JOGAR",""],["Mover","A e D  /  Analógico"],["Saltar • segure para subir","W ou ↑  /  A"],["Descer pela passagem","S ou ↓  /  ↓"],["Atacar","Clique esquerdo  /  RT"],["Habilidades","Q e E  /  LB e RB"],["Ultimate • nível 12","Espaço  /  Y"],["Visão geral","M  /  R3"],["Loja na base","F  /  View"],["Builds  /  Talentos","Tab  /  G"],["Silenciar música","P"]]:
 		var line := HBoxContainer.new()
 		guide.add_child(line)
 		for i in 2:
@@ -139,7 +139,18 @@ func _input(event: InputEvent) -> void:
 		return
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
 		return
+	var board = get_tree().get_first_node_in_group("active_build_board")
+	if board and board.visible:
+		board.hide()
+		get_viewport().set_input_as_handled()
+		return
 	if scene.name=="Home":
+		if scene.history.visible:
+			scene.history.close()
+			get_viewport().set_input_as_handled()
+			return
+		if scene.pending != "":
+			return
 		if overlay.visible:
 			_select("Continuar")
 		else:
@@ -147,6 +158,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if scene.name=="PrivateLobby" and scene.duel:
+		if scene.duel==scene.map_link and scene.duel.arena.has_node("TalentMenu") and scene.duel.arena.get_node("TalentMenu").panel.visible:
+			scene.duel.arena.get_node("TalentMenu").close_menu()
+			get_viewport().set_input_as_handled()
+			return
 		if scene.duel==scene.map_link and scene.duel.arena.get_node("Display/BuildMenu").visible:
 			return
 		scene.leave_round()
@@ -162,12 +177,26 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
+var frames: Array[int] = []
+var diagnostic_round := -1
+
 func _process(_delta: float) -> void:
 	if not diagnostics.visible:
+		frames.clear()
 		return
 	var scene := get_tree().current_scene
-	diagnostics.text = "%d FPS    •    Física %.2f ms    •    %d nós" % [
-		Engine.get_frames_per_second(),Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,
+	var current_round: int = scene.round_id if scene and scene.name=="PrivateLobby" and scene.duel else 0
+	if current_round != diagnostic_round:
+		frames.clear()
+		diagnostic_round = current_round
+	var now := Time.get_ticks_usec()
+	frames.append(now)
+	while frames.size()>2 and now-frames.front()>500000:
+		frames.pop_front()
+	var fps := "…" if frames.size()<3 else str(roundi(1000000.0*(frames.size()-1)/maxi(1,now-frames[0])))
+	var physics := "…" if now-frames[0]<450000 else "%.2f ms" % (Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000)
+	diagnostics.text = "%s FPS    •    Física %s    •    %d nós" % [
+		fps,physics,
 		get_tree().get_node_count()]
 	if scene and scene.name == "PrivateLobby" and scene.duel:
 		var latency: int = scene.duel.ping_ms()

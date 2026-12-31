@@ -4,6 +4,8 @@ const MAX_BASIC_REACH := 310.0
 const VESPER_Q_ART = preload("res://assets/art/vesper_q.png")
 const VESPER_ATK_ART = preload("res://assets/art/vesper_attack.png")
 const LYCAN_ATK_ART = preload("res://assets/art/lycan_attack.png")
+const SACI_VFX_ART = preload("res://assets/art/saci_vfx.png")
+const FRANK_VFX_ART = preload("res://assets/art/frank_vfx.png")
 
 var excluded: Array[RID] = []
 var impact: Callable
@@ -17,6 +19,16 @@ var distance_left: float
 var end := Vector2.ZERO
 var effect_time := 0.0
 var fade_left := 0.09
+
+static func basic_reach(actor: Node, definition: HeroDefinition) -> float:
+	var limit := MAX_BASIC_REACH
+	var scene := actor.get_tree().current_scene
+	if scene and scene.get("rules")!=null and scene.rules.get("tower_range")!=null:
+		limit = float(scene.rules.tower_range)
+	var reach := minf(definition.reach,limit)
+	if actor.has_node("Combat/Skills"):
+		reach += actor.get_node("Combat/Skills").inventory.value("twilight")
+	return reach
 
 func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 		on_hit: Callable, skill: AbilityDefinition = null, piercing := false) -> void:
@@ -34,14 +46,7 @@ func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 	stats = definition
 	distance_left = skill.effective_reach() if skill else stats.reach
 	if not skill:
-		var limit := MAX_BASIC_REACH
-		var scene := get_tree().current_scene
-		if scene and scene.get("rules") != null and scene.rules.get("tower_range") != null:
-			limit = float(scene.rules.tower_range)
-		distance_left = minf(distance_left, limit)
-		# Somente a Mira da Vesper é aplicada depois do teto. A torre valida sua própria defesa.
-		if actor.has_node("Combat/Skills"):
-			distance_left += actor.get_node("Combat/Skills").inventory.value("twilight")
+		distance_left = basic_reach(actor,definition)
 	speed = skill.speed if skill else stats.projectile_speed
 	if speed == 0.0:
 		_advance(distance_left)
@@ -90,9 +95,12 @@ func _draw() -> void:
 			draw_circle(offset,6.0-i,tint)
 		draw_circle(Vector2.ZERO,10,Color(stats.color,0.18))
 	if tornado:
-		for i in 7:
-			var angle := distance_left * 0.05 + i
-			draw_arc(Vector2(0, 24 - i * 8), 6 + i * 4, angle, angle + PI * 1.6, 24, stats.color, 3)
+		var frame := int(effect_time * 1000.0 / 55) % 8
+		var cell := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
+		var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+		draw_set_transform(Vector2.ZERO, direction.angle())
+		draw_texture_rect_region(SACI_VFX_ART, Rect2(-46, -42, 92, 84), region)
+		draw_set_transform(Vector2.ZERO)
 	elif pierces:
 		if stats.kit == HeroDefinition.Kit.VESPER:
 			var frame := int(effect_time * 1000.0 / 65) % 8
@@ -114,6 +122,13 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(VESPER_ATK_ART, Rect2(-32, -16, 42, 32), region)
 			draw_set_transform(Vector2.ZERO)
+		elif stats.kit == HeroDefinition.Kit.SACI:
+			var frame := int(effect_time * 1000.0 / 50) % 8
+			var cell := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
+			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			draw_texture_rect_region(SACI_VFX_ART, Rect2(-34, -20, 48, 40), region)
+			draw_set_transform(Vector2.ZERO)
 		else:
 			draw_line(-direction * 16, Vector2.ZERO, stats.color, 5.0)
 			draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
@@ -124,6 +139,13 @@ func _draw() -> void:
 			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(LYCAN_ATK_ART, Rect2(4, -34, 78, 68), region)
+			draw_set_transform(Vector2.ZERO)
+		elif stats.kit == HeroDefinition.Kit.FRANK:
+			var frame := int(effect_time * 1000.0 / 45) % 8
+			var cell := FRANK_VFX_ART.get_size() / Vector2(4.0, 2.0)
+			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			draw_texture_rect_region(FRANK_VFX_ART, Rect2(4, -38, 86, 76), region)
 			draw_set_transform(Vector2.ZERO)
 		elif stats.kit == HeroDefinition.Kit.JACK:
 			var angle := direction.angle()

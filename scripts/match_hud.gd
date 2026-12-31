@@ -7,6 +7,11 @@ const TEAMS := [Color("59dcff"),Color("ff788f")]
 @onready var progress = w.get_node("Progression")
 @onready var audio = get_node("/root/Sfx")
 @onready var music = get_node("/root/Music")
+var gained := 0
+var gold_time := 0.0
+var attack_duration := 0.0
+var cooldown_totals := [0.0,0.0,0.0]
+var ready_glow := [0.0,0.0,0.0]
 var hp_tail := 1.0
 var time := 0.0
 var level := 0
@@ -36,6 +41,8 @@ func _process(delta: float) -> void:
 	if now>level and level>0:
 		_notice("ULTIMATE LIBERADA" if now==12 else "NÍVEL  %d"%now,UI.GOLD,"coin")
 	elif gold>=0 and balance>gold:
+		gained = (gained if gold_time>0.55 else 0)+balance-gold
+		gold_time = 1.2
 		audio.play("coin")
 	elif gold>=0 and balance<gold:
 		audio.play("buy")
@@ -50,6 +57,17 @@ func _process(delta: float) -> void:
 	level = now
 	life = maxf(0,life-delta)
 	time += delta
+	gold_time = maxf(0,gold_time-delta)
+	var attack: float = s.get_parent().remaining
+	attack_duration = maxf(attack_duration,attack) if attack>0 else 0.0
+	for i in 3:
+		var left: float = s.cooldowns.get(s.slots[i],0.0)
+		ready_glow[i] = maxf(0,ready_glow[i]-delta)
+		if left>0:
+			cooldown_totals[i] = maxf(cooldown_totals[i],left)
+		elif cooldown_totals[i]>0:
+			cooldown_totals[i] = 0.0
+			ready_glow[i] = 0.45
 	hp_tail = maxf(float(s.hp)/s.maximum,move_toward(hp_tail,0,delta*0.55))
 	queue_redraw()
 
@@ -69,15 +87,35 @@ func _skill(i: int,x: float,y: float) -> void:
 	var wait: float = s.cooldowns.get(spell,0.0)
 	var locked := i==2 and level<12
 	var tint: Color = [UI.CYAN,Color("c6a1ff"),UI.GOLD][i]
-	var ready_now: bool = wait<=0 and not locked and s.hp>spell.cost
+	var invalid_floor: bool = i==2 and s.hero.kit==HeroDefinition.Kit.FRANK and not w.online_match and not w.hero.is_on_floor()
+	var ready_now: bool = wait<=0 and not locked and s.hp>s.health_cost(spell) and s.silence<=0 and not invalid_floor
 	var ink := tint if ready_now else Color("afa5c3")
-	draw_rect(Rect2(x,y,148,55),Color("211d36"))
+	var fill := 1.0-wait/maxf(0.001,cooldown_totals[i])
+	var glow: float = 0.0 if music.reduced_motion else ready_glow[i]
+	draw_rect(Rect2(x,y,148,55),Color("19162c"))
+	if not locked:
+		draw_rect(Rect2(x,y,148*fill,55),Color(tint,0.11+0.35*glow))
+		if ready_now:
+			draw_line(Vector2(x,y),Vector2(x+148,y),tint,2)
+		elif wait>0:
+			draw_line(Vector2(x+148*fill,y+1),Vector2(x+148*fill,y+51),Color(tint,0.35),1)
 	draw_rect(Rect2(x,y,148,55),Color(ink,0.48),false,1)
 	if not locked:
-		_bar(x,y+52,148,3,1.0-wait/spell.cooldown,tint)
+		_bar(x,y+52,148,3,fill,tint)
 	var key: String = ["Q · LB","E · RB","ESPAÇO · Y"][i]
 	_text(x+9,y+18,key,ink,12)
-	var state := "Nv. 12" if locked else ("%.1f s"%wait if wait>0 else ("Pronta" if ready_now else "Sem vida"))
+	var state := "Nv. 12" if locked else ("%.1f s"%wait if wait>0 else ("Pronta" if ready_now else "Falta HP"))
+	if not locked and wait<=0:
+		if s.silence>0:
+			state = "Silêncio"
+		elif invalid_floor:
+			state = "No chão"
+		elif not ready_now:
+			state = "Falta HP"
+		else:
+			var active: float = s.ultimate if i==2 else (s.buff if i==1 else 0.0)
+			if active>0:
+				state = "%.1f s"%active
 	_text(x+85,y+18,state,ink,12,55,HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(x+9,y+40,spell.title,UI.PALE if ready_now else ink,15,131)
 
@@ -108,11 +146,16 @@ func _draw() -> void:
 		caption = ("Lua de Sangue  +%d%%   "%roundi(w.rules.blood_moon_bonus*100) if moon else "Lua de Sangue em ")+str(ceili(w.blood_moon_timer))+" s"
 	_text(wide-308,23,caption,Color("ff8d9d") if moon or w.blood_moon_warning else Color("cfc4e6"),14,245,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(0,base),Vector2(wide,base),Color("655078"))
+	draw_circle(Vector2(38,base+33),30,Color(tint,0.12))
+	draw_arc(Vector2(38,base+33),30,-PI/2,-PI/2+TAU*hp,40,tint,2,true)
 	draw_texture_rect(UI.PORTRAITS[s.hero.kit],Rect2(9,base+4,58,58),false)
 	_text(74,base+19,s.hero.hero_name+"   ·   Nv. "+str(level),tint,15,132)
 	_text(207,base+19,"%d / %d"%[s.hp,s.maximum],Color.WHITE,13,94,HORIZONTAL_ALIGNMENT_RIGHT)
 	_bar(74,base+26,227,9,hp_tail,UI.GOLD)
 	draw_rect(Rect2(74,base+26,227*hp,9),tint if hp>0.25 else Color("ff536b"))
+	for mark in range(1,10):
+		var cut := 74+22.7*mark
+		draw_line(Vector2(cut,base+26),Vector2(cut,base+35),Color("08061788"),1)
 	var step: int = progress.rules.xp_step
 	_text(284,23,"XP "+str(progress.xp[team]%step)+"/"+str(step) if level<15 else "XP MÁX",Color("c2b0fd"),13,93)
 	_bar(74,base+39,227,3,1.0 if level==15 else float(progress.xp[team]%step)/step,Color("bd97ff"))
@@ -124,8 +167,14 @@ func _draw() -> void:
 	for i in 3:
 		_skill(i,317+i*154,base+7)
 	var x := wide-362
-	_text(x,base+21,"%d ouro"%gold,UI.GOLD,16,115)
-	_text(x+121,base+21,"F   •   Escolha um talento" if progress.next_choice() else "F   •   Loja na base",UI.CYAN,14)
+	draw_circle(Vector2(x+7,base+15),7,UI.GOLD)
+	draw_circle(Vector2(x+7,base+15),4,Color("a15a27"))
+	_text(x+21,base+21,"%d ouro"%gold,UI.GOLD,16,96)
+	if gold_time>0 and not w.overview:
+		var y := base-12 if music.reduced_motion else base-12-16*(1.2-gold_time)
+		draw_rect(Rect2(x-3,y-17,90,23),Color(UI.INK,minf(0.9,gold_time*3)))
+		_text(x,y,"+%d ouro"%gained,Color(UI.GOLD,minf(1.0,gold_time*3)),13,84,HORIZONTAL_ALIGNMENT_CENTER)
+	_text(x+121,base+21,"G   •   Talento disponível" if progress.next_choice() else "F  Loja   ·   Tab  Builds   ·   G  Talentos",UI.CYAN,13,233)
 	var bag = s.inventory
 	for i in 6:
 		var rect := Rect2(x+i*37,base+27,33,33)
@@ -138,13 +187,47 @@ func _draw() -> void:
 	var combat = s.get_parent()
 	var left: float = combat.remaining
 	_text(x+233,base+45,"Ataque  "+("%.1f s"%left if left>0 else "pronto"),UI.PALE,13,116)
-	_bar(x+233,base+52,108,4,1.0-left/combat.definition.cooldown,tint)
+	_bar(x+233,base+52,108,4,1.0-left/maxf(0.001,attack_duration),tint)
 	if w.finished or w.overview:
 		return
+	if w.respawn<=0:
+		_statuses(base)
 	if life>0 and w.respawn<=0:
 		var a := minf(1,life*3)
 		var y := 125.0 if music.reduced_motion else 125-10*maxf(0,life-1.85)*2
-		draw_rect(Rect2(cx-151,y-22,302,32),Color(UI.INK,0.89*a))
+		draw_rect(Rect2(cx-151,y-22,302,32),Color(UI.INK,0.95*a))
+		draw_line(Vector2(cx-151,y+10),Vector2(cx+151,y+10),Color(banner_color,0.65*a),2)
+		for side in [-1,1]:
+			var point := Vector2(cx+side*151,y-6)
+			draw_colored_polygon(PackedVector2Array([point+Vector2.UP*16,point+Vector2(side*12,0),point+Vector2.DOWN*16]),Color(banner_color,a))
 		_text(cx-145,y,banner,Color(banner_color,a),15,290,HORIZONTAL_ALIGNMENT_CENTER)
 	if w.recall>0:
 		_bar(cx-100,base-28,200,6,w.recall/w.rules.recall_seconds,UI.CYAN)
+
+func _statuses(base: float) -> void:
+	var effects := []
+	var hero = w.hero
+	if hero.get("stun")!=null and hero.stun>0:
+		effects.append(["Atordoado",hero.stun,TEAMS[1]])
+	if hero.rooted>0:
+		effects.append(["Imóvel",hero.rooted,TEAMS[1]])
+	if hero.get("snare")!=null and hero.snare>0:
+		effects.append(["Preso",hero.snare,TEAMS[1]])
+	if s.silence>0:
+		effects.append(["Silêncio",s.silence,TEAMS[1]])
+	if s.slow_time>0:
+		effects.append(["Lentidão",s.slow_time,TEAMS[1]])
+	if s.shield>0 and s.shield_time>0:
+		effects.append(["Escudo +%d"%s.shield,s.shield_time,UI.CYAN])
+	if s.ultimate>0:
+		effects.append([s.hero.ultimate.title,s.ultimate,UI.GOLD])
+	if s.buff>0 and s.hero.kit!=HeroDefinition.Kit.FRANK:
+		effects.append([s.hero.skill_b.title,s.buff,UI.CYAN])
+	for i in mini(4,effects.size()):
+		var effect: Array = effects[i]
+		var x := 12+i*163
+		var y := base-35.0 if w.recall<=0 else base-60.0
+		draw_rect(Rect2(x,y,156,27),Color("110d21ea"))
+		draw_rect(Rect2(x,y,3,27),effect[2])
+		_text(x+9,y+18,effect[0],effect[2],13,100)
+		_text(x+106,y+18,"%.1fs"%effect[1],Color.WHITE,12,43,HORIZONTAL_ALIGNMENT_RIGHT)

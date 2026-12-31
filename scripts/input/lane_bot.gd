@@ -45,6 +45,7 @@ func _valid(w,p,u) -> bool:
 func _pick(w,p) -> Node2D:
 	var best: Node2D
 	var score := INF
+	var melee: bool = p.get_node("Combat").definition.projectile_speed<=0
 	for u in w.fighters+w.units:
 		var d: float = p.position.distance_to(u.position)
 		if d>475 or not _valid(w,p,u):
@@ -52,6 +53,8 @@ func _pick(w,p) -> Node2D:
 		var value := d
 		if w.is_fighter(u):
 			value -= 65 if u.hp*3<u.max_hp else 20
+			if melee and d<280:
+				value -= 65
 		elif u.kind==w.Kind.CORE:
 			value -= 360
 		elif u.kind==w.Kind.TOWER:
@@ -127,6 +130,7 @@ func _strategy(w,p) -> void:
 
 func think(w,p,delta: float) -> InputFrame:
 	var f := InputFrame.new()
+	f.jump_held = p.lift_top != INF
 	if not p.can_act():
 		return f
 	reaction -= delta
@@ -150,6 +154,7 @@ func think(w,p,delta: float) -> InputFrame:
 				f.move_x = signf(dx)
 			elif p.is_on_floor():
 				f.jump = p.position.y>w.MIDDLE
+				f.jump_held = f.jump
 				f.down = not f.jump
 			return f
 		if home_x>820:
@@ -158,19 +163,42 @@ func think(w,p,delta: float) -> InputFrame:
 	if _valid(w,p,target):
 		var offset: Vector2 = target.position-p.position
 		var combat = p.get_node("Combat")
-		var reach: float = minf(combat.definition.reach,w.rules.tower_range)
+		var reach: float = combat.definition.reach
+		var ranged: bool = combat.definition.projectile_speed>0
+		var structure: bool = not w.is_fighter(target) and target.is_structure()
 		f.aim = offset.normalized()
 		f.attack = offset.length()<=reach or (target.has_method("is_structure") and target.is_structure() and offset.length()<=reach+48)
-		var stop := minf(210,reach*0.66)
+		var stop: float = reach * (w.ranged_spacing if ranged else w.melee_spacing)
 		if not w.is_fighter(target) and target.kind==w.Kind.TOWER:
-			stop = minf(stop,target.reach*0.75)
+			stop = minf(stop,target.reach*0.85)
+			f.attack = f.attack and w.tower_covers(target,p.position)
 			if target.hp>target.max_hp*0.25 and p.hp<p.max_hp*0.5 and not w.tower_covers(target,p.position):
 				# Aguarde a onda aliada antes de entrar ferido no alcance da torre.
 				var cover = w.find_target(target)
 				if not cover or w.is_fighter(cover):
 					return f
-		if absf(offset.x)>stop or (not f.attack and absf(offset.x)>12):
-			f.move_x = signf(offset.x)
+		var dx := absf(offset.x)
+		var toward := signf(offset.x) if dx>1 else forward
+		if ranged and not structure and f.attack:
+			# Faixa neutra evita trocas constantes de direção entre disparos.
+			var distance := offset.length()
+			if distance<stop-reach*0.12:
+				f.move_x = -toward
+			elif distance>stop+reach*0.08:
+				f.move_x = toward
+		elif dx>stop or (not f.attack and dx>12):
+			f.move_x = toward
+		if f.move_x!=0 and not structure and not defending:
+			# Evita entrar sozinho no alcance de uma torre ao perseguir um herói.
+			var next := Vector2(p.position.x+f.move_x*60,p.position.y)
+			for tower in w.units:
+				if tower.kind!=w.Kind.TOWER or tower.team==team or tower.hp<=0:
+					continue
+				if w.tower_covers(tower,next) and not w.tower_covers(tower,p.position):
+					var cover = w.find_target(tower)
+					if not cover or w.is_fighter(cover):
+						f.move_x = 0
+						break
 		if cast_delay<=0 and offset.length()<=minf(420,reach+85) and w.is_fighter(target):
 			var s = combat.get_node("Skills")
 			for j in 3:
@@ -203,6 +231,7 @@ func think(w,p,delta: float) -> InputFrame:
 			f.move_x = signf(dx)
 		elif p.is_on_floor():
 			f.jump = p.position.y>y
+			f.jump_held = f.jump
 			f.down = not f.jump
 	else:
 		f.move_x = 1 if team==0 else -1

@@ -38,6 +38,26 @@ func run() -> void:
 		unit.set_physics_process(false)
 		if unit.team == 1 and unit.kind == world.Kind.TOWER and unit.outer and unit.lane == 1:
 			tower = unit
+	var camera := hero.get_node("Camera2D") as Camera2D
+	await place(1500,696)
+	await frames(60)
+	var start_y: float = hero.position.y
+	await jump()
+	while hero.velocity.y<0:
+		await physics_frame
+	var height: float = start_y-hero.position.y
+	var g: float = hero.profile.gravity
+	var original := pow(hero.profile.jump_speed+g/120.0,2)/(2*g)
+	check(absf(height-original*0.25)<1,"salto físico reduzido para 25%")
+	check(absf(camera.global_position.y-hero.position.y)<1,"câmera original")
+	await frames(90)
+	check(absf(camera.global_position.y-hero.position.y)<1,"câmera volta ao piso")
+	await place(755,1156)
+	await jump()
+	while hero.velocity.y<0:
+		await physics_frame
+	check(absf(1156-hero.position.y-126)<2,"toque na passagem também reduz 75%")
+	await frames(60)
 	for x in world.PASSAGES:
 		await place(x,696)
 		for key in [KEY_S,KEY_DOWN,KEY_S,KEY_DOWN]:
@@ -54,16 +74,29 @@ func run() -> void:
 				break
 		check(absf(hero.position.y-1596)<1,"descida " + str(x))
 		for step in 4:
-			await jump()
+			Input.action_press("jump")
 			await frames(96)
+			Input.action_release("jump")
+			await frames(3)
 			if hero.position.y < 697:
 				break
 		check(absf(hero.position.y-696)<1,"subida " + str(x))
-	for x in world.BRIDGES + [395,2949]:
+	for x in world.BRIDGES:
+		await place(x,696)
+		await jump(true)
+		await frames(55)
+		check(hero.position.y>950,"descida pela ponte "+str(x))
+		await place(x,1596)
+		Input.action_press("jump")
+		await frames(96)
+		Input.action_release("jump")
+		await frames(3)
+		check(hero.is_on_floor() and hero.position.y<1400,"subida pela ponte "+str(x))
+	for x in [395,2949]:
 		await place(x,696)
 		await jump(true)
 		await frames(35)
-		check(absf(hero.position.y-696)<1,"ponte ou base sólida "+str(x))
+		check(absf(hero.position.y-696)<1,"base sólida "+str(x))
 	await place(1672,696)
 	await jump(true)
 	await frames(35)

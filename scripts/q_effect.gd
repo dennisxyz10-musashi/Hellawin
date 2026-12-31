@@ -25,6 +25,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var t := age / 0.48
 	var tint := Color(profile.color, 1.0 - t)
+	if get_node("/root/Music").reduced_motion:
+		draw_arc(Vector2.ZERO,30,direction.angle()-0.7,direction.angle()+0.7,20,tint,2,true)
+		return
 	match profile.kit:
 		HeroDefinition.Kit.FRANK:
 			var r := profile.skill_a.reach
@@ -38,5 +41,15 @@ func _draw() -> void:
 			for i in [-1, 0, 1]:
 				var shift: Vector2 = direction.orthogonal() * (i * 13)
 				draw_line(shift - direction * 25, trail + shift + direction * 25, tint, 6)
+		HeroDefinition.Kit.PHANTOM:
+			for i in 3:
+				var radius := 10.0+fposmod(t+i/3.0,1.0)*31
+				draw_arc(direction*18,radius,t*TAU+i*2,t*TAU+i*2+PI,26,tint,2,true)
+		HeroDefinition.Kit.ANKH:
+			var p := direction*32
+			for side in [-1,1]:
+				var a: float = direction.angle()+side*(0.2+t*PI)
+				draw_arc(p,20+12*t,a,a+2.4,24,tint,3,true)
+				draw_circle(p+Vector2.from_angle(a)*(20+12*t),3,Color(Color.WHITE,tint.a))
 		_:
 			draw_arc(direction * 25, 12 + t * 38, 0, TAU, 32, tint, 4)

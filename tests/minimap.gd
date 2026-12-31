@@ -63,6 +63,15 @@ func run() -> void:
 	await physics_frame
 	mini = bot.get_node("Display/Minimap")
 	check(mini.visible_markers().filter(func(m): return m.kind==Minimap.HERO).size()==5,"cinco bots no minimapa")
+	var slots := []
+	var kits := {}
+	for marker in mini.visible_markers():
+		if marker.kind in [Minimap.HERO,Minimap.SELF]:
+			kits[marker.kit] = true
+			var slot := mini._face_slot(Vector2(15,80),slots)
+			check(not slots.has(slot),"retrato separado na base")
+			slots.append(slot)
+	check(kits.size()==6,"seis faces diferentes no 3v3")
 	var foe = bot.fighters[1]
 	foe.position = Vector2(1240,696)
 	check(not mini.visible_markers().any(func(m): return m.kind==Minimap.HERO and m.pos==mini.map_to_mini(foe.position)),"inimigo some ao entrar na névoa")

@@ -129,7 +129,7 @@ func run() -> void:
 	await frames(6)
 	check(world.elapsed==duration and duration>world.opened_at and world.opened_at>0,"duração e abertura de rota")
 	check(world.deaths==1 and world.jungle_kills==1,"mortes e neutros")
-	check(world.get_node("Display/Result").text.contains("Vitória!"),"resumo final")
+	check(world.get_node("Display/Summary/MatchSummary").title=="VITÓRIA","resumo final")
 	change_scene_to_file("res://scenes/maps/neon_graveyard.tscn")
 	await frames(8)
 	world = current_scene
@@ -138,5 +138,5 @@ func run() -> void:
 		find_unit(Kind.TOWER,0,0,outer).take_damage(9999,false)
 	find_unit(Kind.CORE,0,-1).take_damage(99999,false)
 	await frames(5)
-	check(world.finished and world.winner==1 and world.get_node("Display/Result").text.contains("Derrota"),"derrota e placar")
+	check(world.finished and world.winner==1 and world.get_node("Display/Summary/MatchSummary").title=="DERROTA","derrota e placar")
 	quit(int(failed))

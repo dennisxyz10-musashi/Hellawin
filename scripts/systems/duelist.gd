@@ -64,11 +64,13 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 				if not active or hp<=0:
 					return
 	if pull_time > 0:
+		jump_pending = 0.0
 		pull_time -= delta
 		velocity = (goal-position).limit_length(pull_speed*delta)/delta
 		move_and_slide()
 		return
 	if stun > 0:
+		jump_pending = 0.0
 		velocity.x = 0
 		if not dash.is_zero_approx():
 			$Combat/Skills._end_rush()

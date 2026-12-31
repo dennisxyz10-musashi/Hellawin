@@ -21,7 +21,16 @@ func _ready() -> void:
 	add_child(mini)
 	mini.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT,Control.PRESET_MODE_KEEP_SIZE)
 	mini.position -= Vector2(14,80)
+	var board := preload("res://scripts/build_board.gd").new()
+	board.world = world
+	board.name = "BuildBoard"
+	add_child(board)
 	skills.feedback.connect(_notice)
+	var talent_ui = preload("res://scripts/talent_menu.gd").new()
+	talent_ui.name = "TalentMenu"
+	talent_ui.world = world
+	talent_ui.progress = world.get_node("Progression")
+	world.add_child.call_deferred(talent_ui)
 	var frame := StyleBoxFlat.new()
 	frame.bg_color = Color("100e22f8")
 	frame.border_color = Color("a87748")
@@ -56,10 +65,10 @@ func _process(delta: float) -> void:
 			progress.rules.neutral_xp,progress.rules.neutral_gold,world.rules.neutral_return]
 	var zone: int = world.zone_at(world.hero.position)
 	if zone >= 0:
-		$Hint.text = "Ponte na névoa   •   Oculto para quem está fora   •   Piso sólido"
+		$Hint.text = "Ponte na névoa   •   Visão restrita   •   "+("S / ↓ para descer" if world.hero.position.y<1100 else "Segure W / ↑ para subir")
 	for x in world.PASSAGES:
 		if absf(world.hero.position.x - x) < 76:
-			$Hint.text = "Passagem   •   W / ↑ para subir     •     S / ↓ para descer"
+			$Hint.text = "Passagem   •   Segure W / ↑ para subir     •     S / ↓ para descer"
 	if timer > 0:
 		$Hint.text = message
 	if world.at_base():
@@ -71,7 +80,29 @@ func _process(delta: float) -> void:
 		$Result.text = "Retorno à base em %d" % ceili(world.respawn)
 	if world.finished:
 		if not $Summary.visible:
-			$Summary/Heading.text = "NEON GRAVEYARD     /     "+("VITÓRIA" if world.winner==team else "DERROTA")
+			$Summary/Heading.hide()
+			if DisplayServer.get_name()!="headless" and not get_tree().has_meta("playtest"):
+				var logbook := preload("res://scripts/systems/match_telemetry.gd")
+				if not logbook.save_record(logbook.capture(world)):
+					push_warning("Não foi possível gravar o histórico da partida.")
+			$Summary.offset_top = -190
+			$Summary.offset_bottom = 190
+			$Summary/Actions.offset_top = 317
+			var shade := ColorRect.new()
+			shade.color = Color("070419b8")
+			shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(shade)
+			shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			move_child(shade,$Summary.get_index())
+			var card := preload("res://scripts/match_summary.gd").new()
+			card.name = "MatchSummary"
+			card.setup(world,skills,_clock)
+			$Summary.add_child(card)
+			$Result.hide()
+			$Boss.hide()
+			$CombatHUD.hide()
+			$Bottom.hide()
+			$Hint.hide()
 			if not get_node("/root/Music").reduced_motion:
 				preload("res://scripts/interface_style.gd").enter($Summary)
 			$Summary.show()
@@ -80,23 +111,14 @@ func _process(delta: float) -> void:
 				for i in 2:
 					var action := Button.new()
 					action.text = ["Jogar novamente  ·  R / Start","Menu inicial"][i]
-					action.position = Vector2(147+i*290,230)
+					action.position = Vector2(147+i*290,309)
 					action.size = Vector2(276,44)
 					action.pressed.connect(get_node("/root/SessionMenu")._select.bind(["Reiniciar","Menu inicial"][i]),CONNECT_DEFERRED)
 					$Summary.add_child(action)
-			$Result.anchor_top = 0.5
-			$Result.offset_top = -69
-			$Result.add_theme_font_size_override("font_size",23)
-			$Result.add_theme_constant_override("outline_size",1)
-			$Result.add_theme_constant_override("line_spacing",14)
-			$Summary/Heading.modulate = Color("6cecff") if world.winner == team else Color("ff8998")
+					if i==0:
+						preload("res://scripts/interface_style.gd").accent(action)
+						action.grab_focus()
 		$Hint.text = "Partida encerrada"
-		var breach := _clock(world.opened_at) if world.opened_at >= 0 else "—"
-		$Result.text = "%s    •    %s    •    Nível %d\n" % [
-			"Vitória!" if world.winner == team else "Derrota",_clock(world.elapsed),progress.level()]
-		$Result.text += "Torres derrubadas   %d / 4     •     Primeira rota aberta   %s\n" % [4-world.towers(1-team),breach]
-		$Result.text += "Últimos golpes   %d tropas   /   %d neutros     •     Mortes   %d" % [
-			world.last_hits,world.jungle_kills,world.deaths]
 		if world.online_match:
 			$Hint.text = "Partida encerrada • Voltando à sala"
 		elif Input.is_action_just_pressed("restart_map"):

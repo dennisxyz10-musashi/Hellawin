@@ -1,5 +1,24 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.20 experimental
+
+- 3v3 com 7.200 de vida por torre e 24.750 por base. Seis simulações documentadas no guia de testes.
+- Tab compara equipamentos e talentos das equipes em tempo real. G abre talentos. Em rede o anfitrião valida as escolhas sem pausar a sala.
+- Seleção com descrições das habilidades dos nove heróis. Nova mira, indicador de alcance do ataque básico, custo de vida efetivo, efeitos de impacto, avisos de controle, ouro e recargas. Salto aceita o toque até 100 ms antes de pousar.
+- Resumo com retrato, inventário e estatísticas. Histórico local das 50 partidas mais recentes de Neon Graveyard.
+
+## 31/12/2026 — v0.0.19 experimental
+
+- Salto físico 75% mais baixo em Neon Graveyard. Câmera original restaurada. Toque para pular, segure W, ↑ ou A do controle nas passagens para subir. S ou ↓ permite descer nas pontes e passagens. Bases sólidas.
+- Bots de ataque à distância recuam atirando, mantêm espaço e avançam com o alvo. Lutadores corpo a corpo priorizam heróis próximos e pressionam dentro do alcance. Ambos evitam perseguir inimigos sob uma torre sem cobertura.
+- Retratos no minimapa com contorno da equipe e destaque dourado local. A visão compartilhada continua respeitando a névoa.
+
+## 31/12/2026 — v0.0.18 experimental
+
+- A câmera acompanha 25% da altura do salto em Neon Graveyard, limitada a 215 px de distância vertical do herói. A física não mudou.
+- A sala privada prepara texturas em paralelo, mostra o progresso e bloqueia cliques repetidos. F3 calcula FPS com os quadros recentes e reinicia a medição ao mudar de rodada.
+- O teste de duelo agora passa pelo menu e mede a abertura e os primeiros comandos de cada rodada separadamente.
+
 ## 31/12/2026 — v0.0.17 experimental
 
 - Menu animado de Neon Graveyard, controles e opções antes da partida. Música inicial a 30%, com preferência salva respeitada. Nova opção de reduzir movimento e flashes.

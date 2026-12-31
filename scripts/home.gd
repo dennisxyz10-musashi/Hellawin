@@ -19,6 +19,13 @@ var entries: Array[Button] = []
 var title_font := FontVariation.new()
 var hint := Label.new()
 var menu := Control.new()
+var loading: Array[String] = []
+var textures: Array[Resource] = []
+var total := 0
+var pending := ""
+var history_button := Button.new()
+var history := preload("res://scripts/match_history.gd").new()
+var settings := Button.new()
 var music
 
 func _ready() -> void:
@@ -57,18 +64,25 @@ func _ready() -> void:
 	hint.size = Vector2(395,55)
 	hint.modulate = Color("d6cee9")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var settings := Button.new()
 	settings.text = "Controles e opções"
 	settings.pressed.connect(func(): get_node("/root/SessionMenu").open_options())
 	settings.position = Vector2(0,565)
 	settings.size = Vector2(210,40)
 	menu.add_child(settings)
+	history_button.text = "Histórico"
+	history_button.position = Vector2(218,565)
+	history_button.size = Vector2(105,40)
+	menu.add_child(history_button)
+	add_child(history)
+	history_button.pressed.connect(history.open)
 	entries[0].grab_focus()
 	_highlight(0)
 	if not music.reduced_motion:
 		UI.enter(menu)
 
 func _highlight(index: int) -> void:
+	if pending != "":
+		return
 	row = index
 	hint.text = MODES[ORDER[index]][1]
 	for i in entries.size():
@@ -80,10 +94,52 @@ func _highlight(index: int) -> void:
 		entries[i].get_child(0).modulate = UI.GOLD if i==index else UI.CYAN
 
 func _play(path: String) -> void:
+	if pending != "":
+		return
 	get_node("/root/Sfx").play("buy")
-	get_tree().change_scene_to_file(path)
+	# Aquece as texturas em paralelo. Scripts e cenas ficam na thread principal.
+	var art := "res://assets/art/"
+	if path == MODES[4][2]:
+		for file in ResourceLoader.list_directory(art):
+			if file.get_extension() not in ["png","jpg"] or ResourceLoader.has_cached(art+file):
+				continue
+			if ResourceLoader.load_threaded_request(art+file,"Texture2D")==OK:
+				loading.append(art+file)
+	total = loading.size()
+	pending = path
+	for button in entries:
+		button.disabled = true
+	settings.disabled = true
+	history_button.disabled = true
+	hint.text = "Preparando " + MODES[ORDER[row]][0] + "…"
+
+func _check_loading() -> void:
+	for i in range(loading.size()-1,-1,-1):
+		var status := ResourceLoader.load_threaded_get_status(loading[i])
+		if status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			continue
+		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			textures.append(ResourceLoader.load_threaded_get(loading[i]))
+		loading.remove_at(i)
+	if not loading.is_empty():
+		hint.text = "Preparando %s…  %d%%" % [MODES[ORDER[row]][0],int(100.0*(total-loading.size())/total)]
+		return
+	var path := pending
+	pending = ""
+	if get_tree().change_scene_to_file(path)==OK:
+		return
+	textures.clear()
+	for button in entries:
+		button.disabled = false
+	settings.disabled = false
+	history_button.disabled = false
+	entries[row].grab_focus()
+	hint.text = "Falha ao abrir o modo. Selecione para tentar de novo."
 
 func _process(delta: float) -> void:
+	if pending != "":
+		_check_loading()
+		return
 	menu.position.y = (size.y-648)*0.5
 	if not music.reduced_motion:
 		elapsed += delta

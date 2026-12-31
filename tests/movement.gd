@@ -37,6 +37,18 @@ func run() -> void:
 	hero = arena.get_node("Hero")
 	await frames(10)
 	check(hero.is_on_floor() and absf(hero.position.y - 506) < 1, "chão")
+	var initial := hero.position
+	hero.position.y -= 20
+	hero.velocity.y = 320
+	await frames(2)
+	send("jump", false, true)
+	await frames(1)
+	send("jump", false, false)
+	await frames(5)
+	check(hero.velocity.y<0 and not hero.is_on_floor(),"salto solicitado antes de pousar")
+	hero.position = initial
+	hero.velocity = Vector2.ZERO
+	await frames(4)
 	send("jump", false, true, KEY_SPACE)
 	check(Input.is_action_pressed("ultimate") and not Input.is_action_pressed("jump"), "Espaço reservado")
 	send("jump", false, false, KEY_SPACE)
