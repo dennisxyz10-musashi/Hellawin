@@ -35,5 +35,10 @@ Guia prático para validar as pendências humanas e de hardware em [TAREFAS.md](
 - **Passos:**
   1. PC 1 abre sala privada (`Host`), PC 2 entra pelo IP local do PC 1 (`Join`).
   2. Testar reserva de herói sem repetição e confirmação de prontidão sincronizada.
-  3. Iniciar duelo/partida e observar latência percebida, sincronismo de projéteis/efeitos e visibilidade na névoa (`VIS-01`).
-  4. Desconectar brevemente o PC 2 e reconectar para validar restauração de estado.
+  3. Use a mesma versão de `Hellawin-Rede.exe` nos dois computadores. No duelo, pressione F3 e anote o número da rodada e o ping de cada lado após alguns segundos. Compare o início e fim do Q de Lycan e a posição da fenda de Phantom.
+  4. Durante o combate, pressione Esc no convidado. Ambos devem voltar à mesma sala, com heróis reservados e sem prontidão. Confirme novamente. Repita com Esc no anfitrião.
+  5. Termine duas partidas alternando o vencedor. Confira a vida final, o placar e o retorno automático à sala após quatro segundos. Cada nova rodada começa com vida cheia.
+  6. Durante o duelo, interrompa a conexão do convidado mantendo os dois jogos abertos. Quando o anfitrião mostrar a contagem, confira que a vida, os personagens, as recargas e as habilidades em curso ficam pausados.
+  7. Restabeleça a conexão antes do fim da contagem de 30 s. Aguarde a reconexão automática sem fechar a sala. Confira o número da rodada no F3, a vida e as recargas. Ande e ataque com o convidado. Confirme que nenhum golpe é contado duas vezes.
+  8. Compare a direção da investida de Lycan, a lança de Vesper, a onda de Frank, as bombas e as minas de Jack nas duas telas. Observe se o desenho desaparece ao terminar o efeito.
+  9. Em outra rodada, deixe o prazo terminar. O anfitrião deve voltar à sala com a vaga livre. Esc durante a partida é saída voluntária e encerra a rodada sem reconexão.

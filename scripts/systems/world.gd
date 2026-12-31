@@ -220,7 +220,7 @@ func _block(body: PhysicsBody2D, point: Vector2, size: Vector2, color: Color) ->
 
 func _platform(point: Vector2, size: Vector2, one_way := false) -> void:
 	var body := StaticBody2D.new()
-	_block(body, point, size, Color("29798e") if one_way else Color("423757"))
+	_block(body, point, size, Color.TRANSPARENT)
 	if one_way:
 		body.get_child(0).one_way_collision = true
 		body.add_to_group("one_way")

@@ -18,6 +18,9 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [ ] M04 · Arte, áudio e desempenho
   - [x] M04-03 · Encerramento do teste gráfico com liberação do áudio.
 - [ ] M05 · Duelo local em rede implementado. Falta validar em PCs distintos e expandir para 3v3
+  - [x] M05-12 · Reconexão do convidado e restauração dos efeitos do duelo privado em testes locais.
+  - [x] M05-11 · Retorno à sala durante o duelo, ping no F3 e validação com duas instâncias no mesmo computador.
+  - [x] M05-10 · Duas rodadas pela mesma conexão local em tests/lobby_pair.gd.
 - [ ] M06 · Balanceamento, segundo mapa e Steam Deck
 - [ ] M10 · Validação comercial e lançamento
 

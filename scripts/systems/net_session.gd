@@ -48,15 +48,20 @@ func close() -> void:
 
 @rpc("any_peer", "reliable")
 func request_join(token: String, hero: int) -> void:
-	if in_match or not multiplayer.is_server() or token.length()!=64:
+	if not multiplayer.is_server() or token.length()!=64:
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if peer_to_token.has(sender):
+		return
+	# Durante o duelo só o titular da vaga desconectada pode entrar.
+	if in_match and not players.has(token):
 		return
 	if players.has(token):
 		if players[token].connected:
 			return
 		reconnect(sender,token)
+		if in_match:
+			players[token].ready = true
 	else:
 		if hero<0 or hero>=HERO_COUNT or is_hero_taken(hero):
 			for i in HERO_COUNT:
@@ -82,7 +87,9 @@ func broadcast_lobby() -> void:
 		for player in players.values():
 			if player.connected:
 				roster[str(player.peer_id)] = player.duplicate()
-		sync_lobby.rpc(roster)
+		for id in peer_to_token:
+			if id != 1:
+				sync_lobby.rpc_id(id,roster)
 	lobby_updated.emit()
 
 @rpc("authority", "call_remote", "reliable")

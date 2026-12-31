@@ -27,6 +27,7 @@ var prev_buff := 0.0
 var prev_ult := 0.0
 var attack_anim := 0.0
 var cast_anim := 0.0
+var last_aim_x := 1.0
 
 func _ready() -> void:
 	if combat:
@@ -60,8 +61,12 @@ func _process(delta: float) -> void:
 	if not combat:
 		return
 	phase += delta * (13.0 if absf(actor.velocity.x)>10 else 3.0)
-	if absf(combat.aim.x) > 0.1:
-		scale.x = signf(combat.aim.x)
+	if attack_anim > 0.0 or cast_anim > 0.0 or absf(combat.aim.x - last_aim_x) > 0.05:
+		if absf(combat.aim.x) > 0.1:
+			scale.x = signf(combat.aim.x)
+		last_aim_x = combat.aim.x
+	elif absf(actor.velocity.x) > 10.0:
+		scale.x = signf(actor.velocity.x)
 	hit = maxf(0,hit-delta)
 	if was_air and _grounded():
 		landing = 0.12
@@ -93,6 +98,8 @@ func _draw() -> void:
 	if not combat:
 		return
 	var kit: int = combat.definition.kit
+	if kit == Kit.LYCAN and (not actor.dash.is_zero_approx() or (skills and skills.rushing > 0.0)):
+		return
 	if SPRITES.has(kit):
 		var cfg: Array = SPRITES[kit]
 		var sheet: Texture2D = cfg[0]

@@ -86,7 +86,7 @@ func _input(event: InputEvent) -> void:
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
 		return
 	if scene.name=="PrivateLobby" and scene.duel:
-		scene._on_back()
+		scene.leave_round()
 		get_viewport().set_input_as_handled()
 		return
 	if overlay.visible:
@@ -108,6 +108,10 @@ func _process(_delta: float) -> void:
 	diagnostics.text = "%d FPS    •    Física %.2f ms    •    %d nós" % [
 		Engine.get_frames_per_second(),Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000,
 		get_tree().get_node_count()]
+	if scene and scene.name == "PrivateLobby" and scene.duel:
+		var latency: int = scene.duel.ping_ms()
+		diagnostics.text += "    •    Rodada %d    •    Ping %s" % [
+			scene.round_id, ("%d ms" % latency) if latency >= 0 else "…"]
 	if scene and scene.name == "NeonGraveyard":
 		diagnostics.text += "    •    %d unidades    •    %d moedas    •    %s" % [
 			scene.units.size(),scene.progress.drops.size(),str(scene.hero.position.round())]

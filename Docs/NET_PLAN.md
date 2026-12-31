@@ -2,11 +2,17 @@
 
 Documento de planejamento (**EXPERIMENTAL** / pré-implementação) para a etapa **M05 — Partidas privadas online**, sem introdução de servidores, APIs ou dependências pagas nesta fase. Referências: [GDD](GDD.md), [Decisões](DECISIONS.md) e [Tarefas](TAREFAS.md).
 
-## O que funciona na v0.0.10
+## Teste de rede da v0.0.12
 
 Em uma rede local de confiança, um jogador abre Sala privada e escolhe Criar sala. O outro informa o IP local desse computador, mantém a mesma porta e escolhe Entrar. Para duas instâncias no mesmo PC, use 127.0.0.1. Após as duas confirmações, o anfitrião inicia o duelo. O resultado volta à sala. Esc durante o duelo sai da partida.
 
-O anfitrião simula a arena 1×1 e o convidado envia comandos. A sala guarda a escolha após reconexão com o mesmo cliente ainda aberto. Desconexão durante o duelo encerra a rodada. O teste lobby_pair.gd usa duas instâncias com SceneMultiplayer e ENet em loopback no mesmo processo. Falta validar dois PCs, latência, reconexão em jogo, grupos maiores e Neon Graveyard em rede. Os efeitos exibidos no convidado são simplificados. Não há autenticação de contas, serviço de descoberta nem infraestrutura pública. As seções seguintes descrevem o plano futuro.
+O anfitrião simula a arena 1×1 e o convidado envia comandos. Ao detectar a perda do convidado, o anfitrião pausa a arena. O prazo padrão de 30 s pode ser ajustado em Recovery Seconds na cena PrivateLobby. O convidado deve manter o jogo e a sala abertos para preservar sua identificação temporária. A primeira tentativa automática ocorre após um segundo. As seguintes usam o mesmo endereço e porta.
+
+A vaga permanece reservada à sessão original. O anfitrião reenvia os dois personagens, a rodada, as recargas e os efeitos em curso. A simulação continua quando chega o primeiro comando válido da nova conexão. Se o prazo vencer ou o anfitrião cancelar, a rodada termina. Fechar a sala do anfitrião perde o estado em memória.
+
+Os efeitos do convidado usam os mesmos desenhos do anfitrião, com simulação local desativada. Cada atualização substitui o conjunto visível, incluindo projéteis, ondas, bombas, números de dano e efeitos de Q. O resultado final usa entrega confiável. Perdas de pacotes podem omitir quadros intermediários.
+
+Os testes locais cobrem duas instâncias ENet no mesmo processo e duas instâncias independentes no mesmo PC. Ainda faltam dois computadores físicos, grupos maiores e Neon Graveyard em rede. As seções seguintes descrevem o plano futuro.
 
 ## 1. Escopo da fase M05
 

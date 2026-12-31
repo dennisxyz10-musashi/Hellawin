@@ -17,10 +17,22 @@ var is_ready := false
 var root_box := VBoxContainer.new()
 var start := Button.new()
 var duel
+# O endereço de rede continua válido enquanto houver uma sala, mesmo sem arena.
+var match_link := preload("res://scripts/systems/private_duel.gd").new()
+var round_id := 0
+@export_range(5,120,1,"suffix:s") var recovery_seconds := 30
+var retry_left := 0.0
+var retry_delay := 0.0
+var retry_attempt := false
+var last_host := ""
+var last_port := 0
 
 func _ready() -> void:
 	session.name = "Session"
 	add_child(session)
+	match_link.name = "Match"
+	add_child(match_link)
+	match_link.completed.connect(_return_room)
 	multiplayer.connected_to_server.connect(_connected)
 	multiplayer.connection_failed.connect(_lost)
 	multiplayer.server_disconnected.connect(_lost)
@@ -94,6 +106,7 @@ func _port() -> int:
 	return clampi(int(port_input.text), 1024, 65535)
 
 func _on_host() -> void:
+	retry_left = 0
 	var err := session.host(_port(),bind_address)
 	if err != OK:
 		status_label.text = "Falha ao abrir porta %d (erro %d)." % [_port(), err]
@@ -104,13 +117,18 @@ func _on_host() -> void:
 	status_label.text = "Sala aberta na porta %d. Aguardando jogadores..." % _port()
 	session.broadcast_lobby()
 
-func _on_join() -> void:
-	var err := session.join(address_input.text.strip_edges(), _port())
+func _on_join(automatic := false) -> void:
+	if not automatic:
+		retry_left = 0
+		last_host = address_input.text.strip_edges()
+		last_port = _port()
+	retry_attempt = automatic
+	var err := session.join(last_host, last_port)
 	if err != OK:
-		status_label.text = "Falha ao conectar em %s:%d (erro %d)." % [address_input.text, _port(), err]
+		status_label.text = "Falha ao conectar em %s:%d (erro %d)." % [last_host, last_port, err]
 		return
 	local_token = ""
-	status_label.text = "Conectando a %s:%d..." % [address_input.text, _port()]
+	status_label.text = "Conectando a %s:%d..." % [last_host, last_port]
 	_refresh()
 
 func _connected() -> void:
@@ -119,12 +137,36 @@ func _connected() -> void:
 	status_label.text = "Conectado. Aguardando confirmação da sala."
 
 func _lost() -> void:
+	if duel and not duel.arena.over:
+		retry_left = recovery_seconds
+	retry_delay = 1.0
+	retry_attempt = false
 	_clear_match()
 	session.close()
 	local_token = ""
 	is_ready = false
 	status_label.text = "Sem conexão. Use Entrar para tentar novamente."
 	_refresh()
+
+func _process(delta: float) -> void:
+	if retry_left > 0:
+		retry_left = maxf(0,retry_left-delta)
+		retry_delay -= delta
+		if retry_left <= 0:
+			if retry_attempt:
+				session.close()
+			status_label.text = "Reconexão esgotada. Use Entrar para tentar novamente."
+		elif retry_delay <= 0:
+			retry_delay = 4.0
+			_on_join(true)
+		else:
+			status_label.text = "Conexão interrompida. Reconectando… %d s" % ceili(retry_left)
+	if duel and duel.waiting and multiplayer.is_server():
+		duel.time_left -= delta
+		duel.arena.get_node("Canvas/Help").text = "Duelo pausado • Aguardando reconexão por %d s • Esc para voltar" % maxi(0,ceili(duel.time_left))
+		if duel.time_left <= 0:
+			_return_room()
+			status_label.text = "Prazo de reconexão encerrado."
 
 func _on_cycle_hero() -> void:
 	for step in range(1, HEROES.size() + 1):
@@ -156,35 +198,76 @@ func _start() -> void:
 		return
 	for p in session.players.values():
 		if p.peer_id!=1:
-			_begin([hero_idx,p.hero],p.peer_id)
-			_begin.rpc_id(p.peer_id,[hero_idx,p.hero],p.peer_id)
+			round_id += 1
+			_begin([hero_idx,p.hero],p.peer_id,round_id)
+			_begin.rpc_id(p.peer_id,[hero_idx,p.hero],p.peer_id,round_id)
 			break
 
 @rpc("authority","call_remote","reliable")
-func _begin(picks: Array,guest: int) -> void:
+func _begin(picks: Array,guest: int,match_id: int) -> void:
 	if duel:
 		return
 	root_box.hide()
 	session.in_match = true
-	duel = preload("res://scripts/systems/private_duel.gd").new()
-	duel.name = "Match"
-	add_child(duel)
-	duel.completed.connect(_return_room)
-	duel.launch(picks,guest)
+	round_id = match_id
+	duel = match_link
+	duel.launch(picks,guest,round_id)
+
+@rpc("authority","call_remote","reliable")
+func _restore(picks: Array,guest: int,match_id: int,blue: Array,red: Array,status: String,shots: Array) -> void:
+	if duel or guest != multiplayer.get_unique_id():
+		return
+	_begin(picks,guest,match_id)
+	duel.display(match_id,blue,red,status,shots)
+
+func _recover_guest() -> void:
+	if duel.arena.over:
+		_return_room()
+		return
+	if not session.all_ready():
+		duel.suspend_round(recovery_seconds)
+		return
+	if not duel.waiting or duel.remote_id != 0:
+		return
+	for player in session.players.values():
+		if player.peer_id == 1:
+			continue
+		duel.remote_id = player.peer_id
+		var arena = duel.arena
+		_restore.rpc_id(player.peer_id,[hero_idx,player.hero],player.peer_id,round_id,
+			duel._state(arena.blue),duel._state(arena.red),
+			arena.get_node("Canvas/Status").text,duel._shots())
+		break
+
+func leave_round() -> void:
+	if not duel:
+		return
+	if multiplayer.is_server():
+		_return_room()
+	else:
+		_request_return.rpc_id(1,round_id)
+
+@rpc("any_peer","reliable")
+func _request_return(match_id: int) -> void:
+	if multiplayer.is_server() and duel and match_id == round_id and multiplayer.get_remote_sender_id() == duel.remote_id:
+		_return_room()
 
 func _return_room() -> void:
-	if not multiplayer.is_server():
+	if not duel or not multiplayer.is_server():
 		return
-	for p in session.players.values():
-		p.ready = false
+	# Se a espera acabou ou o anfitrião cancelou, a vaga volta a ficar livre.
+	for token in session.players.keys():
+		if not session.players[token].connected:
+			session.players.erase(token)
+		else:
+			session.players[token].ready = false
 	_clear_match.rpc()
 	session.broadcast_lobby()
 
 @rpc("authority","call_local","reliable")
 func _clear_match() -> void:
 	if duel:
-		duel.remote_id = 0
-		duel.queue_free()
+		duel.clear_round()
 		duel = null
 	session.in_match = false
 	root_box.show()
@@ -199,11 +282,13 @@ func _on_back() -> void:
 	get_tree().change_scene_to_file("res://scenes/ui/home.tscn")
 
 func _refresh() -> void:
-	if duel and multiplayer.is_server() and not session.all_ready():
-		_return_room()
+	if duel and multiplayer.is_server() and (duel.waiting or not session.all_ready()):
+		_recover_guest()
 		return
 	start.disabled = not (session.peer and multiplayer.is_server() and session.players.size()==2 and session.all_ready())
 	if session.players.has(local_token):
+		retry_left = 0
+		retry_attempt = false
 		hero_idx = session.players[local_token].hero
 		is_ready = session.players[local_token].ready
 		status_label.text = "Todos prontos • duelo disponível com dois jogadores" if session.all_ready() else "Escolha o herói e confirme."

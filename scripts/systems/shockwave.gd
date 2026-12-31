@@ -71,7 +71,7 @@ func _physics_process(delta: float) -> void:
 				struck.append(hit.rid)
 				if deal.is_valid() and deal.call(target,damage,true,skill) > 0:
 					target.restrain(control.call(skill.duration,target), skill.snare_radius)
-	stopped = stopped or traveled >= skill.reach
+	stopped = stopped or traveled >= skill.effective_reach()
 
 func _draw() -> void:
 	var green := Color(0.35, 1, 0.58, tail / 0.25)

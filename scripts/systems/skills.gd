@@ -5,6 +5,11 @@ signal damaged
 signal feedback(message: String)
 
 const Expansion = preload("res://scripts/systems/expansion.gd")
+const VESPER_E_ART = preload("res://assets/art/vesper_e.png")
+const VESPER_ULT_ART = preload("res://assets/art/vesper_ult.png")
+const LYCAN_Q_ART = preload("res://assets/art/lycan_q.png")
+const LYCAN_ULT_ART = preload("res://assets/art/lycan_ult.png")
+const SHOP_AURA_ART = preload("res://assets/art/shop_aura.png")
 var extra := Expansion.new()
 const Kit = HeroDefinition.Kit
 @export_range(1, 15) var training_level := 12
@@ -17,6 +22,7 @@ var cooldowns: Dictionary = {}
 var hp: int
 var reflecting := false
 var charge := 0.0
+var effect_time := 0.0
 var previous := Vector2.ZERO
 var buff := 0.0
 var ultimate := 0.0
@@ -45,6 +51,7 @@ var progress
 var lifesteal := 0.0
 
 func _ready() -> void:
+	z_index = -1
 	add_to_group("hero_skills")
 
 func moon() -> bool:
@@ -491,6 +498,7 @@ func _tick_ultimate() -> void:
 			target.pull(target.global_position + hurricane_dir * skill.impulse, skill.impulse, skill.interval)
 
 func _physics_process(delta: float) -> void:
+	effect_time += delta
 	auras.refresh(self,delta)
 	actor.wings = inventory.value("polymer_wings")
 	actor.walk_bonus = inventory.value("ghoststep")
@@ -591,11 +599,49 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	var t := effect_time
+	var aura_colors := [Color("ffbe4f"), Color("67d4ff"), Color("ff6b8a")]
 	for i in 3:
 		var id = auras.IDS[i]
 		if inventory.value(id)>0:
-			var intensity := 0.85 if auras.bonus(self,id)>inventory.value(id) else 0.4
-			draw_arc(Vector2.ZERO,32+i*4,0,TAU,40,Color(1,0.76,0.3,intensity),2)
+			var intensity := 0.9 if auras.bonus(self,id)>inventory.value(id) else 0.5
+			var r := 42.0 + i * 7.0
+			draw_set_transform(Vector2.ZERO, t * (0.9 if i % 2 == 0 else -0.7))
+			draw_texture_rect(SHOP_AURA_ART, Rect2(-r, -r, r * 2.0, r * 2.0), false, Color(aura_colors[i], intensity))
+			draw_set_transform(Vector2.ZERO)
+	var vis := actor.get_node_or_null("Visual")
+	var face := signf(vis.scale.x) if vis and absf(vis.scale.x) > 0.01 else 1.0
+	if hero and hero.kit == Kit.VESPER:
+		if buff > 0.0:
+			var f := int(t * 14.0) % 8
+			var c := VESPER_E_ART.get_size() / Vector2(4.0, 2.0)
+			var reg := Rect2(Vector2((f % 4) * c.x, (f / 4) * c.y), c)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+			draw_texture_rect_region(VESPER_E_ART, Rect2(-66, -62, 132, 124), reg, Color(1, 1, 1, 0.9))
+			draw_set_transform(Vector2.ZERO)
+		if ultimate > 0.0:
+			var uf := int(t * 10.0) % 12
+			var uc := VESPER_ULT_ART.get_size() / Vector2(4.0, 3.0)
+			var ureg := Rect2(Vector2((uf % 4) * uc.x, (uf / 4) * uc.y), uc)
+			var ur: float = maxf(hero.ultimate.reach + inventory.value("night_swarm"), 84.0) * 1.25
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+			draw_texture_rect_region(VESPER_ULT_ART, Rect2(-ur, -ur, ur * 2.0, ur * 2.0), ureg, Color(1, 1, 1, 0.85))
+			draw_set_transform(Vector2.ZERO)
+	if hero and hero.kit == Kit.LYCAN:
+		if rushing > 0.0 or not actor.dash.is_zero_approx():
+			var qf := int(t * 18.0) % 8
+			var qc := LYCAN_Q_ART.get_size() / Vector2(4.0, 2.0)
+			var qreg := Rect2(Vector2((qf % 4) * qc.x, (qf / 4) * qc.y), qc)
+			draw_set_transform(Vector2.ZERO, rush_direction.angle())
+			draw_texture_rect_region(LYCAN_Q_ART, Rect2(-64, -48, 128, 96), qreg, Color(1, 1, 1, 0.95))
+			draw_set_transform(Vector2.ZERO)
+		if moon():
+			var lf := int(t * 14.0) % 12
+			var lc := LYCAN_ULT_ART.get_size() / Vector2(4.0, 3.0)
+			var lreg := Rect2(Vector2((lf % 4) * lc.x, (lf / 4) * lc.y), lc)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+			draw_texture_rect_region(LYCAN_ULT_ART, Rect2(-72, -82, 144, 144), lreg, Color(1, 1, 1, 0.92))
+			draw_set_transform(Vector2.ZERO)
 	if rift_time > 0:
 		draw_circle(to_local(rift_center),hero.skill_a.area_radius,Color(hero.color,0.22))
 		draw_arc(to_local(rift_center),hero.skill_a.area_radius,0,TAU,42,hero.color,2)

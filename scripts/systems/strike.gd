@@ -1,6 +1,9 @@
 extends Node2D
 
 const MAX_BASIC_REACH := 310.0
+const VESPER_Q_ART = preload("res://assets/art/vesper_q.png")
+const VESPER_ATK_ART = preload("res://assets/art/vesper_attack.png")
+const LYCAN_ATK_ART = preload("res://assets/art/lycan_attack.png")
 
 var excluded: Array[RID] = []
 var impact: Callable
@@ -12,6 +15,8 @@ var direction: Vector2
 var stats: HeroDefinition
 var distance_left: float
 var end := Vector2.ZERO
+var effect_time := 0.0
+var fade_left := 0.09
 
 func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 		on_hit: Callable, skill: AbilityDefinition = null, piercing := false) -> void:
@@ -39,8 +44,16 @@ func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 		_advance(distance_left)
 
 func _physics_process(delta: float) -> void:
+	effect_time += delta
 	if distance_left > 0.0:
 		_advance(minf(distance_left, speed * delta))
+	else:
+		# A pausa por desconexão também congela o fim da animação.
+		fade_left -= delta
+		if fade_left <= 0:
+			queue_free()
+		else:
+			queue_redraw()
 
 func _advance(distance: float) -> void:
 	# Varrer o trajeto inteiro para não saltar obstáculos entre passos de física.
@@ -65,9 +78,6 @@ func _advance(distance: float) -> void:
 	else:
 		end = destination - global_position
 	queue_redraw()
-	if distance_left <= 0.0:
-		set_physics_process(false)
-		get_tree().create_timer(0.09).timeout.connect(queue_free)
 
 func _draw() -> void:
 	if tornado:
@@ -75,15 +85,38 @@ func _draw() -> void:
 			var angle := distance_left * 0.05 + i
 			draw_arc(Vector2(0, 24 - i * 8), 6 + i * 4, angle, angle + PI * 1.6, 24, stats.color, 3)
 	elif pierces:
-		var side := direction.orthogonal() * 10
-		draw_colored_polygon(PackedVector2Array([Vector2.ZERO, -direction * 35 + side,
-			-direction * 95, -direction * 35 - side]), stats.color)
-		draw_line(-direction * 75, Vector2.ZERO, Color.WHITE, 4)
+		if stats.kit == HeroDefinition.Kit.VESPER:
+			var frame := int(effect_time * 1000.0 / 65) % 8
+			var cell := VESPER_Q_ART.get_size() / Vector2(4.0, 2.0)
+			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			draw_texture_rect_region(VESPER_Q_ART, Rect2(-52, -28, 72, 56), region)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			var side := direction.orthogonal() * 10
+			draw_colored_polygon(PackedVector2Array([Vector2.ZERO, -direction * 35 + side,
+				-direction * 95, -direction * 35 - side]), stats.color)
+			draw_line(-direction * 75, Vector2.ZERO, Color.WHITE, 4)
 	elif speed > 0.0:
-		draw_line(-direction * 16, Vector2.ZERO, stats.color, 5.0)
-		draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
+		if stats.kit == HeroDefinition.Kit.VESPER:
+			var frame := int(effect_time * 1000.0 / 55) % 8
+			var cell := VESPER_ATK_ART.get_size() / Vector2(4.0, 2.0)
+			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			draw_texture_rect_region(VESPER_ATK_ART, Rect2(-32, -16, 42, 32), region)
+			draw_set_transform(Vector2.ZERO)
+		else:
+			draw_line(-direction * 16, Vector2.ZERO, stats.color, 5.0)
+			draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
 	else:
-		if stats.kit == HeroDefinition.Kit.JACK:
+		if stats.kit == HeroDefinition.Kit.LYCAN:
+			var frame := int(effect_time * 1000.0 / 45) % 8
+			var cell := LYCAN_ATK_ART.get_size() / Vector2(4.0, 2.0)
+			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
+			draw_set_transform(Vector2.ZERO, direction.angle())
+			draw_texture_rect_region(LYCAN_ATK_ART, Rect2(4, -34, 78, 68), region)
+			draw_set_transform(Vector2.ZERO)
+		elif stats.kit == HeroDefinition.Kit.JACK:
 			var angle := direction.angle()
 			var r := maxf(36.0, end.length() * 0.72)
 			draw_arc(direction * 14.0, r, angle - 0.85, angle + 0.85, 18, Color("ff4d1a"), 11.0)

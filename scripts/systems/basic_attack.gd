@@ -39,5 +39,14 @@ func command(direction: Vector2, fire: bool, cycle: bool) -> void:
 	strike.launch(get_parent(), aim, definition, $Skills.basic_impact())
 
 func _draw() -> void:
-	draw_line(aim * 26, aim * 41, Color.WHITE, 2.0)
-	draw_circle(aim * 45, 3.0, definition.color)
+	var target_pos := aim * 64.0
+	var inp := get_node_or_null("Input")
+	if inp and inp.mouse_active:
+		target_pos = get_local_mouse_position()
+	var c: Color = definition.color
+	draw_arc(target_pos, 9.0, 0.0, TAU, 20, Color("100d22"), 3.5)
+	draw_arc(target_pos, 9.0, 0.0, TAU, 20, c, 1.8)
+	for dir in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		draw_line(target_pos + dir * 5.0, target_pos + dir * 13.0, Color("100d22"), 3.0)
+		draw_line(target_pos + dir * 5.0, target_pos + dir * 13.0, Color.WHITE, 1.5)
+	draw_circle(target_pos, 2.0, Color.WHITE)

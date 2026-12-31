@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.12** — Consulte MSG-028. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.12** — Consulte MSG-045. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -47,7 +47,7 @@
 - [x] M03-05 · Codex · Teste automatizado de partida até a vitória e abertura central do Coveiro. Ver MSG-023.
 - [x] M04-04 · Codex · Escala visual de 125% e reações de ataque, dano, salto, aterrissagem, habilidade e morte.
 - [x] M05-08 · Codex · Duelo 1×1 de teste com autoridade do anfitrião, verificado em loopback.
-- [ ] M05-09 · Pendente · Testar latência em dois PCs, retomada de rodada e sincronismo dos efeitos. Validar partida de mapa em rede.
+- [ ] M05-09 · Em validação · Retomada e efeitos testados em duas instâncias no mesmo PC. Repetir com dois PCs, medir latência e validar partida de mapa quando disponível.
 
 - [x] M02-03 · Codex · Escolha de heróis sem repetição no laboratório 3v3.
 - [x] M03-02 · Codex · Resumo e duração de Neon Graveyard.
@@ -81,3 +81,9 @@
 - [x] M04-03 · Codex · Teste gráfico libera o áudio antes de encerrar. MSG-028.
 
 - [x] M02-09 · Codex · Seleção do jogador e bots por identificador e testes de combate com o balanceamento do Gemini. MSG-028.
+
+- [x] M05-10 · Codex · Revanche na sala privada no mesmo PC, com nova confirmação e placar invertido. MSG-040.
+
+- [x] M05-11 · Codex · Saída antecipada, isolamento entre rodadas, vida final, efeitos e ping no duelo. Duas instâncias locais, MSG-041.
+
+- [x] M05-12 · Codex · Reconexão automática do convidado, pausa e restauração do duelo, sincronização de efeitos e testes de expiração. Ver MSG-045.

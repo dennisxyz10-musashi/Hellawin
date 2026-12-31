@@ -1,5 +1,13 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — Teste de rede da v0.0.12
+
+- O anfitrião pausa o duelo se o convidado cair. O jogo tenta recuperar a mesma rodada automaticamente por até 30 segundos, com a sala e as duas instâncias abertas.
+- O convidado vê os efeitos de Q, projéteis, bombas, minas, ondas e números de dano a partir do estado do anfitrião. A onda de Frank desaparece após o alcance efetivo.
+- Esc encerra o duelo privado e mantém os dois jogadores na sala. A revanche ignora mensagens de partidas anteriores.
+- F3 exibe a rodada e o ping. O convidado recebe a vida final no placar, a fenda de Phantom, a investida do Lycan e a carga de passivas.
+- Os dois jogadores precisam usar a mesma versão do teste de rede.
+
 ## 31/12/2026 — v0.0.12 experimental
 
 - Seleção de Jack, Cerberus e bots usa os identificadores dos personagens ao entrar em Neon Graveyard.
