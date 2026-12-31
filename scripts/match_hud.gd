@@ -87,8 +87,9 @@ func _skill(i: int,x: float,y: float) -> void:
 	var wait: float = s.cooldowns.get(spell,0.0)
 	var locked := i==2 and level<12
 	var tint: Color = [UI.CYAN,Color("c6a1ff"),UI.GOLD][i]
-	var invalid_floor: bool = i==2 and s.hero.kit==HeroDefinition.Kit.FRANK and not w.online_match and not w.hero.is_on_floor()
-	var ready_now: bool = wait<=0 and not locked and s.hp>s.health_cost(spell) and s.silence<=0 and not invalid_floor
+	var invalid_floor: bool = i==2 and s.hero.kit==HeroDefinition.Kit.FRANK and not w.hero.get_meta("on_floor",w.hero.is_on_floor())
+	var stunned: bool = w.hero.get("stun")!=null and w.hero.stun>0
+	var ready_now: bool = not stunned and wait<=0 and not locked and s.hp>s.health_cost(spell) and s.silence<=0 and not invalid_floor
 	var ink := tint if ready_now else Color("afa5c3")
 	var fill := 1.0-wait/maxf(0.001,cooldown_totals[i])
 	var glow: float = 0.0 if music.reduced_motion else ready_glow[i]
@@ -106,7 +107,9 @@ func _skill(i: int,x: float,y: float) -> void:
 	_text(x+9,y+18,key,ink,12)
 	var state := "Nv. 12" if locked else ("%.1f s"%wait if wait>0 else ("Pronta" if ready_now else "Falta HP"))
 	if not locked and wait<=0:
-		if s.silence>0:
+		if stunned:
+			state = "Atordoado"
+		elif s.silence>0:
 			state = "Silêncio"
 		elif invalid_floor:
 			state = "No chão"
@@ -116,6 +119,9 @@ func _skill(i: int,x: float,y: float) -> void:
 			var active: float = s.ultimate if i==2 else (s.buff if i==1 else 0.0)
 			if active>0:
 				state = "%.1f s"%active
+	if s.pending_slot==i:
+		state = "Na fila"
+		ink = UI.GOLD
 	_text(x+85,y+18,state,ink,12,55,HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(x+9,y+40,spell.title,UI.PALE if ready_now else ink,15,131)
 
@@ -192,6 +198,13 @@ func _draw() -> void:
 		return
 	if w.respawn<=0:
 		_statuses(base)
+	if w.respawn<=0:
+		for unit in w.units:
+			if unit.kind==w.Kind.CORE and unit.team!=team and unit.warning>0 and w.hero.position.distance_to(unit.marked)<=w.SLAM_RADIUS:
+				draw_rect(Rect2(cx-142,151,284,32),Color("380f21ee"))
+				_text(cx-140,172,"Saia da área   •   %.1f s"%unit.warning,Color("ffbe96"),16,280,HORIZONTAL_ALIGNMENT_CENTER)
+				_bar(cx-142,181,284,3,unit.warning/maxf(w.rules.warning_time,0.01),Color("ff6767"))
+				break
 	if life>0 and w.respawn<=0:
 		var a := minf(1,life*3)
 		var y := 125.0 if music.reduced_motion else 125-10*maxf(0,life-1.85)*2
@@ -219,6 +232,8 @@ func _statuses(base: float) -> void:
 		effects.append(["Lentidão",s.slow_time,TEAMS[1]])
 	if s.shield>0 and s.shield_time>0:
 		effects.append(["Escudo +%d"%s.shield,s.shield_time,UI.CYAN])
+	if s.grab_time>0:
+		effects.append(["Arremesso",s.grab_time,UI.GOLD])
 	if s.ultimate>0:
 		effects.append([s.hero.ultimate.title,s.ultimate,UI.GOLD])
 	if s.buff>0 and s.hero.kit!=HeroDefinition.Kit.FRANK:

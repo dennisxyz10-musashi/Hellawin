@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.20** — Consulte MSG-060-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.21** — Consulte MSG-061-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -105,3 +105,4 @@
 - [x] M03-11 · Codex · MSG-060 · Histórico local (home, match_telemetry, world_view), talentos em rede e testes.
 - [x] M04-10 · Codex · MSG-060 · Mira, custo e indicadores em basic_attack, strike, skills, training_view, damage_number e match_hud.
 - [x] M03-12 · Codex · MSG-060 · Tab para builds em tempo real, talentos em G, rede e validação da névoa.
+- [x] M02-12 · Codex · Decisões dos nove kits, mira, esquiva da base, salto a 43,75%, tolerância de recarga e arremesso do Frank. MSG-061.

@@ -64,6 +64,13 @@ func _process(delta: float) -> void:
 		effects.append("Enfraquecido")
 	if target.ticks > 0:
 		effects.append("Sangrando")
+	var near: bool = absf(target.position.x-$Hero.position.x)<106 and absf(target.position.y-$Hero.position.y)<70
+	var lift := 54 if near else 0
+	$Target/Bar.position.y = -48-lift
+	$Target/HP.position.y = -76-lift
+	$Target/Status.position.y = -108-lift
+	if skills.grab_time>0:
+		$Guide/Feedback.text = "Mire para arremessar   •   %.1f s" % skills.grab_time
 	$Target/Status.text = " · ".join(effects) if target.hp > 0 else ""
 
 func _health_changed(hp: int, maximum: int, lost: int) -> void:
@@ -73,14 +80,6 @@ func _health_changed(hp: int, maximum: int, lost: int) -> void:
 	if lost > 0:
 		combo_damage = lost if combo_time <= 0 else combo_damage + lost
 		combo_time = 3.0
-		var number := Label.new()
-		number.text = "−%d" % lost
-		number.position = Vector2(-16, -85)
-		number.modulate = Color.GOLD
-		$Target.add_child(number)
-		var tween := number.create_tween()
-		tween.tween_property(number, "position:y", -123, 0.48)
-		tween.tween_callback(number.queue_free)
 
 func _ready() -> void:
 	var panel := ColorRect.new()

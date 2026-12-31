@@ -19,6 +19,13 @@ func run() -> void:
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="main":
+			var fighter = level.get_node("CombatTraining/Hero")
+			fighter.get_node("Combat")._select(2)
+			fighter.position = Vector2(540,506)
+			await physics_frame
+			fighter.get_node("Combat/Skills").cast(1,Vector2.RIGHT)
+			await snap("grip")
 		if scene=="ui/home":
 			for frame in 18:
 				await process_frame

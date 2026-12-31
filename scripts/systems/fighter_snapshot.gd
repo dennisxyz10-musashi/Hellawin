@@ -9,7 +9,8 @@ static func capture(actor) -> Array:
 		cooldowns.append(s.cooldowns.get(slot,0.0))
 	return [actor.position,actor.velocity,c.aim,c.remaining,s.hp,s.ultimate,s.buff,s.center,s.shield,actor.is_on_floor(),actor.get_node("Visual").cast_anim,s.extra.head,s.extra.resonance,s.extra.flash,s.extra.effect_slot,s.extra.facing,
 		s.rift_time,s.rift_center,s.rushing,s.charge,s.rush_direction,cooldowns,
-		visual.attack_anim,visual.phase,actor.stun,actor.snare,actor.ticks,s.silence,s.slow_time,s.effect_time,visual.scale.x]
+		visual.attack_anim,visual.phase,actor.stun,actor.snare,actor.ticks,s.silence,s.slow_time,s.effect_time,visual.scale.x,
+		s.shield_time,s.pending_slot,s.grab_time,actor.rooted,c.full_cycle]
 
 static func apply(actor,data: Array) -> void:
 	var c = actor.get_node("Combat")
@@ -48,5 +49,11 @@ static func apply(actor,data: Array) -> void:
 	s.slow_time = data[28]
 	s.effect_time = data[29]
 	actor.get_node("Visual").scale.x = data[30]
+	if data.size()>=36:
+		s.shield_time = data[31]
+		s.pending_slot = data[32]
+		s.grab_time = data[33]
+		actor.rooted = data[34]
+		c.full_cycle = data[35]
 	c.queue_redraw()
 	s.queue_redraw()

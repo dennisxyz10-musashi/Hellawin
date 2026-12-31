@@ -48,7 +48,7 @@ func run() -> void:
 	var height: float = start_y-hero.position.y
 	var g: float = hero.profile.gravity
 	var original := pow(hero.profile.jump_speed+g/120.0,2)/(2*g)
-	check(absf(height-original*0.25)<1,"salto físico reduzido para 25%")
+	check(absf(height-original*0.4375)<1,"salto físico em 43,75%")
 	check(absf(camera.global_position.y-hero.position.y)<1,"câmera original")
 	await frames(90)
 	check(absf(camera.global_position.y-hero.position.y)<1,"câmera volta ao piso")
@@ -56,7 +56,7 @@ func run() -> void:
 	await jump()
 	while hero.velocity.y<0:
 		await physics_frame
-	check(absf(1156-hero.position.y-126)<2,"toque na passagem também reduz 75%")
+	check(absf(1156-hero.position.y-221)<2,"toque na passagem devolve 25% da perda")
 	await frames(60)
 	for x in world.PASSAGES:
 		await place(x,696)

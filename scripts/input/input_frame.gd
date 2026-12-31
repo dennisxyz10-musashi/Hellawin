@@ -61,6 +61,6 @@ func apply_combat(combat: Node2D) -> void:
 	var skill_node := combat.get_node("Skills")
 	for slot in 3:
 		if has_skill(slot):
-			skill_node.cast(slot, aim)
+			skill_node.request_cast(slot, aim)
 	if training_hit:
 		skill_node.simulate_hit()

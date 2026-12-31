@@ -10,7 +10,8 @@ var lane: int
 const DECISION_INTERVAL := 0.22
 var reaction := 0.0
 var target: Node2D
-var turn := 0
+const Tactics = preload("res://scripts/input/bot_combat.gd")
+const Strike = preload("res://scripts/systems/strike.gd")
 var cast_delay := 2.0
 
 func _init(slot: int) -> void:
@@ -129,6 +130,17 @@ func _strategy(w,p) -> void:
 	recalling = (fallback or (defending and x>1650)) and not is_instance_valid(target)
 
 func think(w,p,delta: float) -> InputFrame:
+	var frame := _decide(w,p,delta)
+	if p.can_act() and p.rooted<=0 and p.is_on_floor() and w.open_core(1-team):
+		var escape := Tactics.evade(w,p,team)
+		if escape!=0:
+			frame.move_x = escape
+			frame.jump = false
+			frame.down = false
+			recalling = false
+	return frame
+
+func _decide(w,p,delta: float) -> InputFrame:
 	var f := InputFrame.new()
 	f.jump_held = p.lift_top != INF
 	if not p.can_act():
@@ -163,10 +175,12 @@ func think(w,p,delta: float) -> InputFrame:
 	if _valid(w,p,target):
 		var offset: Vector2 = target.position-p.position
 		var combat = p.get_node("Combat")
-		var reach: float = combat.definition.reach
+		var reach := Strike.basic_reach(p,combat.definition)
 		var ranged: bool = combat.definition.projectile_speed>0
 		var structure: bool = not w.is_fighter(target) and target.is_structure()
-		f.aim = offset.normalized()
+		f.aim = Tactics.aim(offset,target.velocity,combat.definition.projectile_speed,w.aim_prediction)
+		if f.aim.is_zero_approx():
+			f.aim = Vector2(forward,0)
 		f.attack = offset.length()<=reach or (target.has_method("is_structure") and target.is_structure() and offset.length()<=reach+48)
 		var stop: float = reach * (w.ranged_spacing if ranged else w.melee_spacing)
 		if not w.is_fighter(target) and target.kind==w.Kind.TOWER:
@@ -199,20 +213,17 @@ func think(w,p,delta: float) -> InputFrame:
 					if not cover or w.is_fighter(cover):
 						f.move_x = 0
 						break
-		if cast_delay<=0 and offset.length()<=minf(420,reach+85) and w.is_fighter(target):
-			var s = combat.get_node("Skills")
-			for j in 3:
-				var slot := (turn+j)%3
-				if slot==2 and s.current_level()<12:
-					continue
-				if slot==1 and combat.definition.kit==HeroDefinition.Kit.PHANTOM:
-					continue
-				if s.cooldowns.get(s.slots[slot],0.0)>0 or p.hp<=s.slots[slot].cost:
-					continue
+		if cast_delay<=0 and not structure:
+			var slot := Tactics.choose(w,p,target,w.is_fighter(target))
+			if slot>=0:
 				f.set_skill(slot,true)
-				turn = (slot+1)%3
-				break
-			cast_delay = 0.55
+				if slot==0 and combat.definition.kit in [HeroDefinition.Kit.VESPER,HeroDefinition.Kit.ANKH,HeroDefinition.Kit.SACI]:
+					f.aim = Tactics.aim(offset,target.velocity,combat.definition.skill_a.speed,w.aim_prediction)
+				elif not offset.is_zero_approx():
+					f.aim = offset.normalized()
+				cast_delay = w.skill_interval
+			else:
+				cast_delay = 0.10
 		return f
 	# As passagens de 755 px ligam a base e as duas rotas em cada lado.
 	if defending:

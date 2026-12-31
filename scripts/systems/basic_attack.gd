@@ -48,6 +48,16 @@ func _draw() -> void:
 	if inp and inp.mouse_active:
 		target_pos = get_local_mouse_position()
 	var c: Color = definition.color
+	if $Skills.grab_time>0 and definition.kit==HeroDefinition.Kit.FRANK and not aim.is_zero_approx():
+		# Direção de soltura. A distância final ainda depende das colisões.
+		var origin := Vector2(42 if absf(aim.x)<=0.1 else 42*signf(aim.x),-6)
+		var tip := origin+aim*minf(116,definition.skill_b.impulse*0.45)
+		var wing := aim.orthogonal()*9
+		var gold := Color("ffce75")
+		draw_dashed_line(origin,tip,Color(gold,0.85),3,7)
+		draw_polyline(PackedVector2Array([tip-aim*11+wing,tip,tip-aim*11-wing]),gold,3,true)
+		draw_arc(origin,27,-PI/2,-PI/2+TAU*clampf($Skills.grab_time/definition.skill_b.duration,0,1),36,gold,2,true)
+		return
 	if not aim.is_zero_approx() and (not get_parent().is_in_group("duelists") or get_parent().is_in_group("map_fighters")):
 		var distance := preload("res://scripts/systems/strike.gd").basic_reach(get_parent(),definition)
 		var point := aim*distance

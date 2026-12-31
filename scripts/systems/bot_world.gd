@@ -4,6 +4,9 @@ const Brain = preload("res://scripts/input/lane_bot.gd")
 @export_range(0.05,0.45,0.01) var retreat_ratio := 0.22
 @export_range(0.3,0.9,0.01) var ranged_spacing := 0.76
 @export_range(0.2,0.7,0.01) var melee_spacing := 0.40
+@export_range(0,1,0.05) var aim_prediction := 0.75
+@export_range(0,0.5,0.01) var danger_reaction := 0.16
+@export_range(0.2,1,0.05) var skill_interval := 0.55
 var brains := {}
 
 func _enter_tree() -> void:

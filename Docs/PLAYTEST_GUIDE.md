@@ -111,3 +111,20 @@ Com a nova IA, só a última combinação manteve as duas partidas entre 15 e 25
 3. Use G para os talentos. Em rede a partida continua e a escolha exige estar na base. Use F para a loja e Esc para fechar o painel.
 4. Confira a mira, os contadores dos efeitos e o salto ao pressionar até 100 ms antes do pouso. Teste controle e teclado.
 5. Termine a partida, volte ao menu e abra Histórico. Compare duração, vitória e herói com o resumo. O histórico guarda até 50 resultados de Neon Graveyard localmente.
+
+## 10. Testes de combate da v0.0.21
+
+Use os comandos da seção 7 com os elencos normal e extra, sem alterar a vida das estruturas. Medição local da nova IA com seis bots, semente 312026, física a 60 Hz, uma execução por elenco.
+
+| Elenco | Primeira torre | Primeira rota aberta | Fim | Vitória |
+| --- | --- | --- | --- | --- |
+| normal | 4min04s | 4min58s | 18min25s | Azul |
+| extra | 2min31s | 5min27s | 15min24s | Vermelho |
+
+As duas partidas ficaram na faixa de 15 a 25 minutos. Estes resultados não estimam a duração das partidas com jogadores. A primeira torre caiu mais cedo no elenco extra, um ponto a acompanhar nas próximas partidas.
+
+1. No Neon Graveyard, dê um toque em W, ↑ ou A. Segure na passagem para subir de rota e use S ou ↓ para descer. O treino conserva os saltos originais.
+2. No treino, escolha Frank com T. Use E longe do alvo e confira se a habilidade continua disponível. Aproxime-se, use E e mude a mira durante os choques. Observe o indicador de arremesso.
+3. Com Saci, toque E nos últimos 100 ms de recarga. A habilidade deve sair uma vez após a recarga. Compare com um toque 200 ms antes do fim, que não deve disparar depois.
+4. Observe se os bots à distância antecipam saltos, se Phantom usa Possession em tropas e se os atacantes saem do círculo de impacto da base. Registre casos de desperdício de habilidade e se as esquivas parecem naturais.
+5. Em sala privada com versões iguais, compare o tempo do escudo, a recarga e o agarrão entre as telas. Repetir em dois PCs com teclado e controle.

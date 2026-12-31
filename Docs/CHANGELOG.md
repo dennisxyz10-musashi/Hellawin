@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.21 experimental
+
+- Neon Graveyard recupera 25% da altura perdida no ajuste anterior. O salto curto passa de 25% para 43,75% do original. Segurar continua acionando a subida entre rotas.
+- Os bots escolhem habilidades conforme o alcance, a vida, a recarga e o alvo. Atiradores antecipam o movimento, Phantom pode possuir tropas e o time tenta escapar do golpe marcado da base.
+- Q, E e ultimate aceitam o último toque nos 100 ms finais da recarga. A mira fica registrada e o lançamento continua sujeito às regras da habilidade.
+- O E de Frank só entra em recarga ao encontrar alvo válido. Uma seta indica a direção do arremesso. O painel avisa sobre a área de impacto da base e mostra controles e recargas em rede.
+
 ## 31/12/2026 — v0.0.20 experimental
 
 - 3v3 com 7.200 de vida por torre e 24.750 por base. Seis simulações documentadas no guia de testes.

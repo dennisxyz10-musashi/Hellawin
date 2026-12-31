@@ -27,7 +27,7 @@ impulse = 720
 
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("ability")
-title = "Ruptura SÃ­smica"
+title = "Ruptura Sísmica"
 cooldown = 15
 duration = 2.0
 reach = 504

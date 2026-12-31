@@ -21,6 +21,9 @@ const Kit = HeroDefinition.Kit
 var hero: HeroDefinition
 var slots: Array[AbilityDefinition]
 var cooldowns: Dictionary = {}
+@export_range(0.0,0.2,0.01,"suffix:s") var input_grace := 0.10
+var pending_slot := -1
+var pending_aim := Vector2.ZERO
 var hp: int
 var reflecting := false
 var charge := 0.0
@@ -122,6 +125,7 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 func equip(profile: HeroDefinition) -> void:
 	var fraction := float(hp) / maximum if hero and not training_mode else 1.0
 	generation += 1
+	pending_slot = -1
 	extra = Expansion.new()
 	actor.flight = Vector2.ZERO
 	hero = profile
@@ -133,6 +137,7 @@ func equip(profile: HeroDefinition) -> void:
 	curse = 0
 	grab_target = null
 	grab_time = 0.0
+	shield_time = 0.0
 	slots = [hero.skill_a, hero.skill_b, hero.ultimate]
 	maximum = health_limit()
 	hp = maxi(1, floori(maximum * fraction))
@@ -331,6 +336,45 @@ func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, specia
 func health_cost(skill: AbilityDefinition) -> int:
 	return roundi(skill.cost*(1.0-inventory.value("stable_pact")))
 
+# Apenas o último toque perto do fim da recarga fica pendente.
+# O próprio cast revalida custo, alvo e restrições quando a habilidade fica pronta.
+func request_cast(slot: int, aim: Vector2) -> void:
+	pending_slot = -1
+	if slot<0 or slot>=slots.size() or aim.is_zero_approx():
+		return
+	var left: float = cooldowns.get(slots[slot],0.0)
+	if left>0 and left<=input_grace and hp>0 and silence<=0:
+		pending_slot = slot
+		pending_aim = aim
+		return
+	cast(slot,aim)
+
+func _resolve_pending() -> void:
+	if pending_slot<0:
+		return
+	if hp<=0 or silence>0 or (actor.has_method("can_act") and not actor.can_act()):
+		pending_slot = -1
+		return
+	var left: float = cooldowns.get(slots[pending_slot],0.0)
+	if left>input_grace:
+		pending_slot = -1
+	elif left<=0:
+		var slot := pending_slot
+		pending_slot = -1
+		cast(slot,pending_aim)
+
+func grip_candidate() -> Node2D:
+	var closest: Node2D
+	var best := INF
+	for target in _targets(global_position,hero.skill_b.reach+inventory.value("magnet")):
+		if target.has_method("is_structure") and target.is_structure():
+			continue
+		var distance := global_position.distance_squared_to(target.global_position)
+		if distance < best:
+			best = distance
+			closest = target
+	return closest
+
 func cast(slot: int, aim: Vector2) -> bool:
 	if slot < 0 or slot >= slots.size() or aim.is_zero_approx():
 		return false
@@ -351,6 +395,12 @@ func cast(slot: int, aim: Vector2) -> bool:
 		else:
 			feedback.emit("%s exige mais de %d de vida" % [skill.title,cost])
 		return false
+	var grip: Node2D
+	if slot==1 and hero.kit==Kit.FRANK:
+		grip = grip_candidate()
+		if not grip:
+			feedback.emit("Magnetic Grip • aproxime-se de um inimigo")
+			return false
 	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
 	if slot == 1 and hero.kit == Kit.PHANTOM:
 		var possessed := false
@@ -373,7 +423,7 @@ func cast(slot: int, aim: Vector2) -> bool:
 		return true
 	match slot:
 		0: _first(skill, aim)
-		1: _second(skill)
+		1: _second(skill,grip)
 		2:
 			if hero.kit in [Kit.PHANTOM,Kit.ANKH]:
 				ultimate = skill.duration
@@ -455,7 +505,7 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 					count[0] += 1
 			shot.launch(actor, aim, hero, impact, skill, hero.kit == Kit.VESPER)
 
-func _second(skill: AbilityDefinition) -> void:
+func _second(skill: AbilityDefinition,grip: Node2D) -> void:
 	buff = skill.duration + inventory.value("turbo")
 	if hero.kit == Kit.ANKH:
 		shield = skill.damage
@@ -469,20 +519,8 @@ func _second(skill: AbilityDefinition) -> void:
 			target.weakened = skill.duration
 			target.reduction = skill.bonus
 	elif hero.kit == Kit.FRANK:
-		var closest: Node2D = null
-		var best := INF
-		for target in _targets(global_position, skill.reach + inventory.value("magnet")):
-			if target.has_method("is_structure") and target.is_structure():
-				continue
-			var d := global_position.distance_to(target.global_position)
-			if d < best:
-				best = d
-				closest = target
-		if closest == null:
-			feedback.emit("Magnetic Grip • nenhum alvo no alcance")
-			return
-		grab_target = closest
-		grab_time = _control(skill.duration,closest)
+		grab_target = grip
+		grab_time = _control(skill.duration,grip)
 		grab_tick = 0.0
 		grab_power = _power()
 		feedback.emit("Magnetic Grip • choque!")
@@ -536,6 +574,7 @@ func _physics_process(delta: float) -> void:
 				_deal(target,hero.skill_a.periodic_damage)
 	for skill in cooldowns:
 		cooldowns[skill] = maxf(0, cooldowns[skill] - delta)
+	_resolve_pending()
 	buff = maxf(0, buff - delta)
 	if ultimate > 0:
 		if hero.kit == Kit.SACI:
@@ -559,6 +598,8 @@ func _physics_process(delta: float) -> void:
 	extra.step(self,delta)
 	if not actor.dash.is_zero_approx():
 		_rush_step(delta)
+	if grab_time>0 and not is_instance_valid(grab_target):
+		grab_time = 0
 	if is_instance_valid(grab_target) and grab_time > 0.0:
 		if grab_target.hp <= 0 or hp <= 0:
 			grab_target = null
@@ -583,6 +624,7 @@ func _physics_process(delta: float) -> void:
 				var throw_dir: Vector2 = get_parent().aim.normalized() if not get_parent().aim.is_zero_approx() else Vector2(facing, -0.2).normalized()
 				grab_target.pull(grab_target.global_position + throw_dir * hero.skill_b.impulse * 0.45, hero.skill_b.impulse, 0.35)
 				grab_target = null
+				grab_time = 0.0
 	slow_time = maxf(0.0, slow_time - delta)
 	if slow_time <= 0.0:
 		slow_amount = 0.0

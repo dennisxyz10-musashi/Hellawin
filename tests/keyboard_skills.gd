@@ -133,4 +133,26 @@ func run() -> void:
 	check(actor.position.x>450 and actor.position.y<430,"Jack decola")
 	await frames(105)
 	check(actor.flight.is_zero_approx(),"Jack encerra voo")
+	combat._select(3)
+	skills.cooldowns.clear()
+	var e = skills.hero.skill_b
+	skills.cooldowns[e] = 0.095
+	await tap(KEY_E)
+	await frames(6)
+	check(skills.buff>0 and skills.cooldowns[e]>1,"E antecipado durante os últimos 100 ms")
+	skills.cooldowns[e] = 0.20
+	await tap(KEY_E)
+	await frames(14)
+	check(skills.cooldowns[e]==0,"comando cedo demais não dispara")
+	skills.cooldowns[e] = 0.09
+	skills.request_cast(1,Vector2.RIGHT)
+	skills.silence = 0.4
+	await frames(10)
+	check(skills.pending_slot==-1 and skills.cooldowns[e]==0,"silêncio cancela a fila")
+	skills.silence = 0
+	skills.cooldowns[e] = 0.09
+	skills.request_cast(1,Vector2.RIGHT)
+	combat._select(0)
+	await frames(10)
+	check(skills.pending_slot==-1 and skills.buff==0,"troca cancela o comando anterior")
 	quit(int(failed))

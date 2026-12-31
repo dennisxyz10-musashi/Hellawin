@@ -2,7 +2,7 @@ class_name WorldRules
 extends Resource
 
 ## Proporção da altura física do salto original.
-@export_range(0.05,1,0.05) var jump_height_ratio := 1.0
+@export_range(0.05,1,0.0025) var jump_height_ratio := 1.0
 @export_range(100,1000,10,"suffix:px/s") var lift_speed := 550.0
 
 @export_range(10, 100, 1, "suffix:px") var jump_clearance := 35.0

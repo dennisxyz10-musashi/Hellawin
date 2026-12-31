@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("rules")
-jump_height_ratio = 0.25
+jump_height_ratio = 0.4375
 wave_interval = 14
 first_wave = 3
 wave_limit = 5

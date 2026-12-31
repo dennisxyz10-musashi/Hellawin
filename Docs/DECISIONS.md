@@ -111,3 +111,11 @@ O criador autorizou o balanceamento da duração. Para o 3v3 em Neon Graveyard, 
 Mantida a meta de 15 a 25 minutos. Após seis simulações com a nova IA, o multiplicador da base no 3v3 passou de 4 para 4,5. Torres permanecem em 3 e modos menores preservam os valores originais. Medições em PLAYTEST_GUIDE.md, seção 9. Validar M03-01 com pessoas.
 
 Tab mostra itens e talentos de ambas as equipes durante a partida de Neon Graveyard. A posição de quem está na névoa continua filtrada pela visão compartilhada. G abre talentos. Em partidas privadas a escolha passa pela autoridade da sala na base. Usar a mesma versão nos participantes.
+
+## 31/12/2026 · v0.0.21 · Jogabilidade experimental
+
+A pedido do criador, devolvemos 25% da perda anterior de 75% na altura dos saltos de Neon Graveyard. A conta é 0,25 + 0,75 × 0,25 = 0,4375. O parâmetro jump_height_ratio pertence ao mapa e representa a altura relativa. Câmera, gravidade de queda, elevação nas passagens, treino e duelos preservados.
+
+A tolerância input_grace de Skills aceita o comando dos últimos 100 ms antes de terminar a recarga. Fica apenas o último toque com a direção original. O jogo valida novamente o lançamento. Troca de herói, silêncio e incapacidade de agir cancelam a espera. O E de Frank precisa de um alvo válido antes de assumir o custo.
+
+Ajustes do bot_world no Inspetor incluem aim_prediction (0,75), danger_reaction (0,16 s) e skill_interval (0,55 s). Os bots consideram o kit, a visão e o alcance. Nenhum bônus de dano, vida ou recursos foi adicionado.

@@ -113,7 +113,10 @@ func run() -> void:
 	skills.cast(2, Vector2.RIGHT)
 	await frames(35)
 	check(target.hp == 288 and skills.hp == before + 22, "drenagem periódica")
-	await next_hero(525)
+	await next_hero(300)
+	check(not skills.cast(1,Vector2.RIGHT) and not skills.cooldowns.has(skills.hero.skill_b),"E de Frank sem alvo conserva recarga")
+	actor.position.x = 525
+	await frames(3)
 	skills.simulate_hit()
 	check(skills.charge == 1, "bateria ao receber dano")
 	skills.cast(1, Vector2.RIGHT)

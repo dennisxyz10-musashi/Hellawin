@@ -1,0 +1,94 @@
+extends SceneTree
+
+const Tactics = preload("res://scripts/input/bot_combat.gd")
+var failed := false
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool,label: String) -> void:
+	print("OK " if ok else "FALHA ",label)
+	failed = failed or not ok
+
+func run() -> void:
+	var w = load("res://scenes/maps/bot_graveyard.tscn").instantiate()
+	root.add_child(w)
+	current_scene = w
+	await physics_frame
+	var p = w.fighters[1]
+	var enemy = w.hero
+	var combat = p.get_node("Combat")
+	var s = combat.get_node("Skills")
+	var b = w.brains[1]
+	p.position = Vector2(1700,696)
+	enemy.position = Vector2(1600,696)
+	enemy.velocity = Vector2(0,-230)
+	b.target = enemy
+	b.reaction = 1
+	b.cast_delay = 0
+	var response = b.think(w,p,0.01)
+	check(response.has_skill(1),"Vesper prepara o pacto com vida alta")
+	s.hp = roundi(s.maximum*0.38)
+	b.cast_delay = 0
+	response = b.think(w,p,0.01)
+	check(response.has_skill(0) and response.aim.y<0,"Vesper poupa vida e antecipa o salto")
+	check(Tactics.aim(Vector2.LEFT*90,enemy.velocity,0,1)==Vector2.LEFT,"corpo a corpo mira diretamente")
+	s.hp = s.maximum
+	s.silence = 1
+	check(Tactics.choose(w,p,enemy,true)==-1,"silêncio bloqueia decisão de conjurar")
+	s.silence = 0
+	combat._select(2)
+	check(Tactics.choose(w,p,enemy,true)==1,"Frank usa o agarrão a 100 px")
+	enemy.position.x = 1665
+	check(Tactics.choose(w,p,enemy,true)==0,"Frank lança alvo próximo")
+	enemy.position.x = 1520
+	check(Tactics.choose(w,p,enemy,true)==-1,"Frank guarda Q e E fora de alcance")
+	combat._select(4)
+	var creep = w.spawn(w.Kind.ZOMBIE,0,0,Vector2(1610,720))
+	b.target = creep
+	b.cast_delay = 0
+	response = b.think(w,p,0.01)
+	check(response.has_skill(1),"Phantom escolhe uma tropa para possuir")
+	response.apply_combat(combat)
+	check(creep.team==1 and creep.possession>0,"posse efetiva")
+	combat._select(5)
+	s.hp = roundi(s.maximum*0.5)
+	check(Tactics.choose(w,p,enemy,true)==1,"Ankh prioriza proteção")
+	s.hp = s.maximum
+	combat._select(6)
+	check(Tactics.choose(w,p,enemy,true)==0,"Banshee reserva o empurrão")
+	w.progress.xp[1] = w.progress.rules.xp_step*11
+	check(Tactics.choose(w,p,enemy,true)==0,"ultimate curta fora do alcance")
+	enemy.position.x = 1640
+	check(Tactics.choose(w,p,enemy,true)==2,"Banshee usa ultimate perto do alvo")
+	combat._select(7)
+	enemy.position.x = 1520
+	check(Tactics.choose(w,p,enemy,true)==2,"Cerberus combina as cabeças")
+	combat._select(8)
+	check(Tactics.choose(w,p,enemy,true)==0,"Jack usa barragem a distância")
+	combat._select(3)
+	check(Tactics.choose(w,p,enemy,true)==0,"Saci não desperdiça furacão longe do alvo")
+	combat._select(0)
+	check(Tactics.choose(w,p,enemy,true)==-1,"Lycan preserva investida fora do alcance")
+	var boss = w.units.filter(func(u): return u.kind==w.Kind.CORE and u.team==0)[0]
+	boss.marked = p.position-Vector2(40,0)
+	boss.warning = w.rules.warning_time
+	check(Tactics.evade(w,p,1)==0,"tempo de reação")
+	boss.warning = 0.25
+	check(Tactics.evade(w,p,1)==1,"sai da marca pelo lado mais próximo")
+	check(Tactics.evade(w,p,0)==0,"ignora golpe aliado")
+	boss.marked.x -= 160
+	check(Tactics.evade(w,p,1)==0,"não se desvia fora da área")
+	var snapshot = preload("res://scripts/systems/fighter_snapshot.gd")
+	s.shield_time = 1.7
+	s.pending_slot = 1
+	s.grab_time = 0.4
+	p.rooted = 0.3
+	combat.full_cycle = 0.52
+	var state := snapshot.capture(p)
+	var remote = w.fighters[3]
+	snapshot.apply(remote,state)
+	var copy = remote.get_node("Combat/Skills")
+	check(copy.shield_time==1.7 and copy.pending_slot==1 and copy.grab_time==0.4,"réplica recebe tempos e habilidade pendente")
+	check(remote.rooted==0.3 and remote.get_node("Combat").full_cycle==0.52,"réplica recebe controle e ciclo de ataque")
+	quit(int(failed))
