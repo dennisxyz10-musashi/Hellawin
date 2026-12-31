@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/maps/test_arena.tscn" id="arena"]
+[ext_resource type="Script" path="res://scripts/training_view.gd" id="view"]
+[ext_resource type="Script" path="res://scripts/input/combat_input.gd" id="input"]
+[ext_resource type="Script" path="res://scripts/systems/basic_attack.gd" id="combat"]
+[ext_resource type="Script" path="res://scripts/systems/training_target.gd" id="target"]
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="def"]
+[ext_resource type="Resource" path="res://data/heroes/phantom.tres" id="h4"]
+[ext_resource type="Resource" path="res://data/heroes/ankh.tres" id="h5"]
+[ext_resource type="Resource" path="res://data/heroes/lycan.tres" id="h0"]
+[ext_resource type="Resource" path="res://data/heroes/vesper.tres" id="h1"]
+[ext_resource type="Resource" path="res://data/heroes/frank.tres" id="h2"]
+[ext_resource type="Resource" path="res://data/heroes/saci.tres" id="h3"]
+
+[ext_resource type="Script" path="res://scripts/systems/skills.gd" id="skills"]
+
+[sub_resource type="RectangleShape2D" id="box"]
+size = Vector2(48, 72)
+
+[node name="CombatTraining" instance=ExtResource("arena")]
+script = ExtResource("view")
+
+[node name="Combat" type="Node2D" parent="Hero"]
+script = ExtResource("combat")
+roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+
+[node name="Input" type="Node" parent="Hero/Combat"]
+script = ExtResource("input")
+
+[node name="Skills" type="Node2D" parent="Hero/Combat"]
+script = ExtResource("skills")
+
+[node name="Target" type="CharacterBody2D" parent="." groups=["training_targets"]]
+position = Vector2(630, 494)
+script = ExtResource("target")
+
+[node name="Shape" type="CollisionShape2D" parent="Target"]
+shape = SubResource("box")
+
+[node name="Block" type="Polygon2D" parent="Target"]
+polygon = PackedVector2Array(-24,-36,24,-36,24,36,-24,36)
+color = Color(0.63,0.13,0.29,1)
+
+[node name="Mark" type="Line2D" parent="Target"]
+points = PackedVector2Array(0,-15,15,0,0,15,-15,0,0,-15)
+width = 4.0
+default_color = Color(1,0.83,0.78,1)
+
+[node name="Bar" type="Polygon2D" parent="Target"]
+position = Vector2(-48,-48)
+polygon = PackedVector2Array(0,0,96,0,96,6,0,6)
+color = Color(1,0.32,0.42,1)
+
+[node name="HP" type="Label" parent="Target"]
+offset_left = -75.0
+offset_right = 75.0
+offset_top = -76.0
+horizontal_alignment = 1
+
+[node name="Guide" type="CanvasLayer" parent="."]
+
+[node name="Feedback" type="Label" parent="Guide"]
+offset_left = 28.0
+offset_top = 173.0
+theme_override_font_sizes/font_size = 19
+modulate = Color(1,0.82,0.39,1)
+
+[node name="Status" type="Label" parent="Target"]
+offset_left = -100.0
+offset_right = 100.0
+offset_top = -108.0
+horizontal_alignment = 1
+
+[node name="Skills" type="Label" parent="Guide"]
+offset_left = 28.0
+offset_top = 118.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Name" type="Label" parent="Guide"]
+offset_left = 28.0
+offset_top = 18.0
+theme_override_font_sizes/font_size = 24
+
+[node name="Ready" type="Label" parent="Guide"]
+offset_left = 28.0
+offset_top = 54.0
+text = "Pronto"
+
+[node name="Help" type="Label" parent="Guide"]
+offset_left = 28.0
+offset_top = 88.0
+modulate = Color(0.77,0.74,0.88,1)
+text = "T / direcional →   Trocar herói      •      Mouse / analógico direito   Mirar      •      Clique esquerdo / RT   Atacar"

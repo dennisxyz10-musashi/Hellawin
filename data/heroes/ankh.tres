@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Binding Wraps"
+cooldown = 5
+duration = 1.3
+reach = 620
+damage = 40
+periodic_damage = 0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Pharaoh's Blessing"
+cooldown = 9
+duration = 4
+reach = 210
+damage = 70
+periodic_damage = 0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Eternal Prison"
+cooldown = 17
+duration = 1.6
+reach = 230
+damage = 85
+periodic_damage = 0
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 310.0
+acceleration = 2200.0
+air_control = 0.9
+jump_speed = 910.0
+gravity = 1900.0
+glide_limit = 0.0
+
+[resource]
+script = ExtResource("hero")
+kit = 5
+passive = "Eternal Curse"
+passive_bonus = 0.4
+max_hp = 290
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Ankh"
+color = Color(1,0.8,0.31,1)
+movement = SubResource("movement")
+attack_name = "Cursed Staff"
+damage = 27
+cooldown = 0.46
+reach = 520.0
+projectile_speed = 810.0

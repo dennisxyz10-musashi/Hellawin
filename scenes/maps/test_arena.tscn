@@ -1,0 +1,183 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/heroes/test_hero.tscn" id="1"]
+[ext_resource type="Script" path="res://scripts/systems/shuttle.gd" id="2"]
+
+[sub_resource type="RectangleShape2D" id="Ground"]
+size = Vector2(1800, 120)
+
+[sub_resource type="RectangleShape2D" id="Left"]
+size = Vector2(40, 700)
+
+[sub_resource type="RectangleShape2D" id="Right"]
+size = Vector2(40, 700)
+
+[sub_resource type="RectangleShape2D" id="Lower"]
+size = Vector2(300, 16)
+
+[sub_resource type="RectangleShape2D" id="Upper"]
+size = Vector2(260, 16)
+
+[sub_resource type="RectangleShape2D" id="Shuttle"]
+size = Vector2(180, 20)
+
+[sub_resource type="RectangleShape2D" id="Step"]
+size = Vector2(260, 20)
+
+[sub_resource type="RectangleShape2D" id="Ledge"]
+size = Vector2(260, 40)
+
+[sub_resource type="RectangleShape2D" id="Ramp"]
+size = Vector2(180, 140)
+
+[node name="TestArena" type="Node2D"]
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(900, 590)
+
+[node name="Shape" type="CollisionShape2D" parent="Ground"]
+shape = SubResource("Ground")
+
+[node name="Block" type="Polygon2D" parent="Ground"]
+polygon = PackedVector2Array(-900, -60, 900, -60, 900, 60, -900, 60)
+color = Color(0.26,0.25,0.41,1)
+
+[node name="Edge" type="Line2D" parent="Ground"]
+points = PackedVector2Array(-900, -58, 900, -58)
+width = 4.0
+default_color = Color(0.65,0.62,0.84,1)
+
+[node name="Left" type="StaticBody2D" parent="."]
+position = Vector2(-20, 300)
+
+[node name="Shape" type="CollisionShape2D" parent="Left"]
+shape = SubResource("Left")
+
+[node name="Block" type="Polygon2D" parent="Left"]
+polygon = PackedVector2Array(-20, -350, 20, -350, 20, 350, -20, 350)
+color = Color(0.26,0.25,0.41,1)
+
+[node name="Edge" type="Line2D" parent="Left"]
+points = PackedVector2Array(-20, -348, 20, -348)
+width = 4.0
+default_color = Color(0.65,0.62,0.84,1)
+
+[node name="Right" type="StaticBody2D" parent="."]
+position = Vector2(1820, 300)
+
+[node name="Shape" type="CollisionShape2D" parent="Right"]
+shape = SubResource("Right")
+
+[node name="Block" type="Polygon2D" parent="Right"]
+polygon = PackedVector2Array(-20, -350, 20, -350, 20, 350, -20, 350)
+color = Color(0.26,0.25,0.41,1)
+
+[node name="Edge" type="Line2D" parent="Right"]
+points = PackedVector2Array(-20, -348, 20, -348)
+width = 4.0
+default_color = Color(0.65,0.62,0.84,1)
+
+[node name="Lower" type="StaticBody2D" parent="." groups=["one_way"]]
+position = Vector2(320, 398)
+
+[node name="Shape" type="CollisionShape2D" parent="Lower"]
+shape = SubResource("Lower")
+one_way_collision = true
+
+[node name="Block" type="Polygon2D" parent="Lower"]
+polygon = PackedVector2Array(-150, -8, 150, -8, 150, 8, -150, 8)
+color = Color(0.1,0.59,0.68,1)
+
+[node name="Edge" type="Line2D" parent="Lower"]
+points = PackedVector2Array(-150, -6, 150, -6)
+width = 4.0
+default_color = Color(0.43,1,1,1)
+
+[node name="Upper" type="StaticBody2D" parent="." groups=["one_way"]]
+position = Vector2(540, 268)
+
+[node name="Shape" type="CollisionShape2D" parent="Upper"]
+shape = SubResource("Upper")
+one_way_collision = true
+
+[node name="Block" type="Polygon2D" parent="Upper"]
+polygon = PackedVector2Array(-130, -8, 130, -8, 130, 8, -130, 8)
+color = Color(0.1,0.59,0.68,1)
+
+[node name="Edge" type="Line2D" parent="Upper"]
+points = PackedVector2Array(-130, -6, 130, -6)
+width = 4.0
+default_color = Color(0.43,1,1,1)
+
+[node name="Shuttle" type="AnimatableBody2D" parent="." groups=["one_way"]]
+position = Vector2(800, 270)
+script = ExtResource("2")
+travel = Vector2(300, 0)
+
+[node name="Shape" type="CollisionShape2D" parent="Shuttle"]
+shape = SubResource("Shuttle")
+one_way_collision = true
+
+[node name="Block" type="Polygon2D" parent="Shuttle"]
+polygon = PackedVector2Array(-90, -10, 90, -10, 90, 10, -90, 10)
+color = Color(0.72,0.35,1,1)
+
+[node name="Edge" type="Line2D" parent="Shuttle"]
+points = PackedVector2Array(-90, -8, 90, -8)
+width = 4.0
+default_color = Color(1,0.75,1,1)
+
+[node name="Step" type="StaticBody2D" parent="." groups=["one_way"]]
+position = Vector2(1020, 400)
+
+[node name="Shape" type="CollisionShape2D" parent="Step"]
+shape = SubResource("Step")
+one_way_collision = true
+
+[node name="Block" type="Polygon2D" parent="Step"]
+polygon = PackedVector2Array(-130, -10, 130, -10, 130, 10, -130, 10)
+color = Color(0.1,0.59,0.68,1)
+
+[node name="Edge" type="Line2D" parent="Step"]
+points = PackedVector2Array(-130, -8, 130, -8)
+width = 4.0
+default_color = Color(0.43,1,1,1)
+
+[node name="Ledge" type="StaticBody2D" parent="."]
+position = Vector2(1360, 280)
+
+[node name="Shape" type="CollisionShape2D" parent="Ledge"]
+shape = SubResource("Ledge")
+
+[node name="Block" type="Polygon2D" parent="Ledge"]
+polygon = PackedVector2Array(-130, -20, 130, -20, 130, 20, -130, 20)
+color = Color(0.26,0.25,0.41,1)
+
+[node name="Edge" type="Line2D" parent="Ledge"]
+points = PackedVector2Array(-130, -18, 130, -18)
+width = 4.0
+default_color = Color(0.65,0.62,0.84,1)
+
+[node name="Ramp" type="StaticBody2D" parent="."]
+position = Vector2(1590, 460)
+
+[node name="Shape" type="CollisionShape2D" parent="Ramp"]
+shape = SubResource("Ramp")
+
+[node name="Block" type="Polygon2D" parent="Ramp"]
+polygon = PackedVector2Array(-90, -70, 90, -70, 90, 70, -90, 70)
+color = Color(0.26,0.25,0.41,1)
+
+[node name="Edge" type="Line2D" parent="Ramp"]
+points = PackedVector2Array(-90, -68, 90, -68)
+width = 4.0
+default_color = Color(0.65,0.62,0.84,1)
+
+[node name="Hero" parent="." instance=ExtResource("1")]
+position = Vector2(300, 500)
+
+[node name="Camera2D" type="Camera2D" parent="Hero"]
+limit_left = 0
+limit_top = 0
+limit_right = 1800
+limit_bottom = 650

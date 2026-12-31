@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/last_stand.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"last_stand"
+title = "Last Stand"
+description = "Abaixo de 25% de vida, escudo de 15% por 4 s. Recarga de 60 s."
+price = 550
+category = 3
+value = 0.15

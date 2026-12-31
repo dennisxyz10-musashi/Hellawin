@@ -1,14 +1,66 @@
 # HELLAWIN | Plano de desenvolvimento
 
+## Progresso compartilhado
+
+Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o ponto de retomada. Registre recados para o próximo agente no [diário compartilhado](PASSAGEM.md). O marcador [x] indica escopo entregue no protótipo local. [ ] indica que ainda há trabalho ou validação pendente.
+
+- [x] E0 · Configuração e base Git v0.0.1
+- [x] E1 · Movimentação e plataformas
+- [x] E2 · Combate e quatro heróis iniciais
+- [x] E3 · Mundo jogável, tropas, névoa, torres e Coveiro
+- [x] E4 · Progressão, talentos e itens universais
+- [ ] E5 · Interface e jogo local, falta partida com dois jogadores
+- [ ] E6 · Validação visual e Windows, falta teste com controle físico
+- [ ] M02 · Seis heróis, itens e testes 3v3
+- [ ] M03 · Objetivos e acabamento de Neon Graveyard
+- [ ] M04 · Arte, áudio e desempenho
+- [ ] M05 · Partidas privadas online
+- [ ] M06 · Balanceamento, segundo mapa e Steam Deck
+- [ ] M10 · Validação comercial e lançamento
+
 ## Situação em 30/12/2026
 
-Etapa 0 validada parcialmente na cópia de trabalho. Falta aplicar ao repositório original e conferir a janela no Windows. No Godot 4.8, importe project.godot e pressione F5. A cena deve abrir vazia, sem personagem ou menus. F8 encerra o teste.
+Concluídos na v0.0.9 conforme MSG-002 em PASSAGEM.md, seleção 3v3, revanche, correções de Q e loja, resumo da partida e medição gráfica local. Permanecem os testes presenciais.
 
-## Próxima tarefa proposta, aguardando aprovação
+Base v0.0.1 confirmada em 015c183. A v0.0.9 inclui menu, HUD, painel F3, loja, duelo local e exportação Windows. Permanecem em validação as etapas 5 e 6. Phantom e Ankh e a arena 3v3 antecipam parte da 0.2. Faltam testes presenciais, controle físico, Steam Deck, exclusivos, balanceamento e marcos posteriores.
 
-Montar a TestArena com duas alturas e um personagem provisório. Verificar caminhada, salto ajustável, subida por baixo, descida voluntária e transporte por plataforma móvel com teclado e controle (MOV-02). Deixar inimigos, inventário, rede e arte final para depois.
+## Neon Graveyard v0.0.9
 
-O primeiro protótipo offline terá Neon Graveyard, Lycan, Vesper, Frank e Saci. Validar primeiro em treino solo e depois com dois jogadores locais. Reservar teste específico de exportação, leitura da interface e controle no Steam Deck. Consultar [critérios de aceitação](GDD.md#16-testes-de-aceitação).
+1. Pressione F5 e escolha Neon Graveyard. T troca o herói. A/D move, W ou ↑ salta e S ou ↓ desce um piso por toque nas passagens e plataformas móveis. M alterna a visão geral.
+2. Mire com mouse, ataque com clique esquerdo e use Q/E. Espaço libera a ultimate a partir do nível 12. No controle use analógico direito, RT, LB/RB e Y.
+3. Siga as tropas, entre na névoa das pontes ou desça à caverna para enfrentar os três neutros. Aproxime-se das mortes para receber XP e participe do dano para ganhar Gold.
+4. Segure F ou View por 3 s sem sofrer dano para retornar. Na base, toque novamente para acessar a [HELLSHOP](ITEMS.md) e talentos dos níveis 3, 6, 9 e 15. P pausa a música.
+5. Destrua as duas torres de uma rota, ficando dentro do alcance delas ao disparar e acertar ataques básicos. Atravesse a barreira aberta e derrote o Coveiro.
+6. Para duelo, conecte o controle antes de abrir a arena. J1 escolhe com T e confirma com W. J2 usa direcional direito e A. O laboratório 3v3 requer teclado e cinco controles.
+
+## Treino de combate v0.0.4
+
+1. Abra scenes/main.tscn e pressione F6. Ande para a direita até o alvo vermelho. Aponte com o mouse ou analógico direito. O ponto indica a direção.
+2. Segure o botão esquerdo ou RT para repetir o ataque. Observe recarga, vida e dano. O alvo volta a ter vida cheia 1,5 s após zerar.
+3. Use T ou direita no direcional digital para alternar Lycan, Vesper, Frank e Saci. Afaste-se para testar os disparos de Vesper e Saci. Com Vesper, segure o salto para planar.
+4. Use Q/LB e E/RB para as habilidades e Espaço/Y para a ultimate. H ou esquerda no direcional simula receber um golpe do alvo. O treino começa no nível 12 simulado.
+5. Para ajustar cada perfil, abra o arquivo com o nome do herói em data/heroes. Expanda Movement, Skill A, Skill B ou Ultimate no Inspetor. Para testar o bloqueio, abra combat_training.tscn e ajuste Training Level em Hero/Combat/Skills para 11.
+
+| Herói | Passiva | Q / LB | E / RB | Espaço / Y |
+| --- | --- | --- | --- | --- |
+| Lycan | Acelera ao perseguir alvo ferido visível | Atravessa inimigos e aplica dano e sangramento em cada alvo | Enfraquece alvos próximos e acelera ataques | 50% de resistência a todos os danos, 20% de dreno nos ataques e magias, +25% de velocidade de ataque e aura de +10% para aliados próximos |
+| Vesper | Recupera vida ao acertar ataques e lança | Perfura alvos | Troca vida por dano básico | Morcegos drenam vida ao redor |
+| Frank | Receber dano carrega o próximo efeito | Lança alvos próximos para cima | Puxa alvos | Soco no chão com onda direcional de alto dano e snare |
+| Saci | Movimento carrega o próximo ataque | Tornado ergue e atordoa | Tornado próprio acelera sem atravessar corpos | Furacão atrai e causa dano periódico |
+
+### Teste de Q e da nova ultimate do Frank
+
+Na cena de treino, aproxime-se do alvo vermelho para testar Q com Lycan e Frank. Para Vesper e Saci, aponte o mouse sobre o alvo e pressione Q. Observe a mensagem abaixo dos comandos, a recarga e a vida do alvo. O golpe de Frank com Q é local. Para a onda, fique no mesmo piso do alvo, mire para o lado dele e use Espaço. Aguarde o alvo pousar caso tenha usado Q antes.
+
+## Como testar a v0.0.2
+
+1. Abra scenes/maps/test_arena.tscn na Godot 4.8 e pressione F6. O boneco laranja começa sob a plataforma ciano.
+2. Pule com W, seta para cima ou A do controle. Após pousar, toque S, ↓ ou baixo no analógico para descer. Espaço fica reservado para a ultimate nos modos com combate.
+3. Suba novamente. Ande com A/D ou analógico esquerdo até a ponta direita da plataforma. Pule para a direita até o segundo nível. Quando a plataforma roxa se aproximar, pule nela e solte os comandos por uma ida e volta.
+4. Confira se a câmera acompanha o percurso e se o piso e os blocos cinza impedem a passagem. F8 encerra.
+5. Para experimentar outro salto, abra data/heroes/test_movement.tres, ajuste Jump Speed ou Gravity no Inspetor, salve e repita F5. Valores iniciais em [decisões](DECISIONS.md).
+
+O primeiro protótipo offline inclui Neon Graveyard, Lycan, Vesper, Frank e Saci. Validar primeiro em treino solo e depois com dois jogadores locais. Reservar teste específico de exportação, leitura da interface e controle no Steam Deck. Consultar [critérios de aceitação](GDD.md#16-testes-de-aceitação).
 
 ## 15. Roadmap de produção
 

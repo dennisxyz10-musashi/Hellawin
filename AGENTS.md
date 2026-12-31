@@ -2,6 +2,10 @@
 
 O criador decide o design e está aprendendo programação. Comunique-se em português brasileiro, explique termos técnicos e forneça passos simples para testar no editor.
 
+## Continuidade entre Codex e Gemini
+
+Antes de editar, leia [tarefas](Docs/TAREFAS.md) e [última passagem](Docs/PASSAGEM.md). Registre o ID e os arquivos em uso ao assumir uma tarefa. Ao parar, atualize a lista, o marcador da etapa no [roadmap](Docs/ROADMAP.md) e acrescente uma entrada ao diário com evidências e próximo passo. Preserve o trabalho local, inclusive os arquivos ainda sem commit. A lista organiza prioridades e não substitui decisões do criador.
+
 ## Antes de editar
 
 1. Confira o estado do Git e preserve alterações locais. Leia [GDD](Docs/GDD.md), [decisões](Docs/DECISIONS.md), [plano](Docs/ROADMAP.md) e [histórico](Docs/CHANGELOG.md). Respeite a grafia Docs em sistemas sensíveis a maiúsculas.

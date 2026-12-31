@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/movement.gd" id="1"]
+[ext_resource type="Resource" path="res://data/heroes/test_movement.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/input/local_input.gd" id="3"]
+
+[ext_resource type="Script" path="res://scripts/hero_plate.gd" id="plate"]
+
+[ext_resource type="Script" path="res://scripts/hero_visual.gd" id="visual"]
+
+[sub_resource type="RectangleShape2D" id="body"]
+size = Vector2(32, 48)
+
+[node name="TestHero" type="CharacterBody2D"]
+script = ExtResource("1")
+profile = ExtResource("2")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("body")
+
+[node name="Body" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-16,-18,-10,-24,10,-24,16,-18,16,24,-16,24)
+color = Color(1,0.51,0.12,1)
+
+[node name="Visor" type="Polygon2D" parent="Body"]
+polygon = PackedVector2Array(-11,-13,11,-13,11,-4,-11,-4)
+color = Color(0.1,0.06,0.2,1)
+
+[node name="LocalInput" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("visual")
+
+[node name="Nameplate" type="Node2D" parent="."]
+z_index = 10
+script = ExtResource("plate")

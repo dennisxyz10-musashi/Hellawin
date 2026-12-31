@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/hellbanner.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"hellbanner"
+title = "Hellbanner"
+description = "Aura de dano físico e mágico. 5% solo ou 10% em equipe."
+price = 600
+category = 4
+value = 0.05

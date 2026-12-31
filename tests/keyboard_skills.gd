@@ -1,0 +1,95 @@
+extends SceneTree
+
+var failed := false
+var actor
+var target
+var skills
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+func check(ok: bool, label: String) -> void:
+	print("OK " if ok else "FALHA ", label, " HP=", target.hp)
+	failed = failed or not ok
+
+func tap(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.device = 0
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await frames(2)
+
+func place(x: float) -> void:
+	actor.position = Vector2(x, 506)
+	actor.velocity = Vector2.ZERO
+	target.reset()
+	target.position = Vector2(630, 494)
+	target.velocity = Vector2.ZERO
+	await frames(4)
+
+func run() -> void:
+	var level = load("res://scenes/main.tscn").instantiate()
+	root.add_child(level)
+	current_scene = level
+	actor = level.get_node("CombatTraining/Hero")
+	target = level.get_node("CombatTraining/Target")
+	skills = actor.get_node("Combat/Skills")
+	await frames(5)
+	for test in [["Lycan", 450, 361], ["Vesper", 300, 332], ["Frank", 520, 335], ["Saci", 460, 358],
+			["Phantom", 300, 384], ["Ankh", 500, 360]]:
+		await place(test[1])
+		await tap(KEY_Q)
+		await frames(18)
+		check(skills.hero.hero_name == test[0] and target.hp == test[2], "Q " + test[0])
+		var before: float = skills.cooldowns.get(skills.hero.skill_a, 0.0)
+		await tap(KEY_Q)
+		check(before > 0 and skills.cooldowns[skills.hero.skill_a] < before, "recarga " + test[0])
+		await tap(KEY_T)
+	await tap(KEY_T)
+	await tap(KEY_T)
+	await place(300)
+	await tap(KEY_SPACE)
+	check(target.hp == 400, "onda não é instantânea")
+	await frames(36)
+	check(target.hp == 220 and target.snare > 0, "onda para a direita")
+	target.walk_speed = 180
+	await frames(45)
+	check(absf(target.position.x - 654) < 1 and target.outgoing(40) == 40, "snare limita deslocamento e permite atacar")
+	await frames(87)
+	check(target.snare == 0 and target.position.x > 675 and target.hp == 220, "expiração e impacto único")
+	await place(840)
+	skills.cooldowns.clear()
+	skills.cast(2, Vector2.LEFT)
+	await frames(40)
+	check(target.hp == 220, "onda para a esquerda")
+	await place(300)
+	skills.cooldowns.clear()
+	skills.cast(2, Vector2.LEFT)
+	await frames(40)
+	check(target.hp == 400, "alvo atrás de Frank")
+	var wall := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	shape.shape = RectangleShape2D.new()
+	shape.shape.size = Vector2(2, 100)
+	wall.add_child(shape)
+	wall.position = Vector2(450, 500)
+	level.add_child(wall)
+	await frames(3)
+	skills.cooldowns.clear()
+	skills.cast(2, Vector2.RIGHT)
+	await frames(50)
+	check(target.hp == 400, "parede bloqueia onda")
+	wall.queue_free()
+	skills.cooldowns.clear()
+	await tap(KEY_W)
+	check(not skills.cast(2, Vector2.RIGHT) and not skills.cooldowns.has(skills.hero.ultimate),
+		"soco no ar não inicia recarga")
+	quit(int(failed))

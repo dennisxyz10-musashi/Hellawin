@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="WorldRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/world_rules.gd" id="rules"]
+
+[resource]
+script = ExtResource("rules")
+jump_clearance = 35.0
+wave_interval = 13.0
+first_wave = 3
+wave_limit = 5
+creep_hp = 125
+creep_speed = 90.0
+creep_damage = 12
+creep_range = 72.0
+neutral_hp = 185
+neutral_damage = 18
+neutral_range = 180.0
+neutral_return = 40.0
+tower_hp = 2500
+tower_damage = 34
+tower_creep_multiplier = 2.5
+tower_range = 310.0
+tower_bonus = 0.3
+core_hp = 5800
+core_damage = 46
+core_range = 340.0
+core_bonus = 0.25
+attack_interval = 1.05
+warning_time = 0.8
+root_duration = 0.75
+respawn_delay = 4.0
+blood_moon_interval = 85.0
+blood_moon_duration = 18.0
+blood_moon_warning = 5.0
+blood_moon_bonus = 0.3

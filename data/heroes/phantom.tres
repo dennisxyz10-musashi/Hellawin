@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Soul Rift"
+cooldown = 5
+duration = 3
+reach = 350
+damage = 0
+periodic_damage = 16
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Possession"
+cooldown = 10
+duration = 5
+reach = 360
+damage = 0
+periodic_damage = 0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "System Crash"
+cooldown = 17
+duration = 2
+reach = 260
+damage = 70
+periodic_damage = 0
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 310.0
+acceleration = 2200.0
+air_control = 0.9
+jump_speed = 760.0
+gravity = 1430.0
+glide_limit = 100.0
+
+[resource]
+script = ExtResource("hero")
+kit = 4
+passive = "Residual Haunting"
+passive_bonus = 0.4
+max_hp = 245
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Phantom"
+color = Color(0.44,0.96,0.92,1)
+movement = SubResource("movement")
+attack_name = "Ectoplasmic Pulse"
+damage = 27
+cooldown = 0.46
+reach = 520.0
+projectile_speed = 810.0

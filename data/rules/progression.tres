@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ProgressionRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/progression_rules.gd" id="rules"]
+
+[resource]
+script = ExtResource("rules")
+radius = 480.0
+credit_window = 6.0
+xp_step = 100
+creep_xp = 24
+neutral_xp = 60
+creep_gold = 40
+neutral_gold = 100
+pickup_radius = 50.0
+lifetime = 35.0
+growth = 0.02
+comeback_gap = 3
+comeback = 0.08
+return_per_level = 0.25
+return_cap = 10.0
+talent_bonus = 0.08
+ascension_bonus = 0.16

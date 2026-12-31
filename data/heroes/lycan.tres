@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Savage Rush"
+cooldown = 4
+duration = 0.22
+reach = 209
+area_radius = 55
+damage = 39
+speed = 950
+periodic_damage = 7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Primal Howl"
+cooldown = 7
+duration = 3
+reach = 220
+bonus = 0.35
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Blood Moon"
+cooldown = 16
+duration = 5
+bonus = 0.25
+resistance = 0.5
+drain = 0.2
+ally_haste = 0.1
+reach = 240
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 405.0
+acceleration = 3000.0
+air_control = 0.8
+jump_speed = 820.0
+gravity = 1850.0
+glide_limit = 0.0
+
+[resource]
+script = ExtResource("hero")
+kit = 0
+passive = "Blood Scent"
+passive_bonus = 0.25
+passive_distance = 500
+max_hp = 320
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Lycan"
+color = Color(1,0.48,0.12,1)
+movement = SubResource("movement")
+attack_name = "Cyber Claws"
+damage = 32
+cooldown = 0.36
+reach = 105.0
+projectile_speed = 0.0

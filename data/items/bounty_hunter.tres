@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bounty_hunter.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"bounty_hunter"
+title = "Bounty Hunter"
+description = "+15% contra neutros e +10% contra estruturas."
+price = 400
+category = 3
+value = 0.15

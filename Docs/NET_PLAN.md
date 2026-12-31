@@ -1,0 +1,56 @@
+# HELLAWIN | Plano técnico de partidas privadas online (M05)
+
+Documento de planejamento (**EXPERIMENTAL** / pré-implementação) para a etapa **M05 — Partidas privadas online**, sem introdução de servidores, APIs ou dependências pagas nesta fase. Referências: [GDD](GDD.md), [Decisões](DECISIONS.md) e [Tarefas](TAREFAS.md).
+
+## 1. Escopo da fase M05
+
+- **Objetivo:** permitir partidas privadas 1v1 até 3v3 em `Neon Graveyard` entre amigos (host dedicado local ou *listen server* via `ENetMultiplayerPeer` nativo da Godot 4.8), sem matchmaking público nem backend pago.
+- **Restrição:** manter o modo offline atual (`Neon Graveyard`, `Treino livre`, `Duelo local` e `Arena 3v3`) funcionando sem regressões.
+
+## 2. Topologia e autoridade do servidor
+
+- **Modelo:** cliente-servidor autoritativo em `60 Hz` fixos (`_physics_process`), reaproveitando a separação já existente entre entrada (`scripts/input/local_input.gd`, `scripts/input/combat_input.gd`) e simulação (`scripts/systems/`).
+- **O cliente envia apenas intenções (inputs) com número de tick:**
+  - `move_x`, `jump_pressed`, `jump_held`, `drop_pressed` (equivalentes aos argumentos de `step_movement`).
+  - `aim_dir`, `attack_held`, `cast_slot` (`skill_a`, `skill_b`, `ultimate`), `recall_held`.
+  - Comandos discretos de interface via RPC confiável: compra/venda na `HELLSHOP` (`Progression.buy` / `sell`), escolha de talento (`Progression.choose`) e seleção/confirmação de herói no lobby.
+- **O servidor decide e replica o estado canônico:**
+  - Física e colisão de heróis (`movement.gd`), plataformas móveis (`shuttle.gd`), projéteis e habilidades (`skills.gd`, `basic_attack.gd`, `strike.gd`, `shockwave.gd`).
+  - Estado do mundo (`world.gd`): ondas de tropas, neutros, torres, barreiras, Coveiro, relógio e vitória.
+  - Economia e progressão (`progression.gd`, `inventory.gd`): XP coletivo, Gold, drops físicos, talentos, inventário e revenda.
+- **Validações obrigatórias no servidor:** rejeitar compra/venda fora da base segura, talento fora do marco, ultimate antes do nível 12, ataque básico a torre fora do alcance defensivo e dano de ultimate em estruturas sem permissão.
+
+## 3. Visibilidade segura (névoa / stealth — VIS-01)
+
+Conforme regra **APROVADA** no GDD (capítulo 8): quem está fora da zona de névoa (`world.gd::FOG`) não pode ver ocupantes internos; quem está dentro vê o exterior e todos na mesma zona.
+
+- **Regra de rede:** o servidor **não envia** posição, animação, barra de vida nem eventos visuais de um herói oculto na névoa para clientes sem visão sobre aquela zona (evita *maphack* por inspeção de pacotes).
+- **Implementação prevista:**
+  1. Em vez de replicação global cega por `MultiplayerSynchronizer`, filtrar snapshots por equipe/jogador (ou usar `set_visibility_for(peer_id, visible)` por entidade).
+  2. Quando um herói entra em uma zona `FOG[i]`, o servidor calcula a visibilidade para cada `peer_id` adversário: só fica visível se algum aliado do `peer_id` estiver na mesma `FOG[i]`.
+  3. Ao sair da névoa (ou quando um adversário entra na mesma zona), o servidor envia o snapshot imediato da posição atual para evitar salto visual de posições antigas.
+  4. Não adicionar revelação por ataque ou sensores sem aprovação do criador.
+
+## 4. Fluxo de sala privada e reconexão
+
+- **Sala privada:**
+  - Host cria sala (porta UDP configurável, código/IP local ou LAN/VPN privada) e escolhe modo (`Duelo` ou `3v3`).
+  - Lobby replica escolhas de equipe e herói sem repetição (reaproveitando a regra de reserva de `duel.gd` / `teams.tscn`).
+  - Partida só inicia quando todos os jogadores conectados confirmarem.
+- **Reconexão:**
+  - Cada jogador recebe um `session_token` temporário gerado pelo host ao entrar no lobby.
+  - Em queda de conexão: o herói permanece controlado pelo servidor (parado ou recuando para base, comportamento **EM ABERTO** para decisão do criador), sem perder Gold, inventário ou talentos.
+  - Ao reconectar com o mesmo `session_token`, o servidor reenvia um **snapshot completo** do estado atual (mapa, torres derrubadas, barreiras abertas, `Progression`, `Inventory`, tempo de partida e posições visíveis) e devolve o controle do herói ao `peer_id`.
+
+## 5. Etapas sugeridas para implementação futura (M05)
+
+1. **M05-03 (Protocolo de entrada):** encapsular `local_input.gd` e `combat_input.gd` em uma estrutura `InputFrame` serializável, mantendo 100% de compatibilidade offline.
+2. **M05-04 (Host/Cliente local em loopback):** subir 1 servidor + 2 clientes headless em `tests/network.gd` validando movimentação, ataque e fim de duelo autoritativos.
+3. **M05-05 (Filtro de névoa VIS-01 em rede):** teste automatizado confirmando que o cliente fora da névoa não recebe coordenadas do adversário oculto.
+4. **M05-06 (Reconexão e snapshot):** teste desconectando um cliente no meio da partida e verificando restauração de nível, Gold, itens, torres e controle.
+
+## 6. Decisões em aberto para o criador antes de codificar M05
+
+- Comportamento do herói desconectado (fica parado na posição, tenta retornar à base ou pausa a partida privada?).
+- Modelo de conexão inicial: apenas IP/porta direta (LAN/Radmin/Tailscale) ou algum relay gratuito no futuro?
+- Limite de ping / interpolação visual aceitável para o combate de plataforma.

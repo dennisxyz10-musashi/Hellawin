@@ -1,5 +1,15 @@
 # HELLAWIN | Registro de decisões
 
+## 30/12/2026 — Revisão v0.0.8
+
+Estas decisões substituem os controles e parâmetros anteriores no protótipo. As regras numéricas de balanceamento permanecem experimentais.
+
+- S ou ↓ desce sem salto. F ou View retorna após três segundos sem dano e abre a loja quando pressionado na base. Cura de 30% da vida máxima por segundo. [Catálogo e revenda](ITEMS.md).
+- Oito torres com 2.400 de vida inicial, Coveiro com 5.500 e colisão de 86 × 144 px. Tropas com 120 de vida e 12 de dano a cada onda de 14 s. Neutros com 170 de vida, 16 de dano, 60 XP e 100 Gold de base, retorno em 42 s.
+- Ultimates exigem permissão explícita para ferir estruturas. Lycan recebe 50% de resistência, 20% de dreno em ataques e magias, 25% de velocidade de ataque e concede 10% de velocidade de ataque aos aliados próximos.
+- O criador priorizou duelo local com teclado e controle. Phantom, Ankh e 3v3 são experimentos offline. A arena de equipes usa teclado e cinco controles.
+- O criador forneceu as imagens HELLSHOP, atlas de itens e referência de Neon Graveyard, além da faixa Supernatural Mischief. Arte provisória do mapa e unidades adaptada da referência. Uso local solicitado pelo criador. Licenças comerciais ainda não verificadas.
+
 Base de 30/12/2026 conforme [GDD v1.0](GDD.md). Este índice destaca decisões que afetam o protótipo. O GDD integral conserva as ressalvas de cada regra.
 
 | Estado | Regra ou hipótese | Impacto e verificação |
@@ -16,6 +26,48 @@ Base de 30/12/2026 conforme [GDD v1.0](GDD.md). Este índice destaca decisões q
 
 Em 30/12/2026 foi preservada a grafia Docs do disco. O arquivo .gdignore evita importar as ilustrações como recursos do jogo. Uma cena Main vazia permite testar F5 sem criar regras. Nenhuma decisão de design mudou.
 
+## Experimento de movimentação v0.0.2 em 30/12/2026
+
+Em 30/12/2026 o criador substituiu Espaço por W ou ↑ para saltar e R por Espaço para a futura ultimate. MOV-02 mantém S + salto para descer. Controle sem alterações.
+
+Um boneco provisório usa test_movement.tres. Velocidade de 320 px/s, aceleração de 2400 px/s², controle aéreo de 75% da aceleração, impulso de 800 px/s, gravidade de 1800 px/s² e queda limitada a 1000 px/s. Salto único no chão. Descer ignora apenas o apoio atravessável até o corpo passar. A combinação de descida em piso sólido não salta.
+
+No Inspetor da TestArena, Shuttle percorre 300 px horizontais com ciclo de 4 s (Travel e Period). Câmera lateral limitada à arena. Controles de referência do capítulo 4 com zona morta de 0,30 no Mapa de Entrada. São hipóteses locais para MOV-02. Perfis dos heróis, câmera final e parâmetros definitivos continuam abertos.
+
+## Experimentos da etapa 2 em 30/12/2026
+
+O avanço foi autorizado após teste da movimentação. A v0.0.3 usa troca de perfil de treino por T ou direcional direito, preservando a recarga. A mira segue o mouse ou a última direção do analógico direito. Ataque contínuo enquanto pressionado, sem mana. A colisão usa uma linha na direção da mira até o primeiro corpo, inclusive terreno. Projéteis percorrem essa linha progressivamente. São hipóteses para COM-01, sem decisão definitiva sobre geometria ou balanceamento.
+
+Nos quatro arquivos de data/heroes, Damage é dano físico em pontos, Cooldown é a espera em segundos, Reach é o alcance em pixels e Projectile Speed é a velocidade em px/s (zero para corpo a corpo). Glide Limit limita a queda em px/s enquanto o salto estiver pressionado, com zero desativado. Alvo passivo configurável no nó Target, sem recompensas.
+
+### Kits de treino v0.0.4
+
+O criador autorizou avançar após testar o combate básico. Os dois tornados do Saci preservam as ideias aprovadas. Os demais detalhes dos kits continuam experimentais. Nível 12 simulado apenas no treino, sem sistema de XP. A troca restaura a vida do herói e cancela bônus próprios, mantendo recargas por habilidade e efeitos já lançados. O golpe manual do alvo respeita atordoamento e enfraquecimento e deixa ao menos 1 de vida. Blood Pact exige vida superior ao custo. A passiva de Frank usa dano recebido, sem custo de vida.
+
+Duration, Interval e Cooldown usam segundos. Reach e Passive Distance usam pixels. Speed e Impulse usam px/s. Cost, Healing, Damage e Periodic Damage usam pontos de vida. Bonus e Passive Bonus são frações (0,25 equivale a 25%). Bleed Ticks conta aplicações. Os campos são compartilhados entre habilidades e só têm efeito quando a mecânica correspondente se aplica. A lança perfura alvos, mas para no cenário. A visão de Lycan usa linha direta até o alvo de treino. Sem regras finais de defesa, visão por zona ou acúmulo de efeitos.
+
+### Frank e visibilidade do Q em 30/12/2026
+
+Por decisão do criador, a ultimate de descargas foi substituída por um soco no chão que emite uma onda direcional de dano alto e snare. Hipóteses editáveis em frank.tres → Ultimate incluem dano 180, alcance 720 px, velocidade 900 px/s, altura 76 px, recarga 15 s, duração 2 s e raio horizontal do snare de 24 px. A onda segue o lado horizontal da mira, exige apoio, para na borda ou parede e acerta cada alvo uma vez. Snare limita caminhada em torno do impacto e permite ataques. A definição geral continua em aberto. O Q mantém o lançamento local. O teste keyboard_skills.gd cobre entrada, recarga, colisão, direção e expiração.
+
+### Mundo solo v0.0.5 em 30/12/2026
+
+Etapa 3 autorizada após o teste do combate pelo criador. Valores experimentais em data/maps/neon_graveyard.tres. Distâncias em pixels, velocidades em px/s, tempos em segundos, dano e vida em pontos, bônus em frações. Duas torres por rota e equipe. Ondas de 3, 4 e depois 5 tropas por rota a cada 14 s. Zumbis de curto alcance e esqueletos de alcance maior. Tropas podem se sobrepor. Neutros retornam após 20 s. Sem XP ou Gold nesta etapa.
+
+A queda da torre externa aumenta a vida máxima e atual da interna pelo mesmo valor adicional (30% da máxima original) e o dano em 30%. Sem regeneração. A barreira bloqueia ataques nos dois sentidos e permite passagem aliada. A barreira de retorno é permanente. A retaliação contra agressor de herói aliado usa dois intervalos de ataque em teste simulado. A névoa usa perspectiva local e não revela por ataque.
+
+Uma rota limpa libera o chefe. Por torre restante, +25% no ataque e na vida efetiva, dividindo o dano recebido pelo multiplicador. Golpe de área anunciado a cada terceiro ataque restringe movimento. A derrota do chefe encerra a partida. O nível 12 e o retorno de 4 s são temporários até a progressão. Não há bots de heróis. Blood Moon como evento de mapa continua experimental e pendente.
+
+### Travessias, torres e progressão v0.0.6 em 30/12/2026
+
+O criador solicitou travessias nas plataformas móveis e perto de cada torre. Quatro pares de placas integram os dois pisos. A inferior calcula o impulso com a gravidade do perfil, a diferença de altura e Jump Clearance (px). O piso superior comum é sólido. As ligações de base e central também têm trechos atravessáveis.
+
+Autoataques de heróis só danificam torres no alcance defensivo. A verificação usa distância, rota e barreiras no disparo e no impacto. Não depende de a torre já estar mirando o herói. Não restringe habilidades nem tropas. Teste em passages.gd.
+
+Hipóteses da etapa 4 em data/rules/progression.tres. Nível 1 a 15, 100 XP por nível, 2% linear de vida e dano básico por nível adicional. Presença em 480 px. Tropas rendem 24 XP e 40 Gold, neutros 50 XP e 90 Gold. Maior soma de dano nos últimos 6 s entre jogadores próximos recebe o principal. Empate favorece quem atingiu a soma primeiro. O último golpe próximo recebe 5% sem alterar os 30% dos demais. Sem crédito, uma moeda de 40% fica por 35 s e pode ser coletada em 50 px. Arredondamento ao inteiro mais próximo. Déficit de 3 níveis concede 8% adicionais de XP e Gold. Retorno cresce 0,25 s por nível até 10 s.
+
+Painel provisório com pausa solo. Três escolhas por marco, bônus acumuláveis de 8%, com 16% na ascensão. Três itens universais iniciais a 180 Gold cada, uma compra por item e bônus de 15%. O herói local mantém seus equipamentos e talentos ao trocar de perfil. O catálogo completo e os valores finais seguem abertos. O treino mantém nível 12 simulado. O mapa solo tem apenas um herói azul, portanto divisão entre jogadores e recuperação da equipe em desvantagem são validadas por simulação.
+
 ## Pendências do capítulo 16.1
 
 | Área | Questão a resolver antes de fechar implementação |
@@ -31,3 +83,7 @@ Em 30/12/2026 foi preservada a grafia Docs do disco. O arquivo .gdignore evita i
 | Produção | Co-op local/online, bots futuros, hardware-alvo, testes Steam Deck, versionamento, servidor e publicação. |
 
 Cada resolução futura deve indicar data, aprovação do criador, regra anterior, nova regra, impacto e teste associado.
+
+## 30/12/2026 — v0.0.9
+
+Q do Lycan perfura até 209 px, preservando o alcance de 950 px/s por 0,22 s. Ajustável em Reach. Passar o mouse mantém a seleção na loja. No laboratório 3v3 a primeira confirmação reserva o herói.

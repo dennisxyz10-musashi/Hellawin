@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Twister"
+cooldown = 5
+duration = 1.2
+reach = 620
+damage = 42
+speed = 650
+impulse = 485
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Wind Rider"
+cooldown = 7
+duration = 3
+bonus = 0.6
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Hurricane"
+cooldown = 16
+duration = 2.6
+interval = 0.35
+reach = 135
+speed = 290
+impulse = 340
+periodic_damage = 12
+bonus = 0.3
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 365.0
+acceleration = 3200.0
+air_control = 1
+jump_speed = 880.0
+gravity = 1740.0
+glide_limit = 0.0
+
+[resource]
+script = ExtResource("hero")
+kit = 3
+passive = "Mischief"
+passive_bonus = 0.5
+passive_distance = 300
+max_hp = 270
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Saci"
+color = Color(0.23,0.88,1,1)
+movement = SubResource("movement")
+attack_name = "Wind Shot"
+damage = 26
+cooldown = 0.42
+reach = 515.0
+projectile_speed = 720.0

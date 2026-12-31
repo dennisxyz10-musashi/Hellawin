@@ -130,11 +130,11 @@ Awesomenauts: lateralidade, plataforma e economia. Heroes of the Storm: nível c
 | Ação | Teclado e mouse (teste) | Controle (teste) |
 | --- | --- | --- |
 | Andar / mirar | A/D + mouse | Analógico esquerdo / direito |
-| Salto / descer | Espaço / S + Espaço | A / baixo + A |
+| Salto / descer | W ou ↑ / S ou ↓ | A / baixo |
 | Ataque básico | Clique esquerdo | Gatilho direito |
 | Skill A / B | Q / E | LB / RB |
-| Ultimate | R | Y |
-| Loja / talentos | Teclas configuráveis | Menu dedicado |
+| Ultimate | Espaço | Y |
+| Retorno / loja na base | F | View |
 
 **EM ABERTO**  —  Precisão do analógico, assistência de mira, deadzone, rebind, colisão com tropas, empurrões e passagem em gargalos, alcance de câmera, coyote time, salto variável e regras de projéteis por geometria.
 
@@ -190,20 +190,11 @@ São cinco marcos de progressão (3, 6, 9, 12 e 15), com quatro escolhas e uma u
 
 **APROVADO**  —  20 itens universais e 6 exclusivos por personagem. Cada herói terá 26 opções. Com 13 heróis: 98 itens distintos potenciais (20 + 78 exclusivos). Entre os efeitos desejados: lifesteal no autoataque, movimento, defesas física/elemental e redução percentual da duração de debuffs.
 
-### Catálogo universal experimental
+### HELLSHOP
 
-| Categoria | Itens conceituais (sem valores fechados) |
-| --- | --- |
-| Físico (4) | Plasma Core — dano; Overclock — velocidade de ataque; Corrupted Chip — penetração; Impact Module — reforço de ataque. |
-| Elemental (4) | Arcane Reactor — poder; Spell Lens — alcance; Rune Breaker — penetração elemental; Elemental Coil — dano de habilidades. |
-| Defesa (4) | Titanium Skeleton — vida; Nanoshield — defesa física; Arcane Ward — defesa elemental; Reinforced Core — proteção mista. |
-| Sustentação (2) | Blood Battery — lifesteal de ataque; Bio Regenerator — regeneração. |
-| Mobilidade / recarga (3) | Phantom Boots — movimento; Gravity Implant — controle aéreo; Neural Accelerator — cooldown. |
-| Utilidade (3) | Purity Circuit — redução de debuffs; Barrier Module — escudo; Recovery Chip — recuperação de estado/vida (a definir). |
+Consulte o [catálogo de 20 itens](ITEMS.md). Seis espaços, sem duplicatas, revenda progressiva de 50%, 25% e 15%. Loja somente na base invulnerável. Segurar F por três segundos sem dano retorna à base. Pressionar F na base abre a loja. Cura gradual de 30% por segundo em teste.
 
-**EXPERIMENTAL**  —  Itens exclusivos são módulos que aprofundam o estilo do monstro; ver fichas. Preços, poder e combinações precisam de planilha de balanceamento e testes. Começar com um subconjunto funcional, expandir até os totais aprovados.
-
-**EM ABERTO**  —  Quantidade de slots, upgrades, venda, local de compra, limites de atributo, regra de empilhamento, quando itens específicos alteram habilidade vs. atributo. Não implementar monetização.
+**EM ABERTO** — Exclusivos, melhorias e balanceamento. Sem monetização.
 
 ## 7. Mapas — Neon Graveyard
 
@@ -217,7 +208,9 @@ São cinco marcos de progressão (3, 6, 9, 12 e 15), com quatro escolhas e uma u
 
 **EXPERIMENTAL**  —  Blood Moon: durante janela anunciada, dano mágico aumenta 30% para ambas as equipes. Duração, periodicidade, afetação de estruturas e definição de dano mágico/elemental precisam de teste. Não introduzir minigames complexos.
 
-Layout de graybox: base esquerda/azul e direita/vermelha, rotas superior e inferior, uma conexão vertical central, áreas neutras contestadas e zonas de stealth. Plataformas atravessáveis e móveis, barreiras e alternativas de acesso para heróis de salto curto.
+Ultimates não causam dano a estruturas, salvo autorização explícita na habilidade. Ataques básicos de herói exigem alcance defensivo da torre no disparo e no impacto.
+
+Layout em teste com névoa nas pontes e três neutros na caverna, base esquerda/azul e direita/vermelha, rotas superior e inferior, uma conexão vertical central, áreas neutras contestadas e zonas de stealth. Plataformas atravessáveis e móveis, barreiras e alternativas de acesso para heróis de salto curto.
 
 **EM ABERTO**  —  Dimensões, número e espaçamento de torres, duração das ondas, comportamento e recompensa dos neutros, avisos de eventos, geometria simétrica ou espelhada e escala final.
 
@@ -356,9 +349,9 @@ Garras de plasma, pelagem cinza, lenço laranja; salto explosivo e horizontal.
 | --- | --- |
 | Ataque | Cyber Claws: golpes rápidos de garras. |
 | Passiva | Blood Scent: aceleração na direção de inimigos feridos visíveis. |
-| Skill A | Savage Rush: investida com sangramento (DoT). |
+| Skill A | Savage Rush atravessa inimigos até o alcance máximo, com um impacto e sangramento por alvo. Barreiras interrompem a investida. |
 | Skill B | Primal Howl: reduz dano próximo e acelera ataques próprios. |
-| Ultimate (12) | Blood Moon: transformação temporária, mais dano, velocidade e regeneração. |
+| Ultimate (12) | Blood Moon: 50% de resistência a todos os danos, 20% de dreno nos ataques e magias, +25% de velocidade de ataque e aura de +10% para aliados próximos. |
 
 > Seis itens exclusivos — propostas (efeitos e preços a detalhar): Claws, Lunar Implant, Predator Sensors, Hydraulic Tendons, Rabies Injector, Beast Cortex.
 
@@ -402,7 +395,7 @@ Corpo robusto, punhos hidráulicos e reator verde; salto curto e pesado.
 | Passiva | Living Battery: dano recebido fortalece efeito seguinte; não é custo de habilidade. |
 | Skill A | Thunder Slam: impacto elétrico e lançamento para cima. |
 | Skill B | Magnetic Grip: atrai inimigo. |
-| Ultimate (12) | Overload: descargas ao redor do corpo. |
+| Ultimate (12) | Soco no chão que gera uma onda de choque na direção do alvo, com dano alto e snare (aprovado pelo criador). Nome experimental: Ruptura Sísmica. |
 
 > Seis itens exclusivos — propostas (efeitos e preços a detalhar): Tesla Coil, Hydraulic Plates, Core Capacitor, Magnet Driver, Reactor Shield, Heavy Bearings.
 

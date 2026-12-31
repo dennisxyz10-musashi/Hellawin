@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/bloodfang.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"bloodfang"
+title = "Bloodfang"
+description = "Recupera 10% do dano básico efetivo."
+price = 500
+category = 0
+value = 0.1

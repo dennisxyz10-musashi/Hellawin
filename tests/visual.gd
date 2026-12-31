@@ -1,0 +1,50 @@
+extends SceneTree
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func snap(label: String) -> void:
+	for i in 8:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	var texture := root.get_texture().get_image()
+	if texture:
+		print(label, " ",texture.get_size()," ",texture.save_png(ProjectSettings.globalize_path("res://../build/"+label+".png")))
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
+	for scene in ["ui/home","maps/neon_graveyard","maps/duel","maps/teams","main"]:
+		var level = load("res://scenes/" + scene + ".tscn").instantiate()
+		root.add_child(level)
+		current_scene = level
+		await snap(scene.get_file())
+		if scene=="maps/neon_graveyard":
+			var shop = level.get_node("Display/BuildMenu")
+			level.progress.wallets[level.hero] = 2400
+			for index in [0,10,16,8]:
+				level.progress.buy(level.hero,index)
+			shop.show()
+			shop._refresh()
+			shop.purchases[16].grab_focus()
+			await snap("hellshop")
+			shop.hide()
+			level.overview = true
+			await snap("map")
+			level.overview = false
+			level.hero.position = Vector2(1580,1296)
+			await snap("jungle")
+			level.hero.position = Vector2(1270,696)
+			await snap("fog")
+			for unit in level.units.duplicate():
+				if unit.kind == level.Kind.TOWER and unit.lane==0 and unit.team==1:
+					unit.take_damage(99999)
+			for unit in level.units:
+				if unit.kind==level.Kind.CORE and unit.team==1:
+					unit.take_damage(99999)
+					break
+			await snap("result")
+		level.queue_free()
+		await process_frame
+	root.get_node("Music").stop()
+	await create_timer(0.3).timeout
+	quit()

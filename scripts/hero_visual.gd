@@ -1,0 +1,141 @@
+extends Node2D
+
+const Kit = HeroDefinition.Kit
+const SPRITES := {
+	Kit.LYCAN: [preload("res://assets/art/lycan_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
+	Kit.FRANK: [preload("res://assets/art/frank_run.png"), Vector2i(4, 2), Rect2(-41, -54, 82, 82), 1, 0],
+	Kit.VESPER: [preload("res://assets/art/vesper_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
+	Kit.SACI: [preload("res://assets/art/saci_run.png"), Vector2i(4, 1), Rect2(-36, -46, 72, 72), 0, 2],
+}
+const INK := Color("161329")
+const METAL := Color("8387aa")
+@onready var actor = get_parent()
+@onready var combat = actor.get_node_or_null("Combat")
+@onready var skills = combat.get_node_or_null("Skills") if combat else null
+var phase := 0.0
+var prev_remaining := 0.0
+var prev_buff := 0.0
+var prev_ult := 0.0
+var attack_anim := 0.0
+var cast_anim := 0.0
+
+func _ready() -> void:
+	if combat:
+		actor.get_node("Body").hide()
+
+func _process(delta: float) -> void:
+	if not combat:
+		return
+	phase += delta * (13.0 if absf(actor.velocity.x)>10 else 3.0)
+	if absf(combat.aim.x) > 0.1:
+		scale.x = signf(combat.aim.x)
+	if combat.remaining > prev_remaining + 0.01:
+		attack_anim = 0.16
+	prev_remaining = combat.remaining
+	if skills:
+		if skills.buff > prev_buff + 0.05 or skills.ultimate > prev_ult + 0.05 or skills.rushing > 0.0:
+			cast_anim = 0.28
+		prev_buff = skills.buff
+		prev_ult = skills.ultimate
+	attack_anim = maxf(0.0, attack_anim - delta)
+	cast_anim = maxf(0.0, cast_anim - delta)
+	queue_redraw()
+
+func _poly(points: Array, tint: Color) -> void:
+	var vertices := PackedVector2Array(points)
+	draw_colored_polygon(vertices,tint)
+	vertices.append(vertices[0])
+	draw_polyline(vertices,INK,1.5,true)
+
+func _draw() -> void:
+	if not combat:
+		return
+	var kit: int = combat.definition.kit
+	if SPRITES.has(kit):
+		var cfg: Array = SPRITES[kit]
+		var sheet: Texture2D = cfg[0]
+		var grid: Vector2i = cfg[1]
+		var total: int = grid.x * grid.y
+		var moving := absf(actor.velocity.x) > 10.0
+		var frame: int = cfg[3]
+		if not actor.is_on_floor():
+			frame = cfg[4]
+		elif moving:
+			frame = int(phase) % total
+		var cell := sheet.get_size() / Vector2(grid)
+		var region := Rect2(Vector2((frame % grid.x) * cell.x, (frame / grid.x) * cell.y), cell)
+		var bob := -absf(sin(phase * 1.15)) * (5.0 if kit == Kit.VESPER else 2.0) if moving and actor.is_on_floor() else 0.0
+		var lean := (0.07 if kit == Kit.VESPER else 0.03) * sin(phase) if moving and actor.is_on_floor() else 0.0
+		var lunge := 6.0 * (attack_anim / 0.16)
+		var sx := 1.0 + 0.10 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
+		var sy := 1.0 - 0.07 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
+		var modulate_tint := Color.WHITE.lerp(combat.definition.color.lightened(0.35), cast_anim / 0.28 * 0.55)
+		draw_set_transform(Vector2(lunge, bob), lean, Vector2(sx, sy))
+		draw_texture_rect_region(sheet, cfg[2], region, modulate_tint)
+		draw_set_transform(Vector2.ZERO)
+		if attack_anim > 0.0:
+			var a := attack_anim / 0.16
+			var c: Color = combat.definition.color
+			draw_arc(Vector2(18, -4), 16.0 + (1.0 - a) * 10.0, -0.9, 0.9, 12, Color(c.r, c.g, c.b, a * 0.85), 3.0)
+		if cast_anim > 0.0:
+			var ca := cast_anim / 0.28
+			var c: Color = combat.definition.color
+			draw_arc(Vector2(0, -8), 22.0 + (1.0 - ca) * 26.0, 0.0, TAU, 24, Color(c.r, c.g, c.b, ca * 0.8), 3.0)
+		return
+	var tint: Color = combat.definition.color
+	var step := sin(phase)*6.0 if absf(actor.velocity.x)>10 else 0.0
+	if not actor.is_on_floor():
+		step = -4.0
+	for side in [-1,1]:
+		if kit == Kit.SACI and side == -1:
+			continue
+		var foot := Vector2((6+step)*side if kit!=Kit.SACI else 0,20)
+		draw_line(Vector2(0,6),foot,INK,9)
+		draw_rect(Rect2(foot-Vector2(4,2),Vector2(12,6)),tint.darkened(0.25))
+	draw_set_transform(Vector2(0,sin(phase)*0.9))
+	draw_rect(Rect2(-10,-4,20,18),INK)
+	draw_rect(Rect2(-8,0,16,10),tint.darkened(0.5))
+	match kit:
+		Kit.PHANTOM:
+			_poly([Vector2(-16,15),Vector2(-13,-14),Vector2(0,-26),Vector2(12,-19),
+				Vector2(15,11),Vector2(-3,17)],Color("4b3b87"))
+			draw_circle(Vector2(3,-9),11,INK)
+			draw_line(Vector2(-4,-9),Vector2(1,-8),tint,3)
+			draw_arc(Vector2(14,4),7,phase,phase+5,18,tint,2)
+		Kit.ANKH:
+			_poly([Vector2(-16,10),Vector2(-16,-17),Vector2(0,-26),Vector2(14,-16),Vector2(10,12)],tint)
+			draw_circle(Vector2(1,-7),11,Color("2d7880"))
+			for i in 3:
+				draw_line(Vector2(-11,i*5-1),Vector2(11,i*5-4),Color("fff3cb"),3)
+			draw_line(Vector2(17,19),Vector2(17,-14),tint,3)
+			draw_circle(Vector2(17,-16),4,Color("7ffff7"))
+		Kit.LYCAN:
+			_poly([Vector2(-14,-5),Vector2(-16,-25),Vector2(-5,-19),Vector2(11,-24),
+				Vector2(14,-10),Vector2(20,-8),Vector2(12,0),Vector2(-6,0)],METAL)
+			_poly([Vector2(-10,-1),Vector2(-27,-4),Vector2(-21,1),Vector2(-27,6),Vector2(-6,3)],tint)
+			draw_line(Vector2(-11,0),Vector2(11,0),tint,5)
+			for i in 3:
+				draw_line(Vector2(9,6+i*3),Vector2(23-i,3+i*3),Color("92fff9"),1.7)
+		Kit.VESPER:
+			_poly([Vector2(-14,-12),Vector2(-25,17),Vector2(0,10),Vector2(4,-8)],Color("b73866"))
+			draw_circle(Vector2(2,-10),11,Color("ffcfbf"))
+			_poly([Vector2(-18,11),Vector2(-13,-17),Vector2(-6,-24),Vector2(9,-23),
+				Vector2(17,-15),Vector2(4,-17),Vector2(-6,-6),Vector2(-8,8)],Color("dedafa"))
+			draw_rect(Rect2(8,2,16,5),tint)
+			draw_rect(Rect2(9,5,5,7),tint)
+		Kit.FRANK:
+			draw_rect(Rect2(-14,-21,28,20),Color("85b593"))
+			draw_rect(Rect2(-15,-24,30,6),INK)
+			for i in [-1,1]:
+				draw_rect(Rect2(i*15-7,-4,14,19),METAL)
+				draw_rect(Rect2(i*15-7,7,14,4),INK)
+			draw_circle(Vector2(0,5),7,INK)
+			draw_circle(Vector2(0,5),5,tint)
+		Kit.SACI:
+			draw_circle(Vector2(1,-9),11,Color("995334"))
+			_poly([Vector2(-13,-14),Vector2(-9,-21),Vector2(-23,-20),
+				Vector2(-9,-28),Vector2(5,-24),Vector2(15,-14)],Color("fc405b"))
+			draw_arc(Vector2.ZERO,17,phase,phase+4.6,22,tint,2)
+			draw_arc(Vector2.ZERO,20,phase+3,phase+6,22,Color.WHITE,1)
+	draw_line(Vector2(1,-10),Vector2(10,-11),INK,5)
+	draw_line(Vector2(4,-10),Vector2(9,-11),Color.WHITE,2)

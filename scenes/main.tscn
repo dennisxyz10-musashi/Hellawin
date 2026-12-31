@@ -1,3 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/maps/combat_training.tscn" id="1"]
+
 [node name="Main" type="Node"]
+
+[node name="CombatTraining" parent="." instance=ExtResource("1")]

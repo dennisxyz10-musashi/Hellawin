@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Crimson Lance"
+cooldown = 4
+reach = 850
+damage = 68
+speed = 1100
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Blood Pact"
+cooldown = 7
+duration = 4
+bonus = 0.55
+cost = 35
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Scarlet Eclipse"
+cooldown = 16
+duration = 3
+reach = 300
+periodic_damage = 22
+bonus = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 315.0
+acceleration = 2400.0
+air_control = 0.95
+jump_speed = 810.0
+gravity = 1800.0
+glide_limit = 115.0
+
+[resource]
+script = ExtResource("hero")
+kit = 1
+passive = "Hemophagia"
+passive_bonus = 0.25
+passive_distance = 400
+max_hp = 250
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Vesper"
+color = Color(1,0.32,0.51,1)
+movement = SubResource("movement")
+attack_name = "Blood Pistols"
+damage = 18
+cooldown = 0.24
+reach = 670.0
+projectile_speed = 940.0

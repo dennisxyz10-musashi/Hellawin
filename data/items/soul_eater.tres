@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HellItem" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/item.gd" id="1"]
+
+[ext_resource type="Texture2D" path="res://assets/art/items/soul_eater.png" id="icon"]
+
+[resource]
+script = ExtResource("1")
+icon = ExtResource("icon")
+id = &"soul_eater"
+title = "Soul Eater"
+description = "Recupera 8% do dano mágico efetivo."
+price = 500
+category = 1
+value = 0.08

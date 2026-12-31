@@ -1,5 +1,102 @@
 # HELLAWIN | Histórico de alterações
 
+## 30/12/2026 — v0.0.9
+
+Q perfurante, loja mantém seleção, controle A/B, revanche, escolha 3v3, resumo da partida e medição gráfica. Ver MSG-002.
+
+## 30/12/2026 — v0.0.8 em validação
+
+- Neon Graveyard adaptado, névoa nas pontes, três neutros, passagens verticais, torres e Coveiro ajustados.
+- Base protegida, retorno por F e [HELLSHOP](ITEMS.md) com 20 ícones, inventário e revenda. Música contínua entre menu e fase.
+- Lycan revisado, restrição de ultimates contra estruturas, Phantom e Ankh experimentais e arena de equipes.
+- Exportação Windows e 227 verificações automáticas aprovadas. [Diário de testes e retomada](PASSAGEM.md) e [tarefas compartilhadas](TAREFAS.md).
+
+## 30/12/2026 — v0.0.7 local
+
+- Descida com um toque, nome e vida sobre o herói, menu, diagnóstico e duelo local com teclado e controle.
+
+## 30/12/2026 — v0.0.6 em validação
+
+Travessias móveis e passagens junto às torres, proteção contra autoataques distantes, progressão da equipe, moedas, talentos e painel de compras. [Roteiro de teste](ROADMAP.md).
+
+Repetidos os sete comandos da v0.0.5 e acrescentados os seguintes testes na Godot 4.8 para Windows.
+
+~~~text
+godot --headless --path . --fixed-fps 60 --script res://tests/passages.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/progression.gd
+~~~
+
+Todos retornaram 0, sem erros ou avisos na validação final. Passaram 147 verificações (111 anteriores, 16 de travessias e alcance, 20 de progressão). Os quatro perfis subiram e desceram pelos pisos. A plataforma em movimento aceitou subida e descida. A torre só perdeu 18 HP quando Vesper estava dentro no disparo e no impacto. A lança de fora causou 68. XP por presença, 105 + 30 + 30, coleta única de 40 + 12 + 12, preservação de Gold, talentos, nível 12 e compra única passaram em simulação. Testes sem janela, com aliados virtuais. Faltam avaliação visual, controle físico e partida com amigos.
+
+## 30/12/2026 — v0.0.5 em validação
+
+F5 abre Neon Graveyard com duas rotas, ondas, neutros, névoa, torres, barreiras, retorno, chefes defensivos e resultado. O treino continua em scenes/main.tscn por F6. [Roteiro](ROADMAP.md).
+
+~~~text
+godot --headless --path . --import
+godot --headless --path . --quit-after 5
+godot --headless --path . --fixed-fps 60 --script res://tests/movement.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/combat.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/skills.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/keyboard_skills.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/world.gd
+~~~
+
+Godot 4.8 no Windows. Após a falha de gravação segura no ambiente restrito, a execução final externa retornou 0 nos sete comandos. Passaram 17 + 21 + 29 + 16 + 28 verificações. VIS-01 confirmou visão de dentro e ocultação de fora. TWR-01 verificou prioridade das tropas, retaliação por evento simulado, ausência de regeneração e reforço da torre interna. CORE-01 manteve o chefe selado após uma queda em cada rota. Uma rota limpa liberou o chefe e apenas a barreira correspondente. Com uma torre restante, 100 pontos causaram 80 de dano. A derrota do chefe registrou vitória.
+
+O teste usa posições e dano controlados para isolar regras. Sem partida completa manual, duelo real, medição de FPS, validação gráfica ou Steam Deck.
+
+## 30/12/2026 — Revisão de Frank e Q na v0.0.4
+
+Ruptura Sísmica substitui Overload. Adicionados efeitos próprios aos quatro Q, mensagens de ativação e recarga e indicador de snare. Antes da alteração, os quatro Q já causavam dano no teste de teclado simulado com alvo ao alcance. O golpe de Frank não possuía desenho próprio e a lança da Vesper usava o desenho do ataque básico.
+
+Além dos comandos abaixo, executar `godot --headless --path . --fixed-fps 60 --script res://tests/keyboard_skills.gd`. Com Q simulado, vida inicial de 400 passou para 361, 332, 335 e 358 com Lycan, Vesper, Frank e Saci, respectivamente, antes dos pulsos de sangramento. A onda reduziu a vida para 220 e o alvo caminhou até o limite de 24 px, voltando a andar livremente após o efeito. A avaliação visual e o teclado físico continuam pendentes.
+
+## 30/12/2026 — v0.0.4 em validação
+
+Quatro passivas, oito habilidades e quatro ultimates no treino solo. Vida, recargas e efeitos visíveis. O alvo permite deslocamento, sangramento, enfraquecimento e atordoamento. Comandos e roteiro no [plano](ROADMAP.md).
+
+~~~text
+godot --headless --path . --import
+godot --headless --path . --quit-after 5
+godot --headless --path . --fixed-fps 60 --script res://tests/movement.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/combat.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/skills.gd
+~~~
+
+Godot 4.8 no Windows. Após erro de gravação segura no ambiente restrito, repetição externa sem erros. Os cinco comandos retornaram 0. Passaram 17 verificações de movimento, 21 de combate e 29 de habilidades. Como esperado, nível 11 bloqueou a ultimate e nível 12 permitiu ativação. A lança reduziu dois alvos de 400 para 332 cada. O tornado suspendeu o golpe simulado durante o atordoamento e o golpe voltou após a expiração. Trocar de perfil em pleno disparo preservou o dano sem curar o novo herói.
+
+Testes sem janela. Faltam avaliação visual, dispositivos físicos, equilíbrio e validação entre heróis. COM-02 parcial, sem root, freeze ou blind nos quatro kits. O treino não simula uma partida completa.
+
+## 30/12/2026 — v0.0.3 em validação
+
+Treino em F5 com quatro perfis, mira livre, ataques físicos, projéteis, recarga, dano visível e alvo reutilizável. TestArena original acessível por F6. Sem artes definitivas.
+
+~~~text
+godot --headless --path . --import
+godot --headless --path . --quit-after 5
+godot --headless --path . --fixed-fps 60 --script res://tests/combat.gd
+godot --headless --path . --fixed-fps 60 --script res://tests/movement.gd
+~~~
+
+Godot 4.8 no Windows. Após falha de gravação segura no ambiente restrito, a execução final fora dele terminou sem erros, código 0 nos quatro comandos. Passaram 21 verificações de treino e 17 de movimento. O teste de mouse passou após converter as coordenadas simuladas para a escala da janela. Como esperado, o alvo caiu de 400 para 368, 350, 286 e 260 pontos após um acerto de cada perfil. Recarga bloqueou repetição e parede de 2 px interceptou o disparo. Os quatro perfis alcançaram a plataforma inferior. Vesper limitou a queda a 115 px/s. Faltam testes físicos desta versão, rotas alternativas de Frank, avaliação visual, balanceamento e efeitos de controle.
+
+## 30/12/2026 — v0.0.2 sobre 015c183
+
+Main instancia TestArena com dois níveis elevados, sólidos, plataformas atravessáveis e transporte móvel. Personagem provisório com entrada local separada da física, perfil editável e câmera lateral. Sem combate, inimigos ou arte final.
+
+Na raiz do projeto, com Godot 4.8 estável para Windows, os três comandos terminaram com código 0 na validação final.
+
+~~~text
+godot --headless --path . --import
+godot --headless --path . --quit-after 3
+godot --headless --path . --fixed-fps 60 --script res://tests/movement.gd
+~~~
+
+Importação repetida fora do ambiente restrito após erro de gravação segura, sem erro na repetição. Inicialização por três iterações. Após a troca de controles, as 17 verificações passaram. W e seta para cima saltam. Espaço aciona apenas a ação reservada para a futura ultimate. Eventos simulados de teclado e controle moveram o corpo nos dois sentidos, subiram do chão (centro em y≈506) ao apoio (y≈366) e desceram de volta. Gravidade dobrada resultou em y≈411 após 14 passos, dentro da faixa esperada de 400–430. Chão e teto sólidos bloquearam o corpo.
+
+MOV-02 passou. O boneco manteve apoio em 250 passos com percurso superior a 290 px. A tolerância inicial de 6 px falhou ao mudar a fase de embarque. A variação relativa medida foi 7,1333 px, dentro do limite de 7,854 px calculado pelo deslocamento máximo de um passo em cada sentido. Conferir suavidade na janela. Sem medição de desempenho ou teste físico de dispositivos, exportação ou Steam Deck. [Roteiro manual](ROADMAP.md).
+
 ## 30/12/2026 — Preparação local sobre a8df013
 
 - Convertido o GDD v1.0 em Markdown com 32 tabelas e 18 imagens. Preservado o DOCX original.

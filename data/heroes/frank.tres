@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Thunder Slam"
+cooldown = 5
+duration = 0.5
+reach = 165
+damage = 65
+impulse = 560
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Magnetic Grip"
+cooldown = 6
+duration = 0.38
+reach = 440
+damage = 25
+impulse = 800
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Ruptura Sísmica"
+cooldown = 15
+duration = 2.0
+reach = 720
+speed = 900
+damage = 180
+snare_radius = 24
+wave_height = 76
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 250.0
+acceleration = 1600.0
+air_control = 0.56
+jump_speed = 825.0
+gravity = 2200.0
+glide_limit = 0.0
+
+[resource]
+script = ExtResource("hero")
+kit = 2
+passive = "Living Battery"
+passive_bonus = 0.5
+passive_distance = 400
+max_hp = 460
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Frank"
+color = Color(0.42,0.93,0.55,1)
+movement = SubResource("movement")
+attack_name = "Hydraulic Fists"
+damage = 64
+cooldown = 0.82
+reach = 120.0
+projectile_speed = 0.0

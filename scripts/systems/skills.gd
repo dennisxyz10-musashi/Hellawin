@@ -1,0 +1,501 @@
+extends Node2D
+
+signal damaged
+signal feedback(message: String)
+
+const Kit = HeroDefinition.Kit
+@export_range(1, 15) var training_level := 12
+@export_range(1, 500) var test_damage := 40
+
+@onready var actor = get_parent().get_parent()
+var hero: HeroDefinition
+var slots: Array[AbilityDefinition]
+var cooldowns: Dictionary = {}
+var hp: int
+var charge := 0.0
+var previous := Vector2.ZERO
+var buff := 0.0
+var ultimate := 0.0
+var pulse := 0.0
+var rushing := 0.0
+var rush_origin := Vector2.ZERO
+var rush_last := Vector2.ZERO
+var rush_direction := Vector2.ZERO
+var rush_hits := {}
+var rush_exceptions := []
+var center := Vector2.ZERO
+var hurricane_dir := Vector2.RIGHT
+var hurricane_hits := []
+var slow_time := 0.0
+var slow_amount := 0.0
+var generation := 0
+@export var training_mode := true
+var inventory = preload("res://scripts/systems/inventory.gd").new()
+var auras = preload("res://scripts/systems/auras.gd").new()
+const EQUIPMENT = preload("res://data/rules/equipment.tres")
+var progress
+var lifesteal := 0.0
+
+func _ready() -> void:
+	add_to_group("hero_skills")
+
+func moon() -> bool:
+	return hero != null and hero.kit == Kit.LYCAN and ultimate > 0 and hp > 0
+
+func health_limit() -> int:
+	var growth: float = progress.growth() if progress else 1.0
+	return roundi(hero.max_hp * (growth + inventory.value("titan_heart")))
+var maximum := 1
+var shield := 0
+var shield_time := 0.0
+var silence := 0.0
+var curse := 0.0
+var healing_loss := 0.0
+var marked: WeakRef
+var rift_time := 0.0
+var rift_tick := 0.0
+var rift_center := Vector2.ZERO
+
+func update_stats() -> void:
+	var old := maximum
+	maximum = health_limit()
+	if hp > 0:
+		hp = clampi(hp + maximum - old, 1, maximum)
+
+func current_level() -> int:
+	return progress.level() if progress else training_level
+
+func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
+	if hp <= 0 or amount <= 0 or (progress and progress.get_parent().at_base()):
+		return
+	var lost := maxi(1, roundi(amount * (1.0 - progress.talent(1)))) if progress else amount
+	var protection: float = inventory.value("spellguard" if magic else "ironhide") + auras.bonus(self,"soulkeeper")
+	lost = maxi(1,roundi(lost*(1.0-protection*(1.0-pierce))))
+	if moon():
+		lost = maxi(1,roundi(lost * (1.0-hero.ultimate.resistance)))
+	var before := hp
+	var absorbed := mini(lost,shield)
+	shield -= absorbed
+	lost -= absorbed
+	hp = maxi(0, hp - lost)
+	if lost <= 0:
+		return
+	damaged.emit()
+	var threshold: float = maximum * EQUIPMENT.emergency_threshold
+	if hp > 0 and before > threshold and hp <= threshold and inventory.last_stand <= 0 and inventory.value("last_stand") > 0:
+		shield = roundi(maximum * inventory.value("last_stand"))
+		shield_time = EQUIPMENT.emergency_duration
+		inventory.last_stand = EQUIPMENT.emergency_cooldown
+	if hero.kit == Kit.FRANK:
+		charge = 1.0
+
+func equip(profile: HeroDefinition) -> void:
+	var fraction := float(hp) / maximum if hero and not training_mode else 1.0
+	generation += 1
+	hero = profile
+	shield = 0
+	marked = null
+	rift_time = 0
+	silence = 0
+	curse = 0
+	slots = [hero.skill_a, hero.skill_b, hero.ultimate]
+	maximum = health_limit()
+	hp = maxi(1, floori(maximum * fraction))
+	charge = 0
+	previous = global_position
+	buff = 0
+	ultimate = 0
+	_end_rush()
+	actor.speed_factor = 1.0
+
+func _rush_step(delta: float) -> void:
+	var skill := hero.skill_a
+	var traveled := rush_direction.dot(global_position-rush_origin)
+	var remaining := skill.reach - global_position.distance_to(rush_origin)
+	var segment := global_position-rush_last
+	if segment.length_squared() > 0.0001:
+		for target in _targets(global_position,skill.area_radius+segment.length()):
+			var id: int = target.get_instance_id()
+			var along := rush_direction.dot(target.global_position-rush_origin)
+			if rush_hits.has(id) or along < 0 or along > traveled+0.01:
+				continue
+			var closest := Geometry2D.get_closest_point_to_segment(target.global_position,rush_last,global_position)
+			if closest.distance_to(target.global_position) > skill.area_radius:
+				continue
+			rush_hits[id] = true
+			if _deal(target,skill.damage) > 0 and target.hp > 0:
+				target.bleed_from(skill, _deal.bind(true,null,generation))
+	var blocked: bool = not segment.is_zero_approx() and actor.is_on_wall()
+	if remaining <= 0.01 or blocked or actor.rooted > 0 or rushing <= 0:
+		if rush_hits.is_empty():
+			feedback.emit("Savage Rush • nenhum alvo atingido")
+		_end_rush()
+		return
+	rush_last = global_position
+	actor.dash = rush_direction * minf(skill.speed,remaining/delta)
+	rushing -= delta
+
+func _end_rush() -> void:
+	for body in rush_exceptions:
+		if is_instance_valid(body):
+			actor.remove_collision_exception_with(body)
+	rush_exceptions.clear()
+	rush_hits.clear()
+	if not actor.dash.is_zero_approx():
+		actor.velocity = Vector2.ZERO
+	actor.dash = Vector2.ZERO
+	rushing = 0
+
+func _targets(origin: Vector2, radius: float) -> Array:
+	var nearby := []
+	for target in get_tree().get_nodes_in_group("training_targets"):
+		if target == actor or target.hp <= 0 or origin.distance_to(target.global_position) > radius:
+			continue
+		if actor.is_in_group("duelists") and actor.collision_layer == target.collision_layer:
+			continue
+		var ray := PhysicsRayQueryParameters2D.create(origin, target.global_position, 1 | 8 | 32, [actor.get_rid()])
+		var result := get_world_2d().direct_space_state.intersect_ray(ray)
+		if result.is_empty() or result.collider == target:
+			nearby.append(target)
+	return nearby
+
+func simulate_hit() -> void:
+	if not training_mode:
+		return
+	var target = get_tree().get_first_node_in_group("training_targets")
+	var loss: int = target.outgoing(test_damage) if target else 0
+	receive_damage(mini(hp-1,loss))
+
+func _heal(amount: int) -> void:
+	if curse > 0:
+		amount = roundi(amount * (1.0-healing_loss))
+	if hp > 0:
+		hp = mini(maximum, hp + amount)
+
+func attack_rate() -> float:
+	var rate := 1.0 + hero.skill_b.bonus if hero.kit == Kit.LYCAN and buff > 0 else 1.0
+	if moon():
+		rate += hero.ultimate.bonus
+	return rate + inventory.value("overdrive") + auras.bonus(self,"warbeat") + auras.lycan_haste(self)
+
+func _power() -> float:
+	if hero.kit == Kit.FRANK and charge >= 1.0:
+		charge = 0
+		return 1.0 + hero.passive_bonus
+	return 1.0
+
+func _outgoing(amount: int) -> int:
+	if actor.is_in_group("duelists") and actor.weakened > 0:
+		return roundi(amount * (1.0 - actor.reduction))
+	return amount
+
+func basic_impact() -> Callable:
+	var power := _power()
+	if hero.kit == Kit.SACI and charge >= 1.0:
+		power += hero.passive_bonus
+		charge = 0
+	if hero.kit == Kit.VESPER and buff > 0:
+		power += hero.skill_b.bonus
+	if progress:
+		power *= progress.growth()
+	return _hit.bind(roundi(hero.damage * power), hero, generation, false, global_position)
+
+func _control(duration: float, target) -> float:
+	var boost := minf(EQUIPMENT.control_cap, inventory.value("voodoo_circuit"))
+	var defense: float = target.get_node("Combat/Skills").inventory.value("unbound") if target.is_in_group("duelists") else 0.0
+	return duration * (1.0+boost) * (1.0-defense)
+
+func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, token := -1) -> int:
+	var structure: bool = target.has_method("is_structure") and target.is_structure()
+	if ult != null and structure and not ult.damages_structures:
+		return 0
+	var bonus: float = inventory.value("hexcore" if magic else "hellclaw") + auras.bonus(self,"hellbanner")
+	if magic and progress and progress.get_parent().has_method("magic_bonus"):
+		bonus += progress.get_parent().magic_bonus()
+	if inventory.value("bounty_hunter") > 0:
+		if structure:
+			bonus += EQUIPMENT.structure_bonus
+		elif target.has_method("is_structure") and target.team == 2:
+			bonus += inventory.value("bounty_hunter")
+	var damage := _outgoing(roundi(amount*(1.0+bonus)))
+	var penetration: float = inventory.value("soulpiercer" if magic else "bonebreaker")
+	var dealt: int
+	if target.is_in_group("duelists"):
+		dealt = target.take_damage(damage,magic,penetration)
+	elif target.has_method("is_structure"):
+		dealt = target.take_damage(damage,true,penetration)
+	else:
+		dealt = target.take_damage(damage)
+	if dealt > 0 and (token == -1 or generation == token):
+		var drain: float = inventory.value("soul_eater" if magic else "bloodfang")
+		if moon():
+			drain += hero.ultimate.drain
+		lifesteal += dealt * drain
+		_heal(int(lifesteal))
+		lifesteal -= int(lifesteal)
+	return dealt
+
+func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, special: bool, origin := Vector2.ZERO) -> void:
+	if not special and target.has_method("accepts_basic") and not target.accepts_basic(origin):
+		feedback.emit("Entre no alcance da torre para acertar o ataque básico")
+		return
+	if owner_profile.kit == Kit.PHANTOM and generation == token:
+		if marked and marked.get_ref() == target:
+			damage = roundi(damage*(1.0+owner_profile.passive_bonus))
+			marked = null
+		else:
+			marked = weakref(target)
+	var dealt: int = _deal(target,damage,special,null,token)
+	if dealt <= 0:
+		return
+	if progress and not special and generation == token:
+		_heal(roundi(dealt * progress.talent(0)))
+	if owner_profile.kit == Kit.SACI and special:
+		target.velocity.y = -owner_profile.skill_a.impulse
+		target.stun = _control(owner_profile.skill_a.duration,target)
+	if owner_profile.kit == Kit.VESPER and generation == token:
+		_heal(roundi(dealt * owner_profile.passive_bonus))
+	if owner_profile.kit == Kit.ANKH:
+		if target.is_in_group("duelists"):
+			var enemy = target.get_node("Combat/Skills")
+			enemy.curse = owner_profile.skill_a.duration
+			enemy.healing_loss = owner_profile.passive_bonus
+		if special:
+			target.restrain(_control(owner_profile.skill_a.duration,target),0)
+
+func cast(slot: int, aim: Vector2) -> bool:
+	if slot < 0 or slot >= slots.size() or aim.is_zero_approx():
+		return false
+	var skill := slots[slot]
+	if silence > 0:
+		feedback.emit("Silenciado")
+		return false
+	if slot == 2 and hero.kit == Kit.FRANK and not actor.is_on_floor():
+		feedback.emit("Frank precisa estar no chão")
+		return false
+	if slot == 2 and current_level() < 12:
+		feedback.emit("Ultimate disponível no nível 12")
+		return false
+	if cooldowns.get(skill, 0.0) > 0 or hp <= skill.cost:
+		if cooldowns.get(skill, 0.0) > 0:
+			feedback.emit("%s • recarga %.1f s" % [skill.title, cooldowns[skill]])
+		return false
+	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
+	if slot == 1 and hero.kit == Kit.PHANTOM:
+		var possessed := false
+		for target in _targets(global_position,skill.reach):
+			if target.has_method("possess") and target.possess(skill.duration):
+				possessed = true
+				break
+		if not possessed:
+			feedback.emit("Possession exige uma tropa inimiga próxima")
+			return false
+	hp -= skill.cost
+	var discount: float = progress.talent(2) if progress else 0.0
+	if slot != 2:
+		discount += inventory.value("time_rift")
+	cooldowns[skill] = skill.cooldown * (1.0 - minf(discount,EQUIPMENT.cooldown_cap))
+	aim = aim.normalized()
+	match slot:
+		0: _first(skill, aim)
+		1: _second(skill)
+		2:
+			if hero.kit in [Kit.PHANTOM,Kit.ANKH]:
+				ultimate = skill.duration
+				for target in _targets(global_position,skill.reach):
+					if _deal(target,skill.damage,true,skill) <= 0:
+						continue
+					if hero.kit == Kit.ANKH:
+						target.stun = _control(skill.duration,target)
+					elif target.is_in_group("duelists"):
+						target.get_node("Combat/Skills").silence = _control(skill.duration,target)
+					elif target.has_method("interrupt_spell"):
+						target.interrupt_spell(skill.duration)
+				return true
+			if hero.kit == Kit.FRANK:
+				var wave := preload("res://scripts/systems/shockwave.gd").new()
+				get_tree().current_scene.add_child(wave)
+				wave.launch(actor, aim, skill, roundi(skill.damage * _power()), _deal, _control)
+				return true
+			ultimate = skill.duration
+			pulse = 0
+			center = global_position
+			if hero.kit == Kit.SACI:
+				hurricane_dir = aim.normalized() if not aim.is_zero_approx() else Vector2.RIGHT
+				center = global_position + hurricane_dir * 44.0
+				hurricane_hits.clear()
+	return true
+
+func _first(skill: AbilityDefinition, aim: Vector2) -> void:
+	var flash := preload("res://scripts/q_effect.gd").new()
+	get_tree().current_scene.add_child(flash)
+	flash.start(actor, hero, aim)
+	match hero.kit:
+		Kit.LYCAN:
+			rush_origin = global_position
+			rush_last = rush_origin
+			rush_direction = aim
+			rushing = skill.reach / skill.speed + get_physics_process_delta_time() * 2
+			actor.dash = rush_direction * minf(skill.speed,skill.reach/get_physics_process_delta_time())
+			for body in get_tree().get_nodes_in_group("training_targets"):
+				if body == actor or not (actor.collision_mask & body.collision_layer):
+					continue
+				if actor.is_in_group("duelists") and actor.collision_layer == body.collision_layer:
+					continue
+				actor.add_collision_exception_with(body)
+				rush_exceptions.append(body)
+		Kit.FRANK:
+			var power := _power()
+			var targets := _targets(global_position, skill.reach)
+			if targets.is_empty():
+				feedback.emit("Thunder Slam • nenhum alvo próximo")
+			for target in targets:
+				target.velocity.y = -skill.impulse
+				_deal(target,roundi(skill.damage * power))
+		Kit.PHANTOM:
+			var end := global_position + aim * skill.reach
+			var ray := PhysicsRayQueryParameters2D.create(global_position,end,1 | 4 | 8 | 32,[actor.get_rid()])
+			var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+			rift_center = end if hit.is_empty() else hit.position - aim*2
+			rift_time = skill.duration
+			rift_tick = 0
+		Kit.VESPER, Kit.SACI, Kit.ANKH:
+			var shot := preload("res://scripts/systems/strike.gd").new()
+			get_tree().current_scene.add_child(shot)
+			var impact := _hit.bind(skill.damage, hero, generation, true)
+			shot.launch(actor, aim, hero, impact, skill, hero.kit == Kit.VESPER)
+
+func _second(skill: AbilityDefinition) -> void:
+	buff = skill.duration
+	if hero.kit == Kit.ANKH:
+		shield = skill.damage
+		shield_time = skill.duration
+		for ally in get_tree().get_nodes_in_group("duelists"):
+			if ally != actor and ally.collision_layer == actor.collision_layer and global_position.distance_to(ally.position) <= skill.reach:
+				ally.get_node("Combat/Skills").shield = skill.damage
+				ally.get_node("Combat/Skills").shield_time = skill.duration
+	if hero.kit == Kit.LYCAN:
+		for target in _targets(global_position, skill.reach):
+			target.weakened = skill.duration
+			target.reduction = skill.bonus
+	elif hero.kit == Kit.FRANK:
+		var power := _power()
+		for target in _targets(global_position, skill.reach):
+			target.pull(global_position, skill.impulse, _control(skill.duration,target))
+			_deal(target,roundi(skill.damage * power))
+
+func _tick_ultimate() -> void:
+	if hero.kit in [Kit.ANKH,Kit.PHANTOM]:
+		return
+	var skill := hero.ultimate
+	if hero.kit == Kit.LYCAN:
+		return
+	if hero.kit != Kit.SACI:
+		center = global_position
+	var power := _power()
+	for target in _targets(center, skill.reach):
+		var lost: int = _deal(target,roundi(skill.periodic_damage * power),true,skill)
+		if lost <= 0:
+			continue
+		if hero.kit == Kit.VESPER:
+			_heal(roundi(lost * skill.bonus))
+		elif hero.kit == Kit.SACI:
+			if not hurricane_hits.has(target):
+				hurricane_hits.append(target)
+			target.pull(target.global_position + hurricane_dir * skill.impulse, skill.impulse, skill.interval)
+
+func _physics_process(delta: float) -> void:
+	auras.refresh(self,delta)
+	actor.walk_bonus = inventory.value("ghoststep")
+	inventory.last_stand = maxf(0,inventory.last_stand-delta)
+	if hp > 0 and hp < maximum and inventory.value("reanimator") > 0:
+		inventory.regen += maximum * inventory.value("reanimator") * delta
+		_heal(int(inventory.regen))
+		inventory.regen -= int(inventory.regen)
+	else:
+		inventory.regen = 0
+	curse = maxf(0,curse-delta)
+	silence = maxf(0,silence-delta)
+	shield_time -= delta
+	if shield_time <= 0:
+		shield = 0
+	if rift_time > 0:
+		rift_time -= delta
+		rift_tick -= delta
+		if rift_tick <= 0:
+			rift_tick += hero.skill_a.interval
+			for target in _targets(rift_center,hero.skill_a.area_radius):
+				_deal(target,hero.skill_a.periodic_damage)
+	for skill in cooldowns:
+		cooldowns[skill] = maxf(0, cooldowns[skill] - delta)
+	buff = maxf(0, buff - delta)
+	if ultimate > 0:
+		if hero.kit == Kit.SACI:
+			center += hurricane_dir * hero.ultimate.speed * delta
+		if pulse <= 0:
+			_tick_ultimate()
+			pulse += hero.ultimate.interval
+		pulse -= delta
+		ultimate = maxf(0, ultimate - delta)
+		if ultimate <= 0 and hero.kit == Kit.SACI:
+			for target in hurricane_hits:
+				if is_instance_valid(target) and target.hp > 0:
+					var dur := _control(2.5, target)
+					if target.has_method("apply_slow"):
+						target.apply_slow(dur, hero.ultimate.bonus)
+					elif target.is_in_group("duelists"):
+						var target_skills = target.get_node("Combat/Skills")
+						target_skills.slow_time = maxf(target_skills.slow_time, dur)
+						target_skills.slow_amount = maxf(target_skills.slow_amount, hero.ultimate.bonus)
+			hurricane_hits.clear()
+	if not actor.dash.is_zero_approx():
+		_rush_step(delta)
+	slow_time = maxf(0.0, slow_time - delta)
+	if slow_time <= 0.0:
+		slow_amount = 0.0
+	actor.speed_factor = 1.0 - slow_amount
+	if hero.kit == Kit.SACI:
+		charge = minf(1, charge + previous.distance_to(global_position) / hero.passive_distance)
+		if buff > 0:
+			actor.speed_factor += hero.skill_b.bonus
+	elif hero.kit == Kit.LYCAN:
+		for target in _targets(global_position, hero.passive_distance):
+			if target.visible and target.hp < target.max_hp and actor.velocity.x * (target.global_position.x - global_position.x) > 0:
+				actor.speed_factor += hero.passive_bonus
+				break
+	previous = global_position
+	queue_redraw()
+
+func _draw() -> void:
+	for i in 3:
+		var id = auras.IDS[i]
+		if inventory.value(id)>0:
+			var intensity := 0.85 if auras.bonus(self,id)>inventory.value(id) else 0.4
+			draw_arc(Vector2.ZERO,32+i*4,0,TAU,40,Color(1,0.76,0.3,intensity),2)
+	if rift_time > 0:
+		draw_circle(to_local(rift_center),hero.skill_a.area_radius,Color(hero.color,0.22))
+		draw_arc(to_local(rift_center),hero.skill_a.area_radius,0,TAU,42,hero.color,2)
+	if shield > 0:
+		draw_circle(Vector2.ZERO,30,Color(1,0.8,0.25,0.3))
+	if buff > 0 or rushing > 0:
+		draw_arc(Vector2.ZERO, 32, 0, TAU, 40, hero.color, 2)
+	if buff > 0 and hero.kit == Kit.SACI:
+		_wind(Vector2.ZERO, 34, buff)
+	if ultimate <= 0:
+		return
+	var offset := to_local(center) if hero.kit == Kit.SACI else Vector2.ZERO
+	var radius := 40.0 if hero.kit == Kit.LYCAN else hero.ultimate.reach
+	draw_circle(offset, radius, Color(hero.color, 0.09))
+	draw_arc(offset, radius, 0, TAU, 80, hero.color, 2)
+	if hero.kit == Kit.SACI:
+		_wind(offset, radius * 0.55, ultimate)
+	elif hero.kit == Kit.VESPER:
+		for i in 12:
+			var p := Vector2.from_angle(i * TAU / 12 + ultimate * 3) * radius * (0.45 + (i % 3) * 0.2)
+			draw_polyline(PackedVector2Array([p + Vector2(-9,-5), p, p + Vector2(9,-5)]), hero.color, 3)
+
+func _wind(origin: Vector2, radius: float, time: float) -> void:
+	for i in 6:
+		var angle := time * 9 + i
+		var p := origin + Vector2(0, (2 - i) * radius * 0.32)
+		draw_arc(p, radius * (0.45 + i * 0.1), angle, angle + 4.6, 32, hero.color, 2)

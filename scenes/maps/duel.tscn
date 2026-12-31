@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/duel.gd" id="duel"]
+[ext_resource type="Resource" path="res://data/heroes/phantom.tres" id="h4"]
+[ext_resource type="Resource" path="res://data/heroes/ankh.tres" id="h5"]
+[ext_resource type="Resource" path="res://data/heroes/lycan.tres" id="h0"]
+[ext_resource type="Resource" path="res://data/heroes/vesper.tres" id="h1"]
+[ext_resource type="Resource" path="res://data/heroes/frank.tres" id="h2"]
+[ext_resource type="Resource" path="res://data/heroes/saci.tres" id="h3"]
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="def"]
+
+[node name="Duel" type="Node2D"]
+script = ExtResource("duel")
+roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+
+[node name="Canvas" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="Canvas"]
+anchor_right = 1.0
+offset_top = 22.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 6
+
+[node name="Help" type="Label" parent="Canvas"]
+anchor_right = 1.0
+offset_top = 596.0
+horizontal_alignment = 1

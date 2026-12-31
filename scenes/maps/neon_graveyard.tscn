@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/world.gd" id="world"]
+[ext_resource type="Resource" path="res://data/maps/neon_graveyard.tres" id="rules"]
+[ext_resource type="PackedScene" path="res://scenes/heroes/test_hero.tscn" id="hero"]
+[ext_resource type="Script" path="res://scripts/input/combat_input.gd" id="input"]
+[ext_resource type="Script" path="res://scripts/systems/basic_attack.gd" id="combat"]
+[ext_resource type="Script" path="res://scripts/systems/skills.gd" id="skills"]
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="def"]
+[ext_resource type="Script" path="res://scripts/world_view.gd" id="view"]
+[ext_resource type="Resource" path="res://data/heroes/phantom.tres" id="h4"]
+[ext_resource type="Resource" path="res://data/heroes/ankh.tres" id="h5"]
+[ext_resource type="Resource" path="res://data/heroes/lycan.tres" id="h0"]
+[ext_resource type="Resource" path="res://data/heroes/vesper.tres" id="h1"]
+[ext_resource type="Resource" path="res://data/heroes/frank.tres" id="h2"]
+[ext_resource type="Resource" path="res://data/heroes/saci.tres" id="h3"]
+
+[ext_resource type="Script" path="res://scripts/systems/progression.gd" id="progress"]
+[ext_resource type="Resource" path="res://data/rules/progression.tres" id="economy"]
+
+[ext_resource type="Script" path="res://scripts/build_menu.gd" id="menu"]
+
+[ext_resource type="Texture2D" path="res://assets/art/neon_graveyard.png" id="sky"]
+[ext_resource type="Script" path="res://scripts/bridge_mist.gd" id="mist"]
+
+[node name="NeonGraveyard" type="Node2D"]
+script = ExtResource("world")
+rules = ExtResource("rules")
+
+[node name="Backdrop" type="Sprite2D" parent="."]
+texture = ExtResource("sky")
+centered = false
+scale = Vector2(2,2)
+z_index = -10
+modulate = Color(0.84,0.84,0.92,1)
+
+[node name="Mist" type="Node2D" parent="."]
+script = ExtResource("mist")
+z_index = 2
+
+[node name="Progression" type="Node2D" parent="."]
+script = ExtResource("progress")
+rules = ExtResource("economy")
+z_index = 4
+
+[node name="Hero" parent="." instance=ExtResource("hero")]
+position = Vector2(180, 1156)
+collision_layer = 2
+collision_mask = 9
+z_index = 5
+
+[node name="Camera2D" type="Camera2D" parent="Hero"]
+limit_left = 0
+limit_top = 0
+limit_right = 3344
+limit_bottom = 1880
+
+[node name="Combat" type="Node2D" parent="Hero"]
+script = ExtResource("combat")
+roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+
+[node name="Input" type="Node" parent="Hero/Combat"]
+script = ExtResource("input")
+
+[node name="Skills" type="Node2D" parent="Hero/Combat"]
+script = ExtResource("skills")
+training_mode = false
+
+[node name="Display" type="CanvasLayer" parent="."]
+script = ExtResource("view")
+
+[node name="Panel" type="ColorRect" parent="Display"]
+anchor_right = 1.0
+offset_bottom = 64.0
+color = Color(0.04,0.03,0.095,0.95)
+mouse_filter = 2
+
+[node name="Info" type="Label" parent="Display"]
+offset_left = 22.0
+offset_top = 8.0
+theme_override_font_sizes/font_size = 17
+
+[node name="Hint" type="Label" parent="Display"]
+offset_left = 22.0
+offset_top = 32.0
+modulate = Color(1,0.8,0.46,1)
+
+[node name="Bottom" type="ColorRect" parent="Display"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -68.0
+color = Color(0.04,0.03,0.095,0.98)
+mouse_filter = 2
+
+[node name="Loadout" type="Label" parent="Display"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = -62.0
+theme_override_font_sizes/font_size = 16
+
+[node name="Boss" type="Label" parent="Display"]
+anchor_right = 1.0
+offset_top = 67.0
+horizontal_alignment = 1
+modulate = Color(1,0.6,0.6,1)
+theme_override_constants/outline_size = 4
+
+[node name="Summary" type="Panel" parent="Display"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_right = 430.0
+offset_top = -146.0
+offset_bottom = 146.0
+mouse_filter = 2
+
+[node name="Heading" type="Label" parent="Display/Summary"]
+offset_top = 20.0
+anchor_right = 1.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 15
+modulate = Color(1,0.75,0.4,1)
+text = "NEON GRAVEYARD    /    RESUMO DA PARTIDA"
+
+[node name="Actions" type="Label" parent="Display/Summary"]
+offset_top = 242.0
+anchor_right = 1.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17
+modulate = Color(0.8,0.76,0.92,1)
+text = "R / Start    Jogar novamente          •          Esc    Opções"
+
+[node name="Result" type="Label" parent="Display"]
+anchor_right = 1.0
+anchor_top = 0.45
+anchor_bottom = 0.45
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_constants/outline_size = 12
+
+[node name="BuildMenu" type="Control" parent="Display"]
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -536.0
+offset_right = 536.0
+offset_top = -310.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("menu")

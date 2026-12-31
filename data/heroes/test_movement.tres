@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="MovementProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+speed = 320.0
+acceleration = 2400.0
+air_control = 0.75
+jump_speed = 800.0
+gravity = 1800.0
+fall_limit = 1000.0

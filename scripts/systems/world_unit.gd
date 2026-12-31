@@ -1,0 +1,241 @@
+extends "res://scripts/systems/training_target.gd"
+
+enum Kind { ZOMBIE, SKELETON, NEUTRAL, TOWER, CORE }
+const ART = preload("res://assets/art/graveyard_units.png")
+const FRAMES = [
+	Rect2(58,28,353,358), Rect2(450,28,359,358), Rect2(928,40,239,345),
+	Rect2(87,455,251,348), Rect2(500,500,236,267), Rect2(920,490,245,280),
+	Rect2(25,888,375,316), Rect2(442,930,364,213), Rect2(870,870,320,328)]
+var kind: Kind
+var team: int
+var lane: int
+var outer := false
+var empowered := false
+var world
+var power: int
+var reach: float
+var wait := 0.0
+var flash := 0.0
+var beam := Vector2.ZERO
+var warning := 0.0
+var marked := Vector2.ZERO
+var attacks := 0
+var home: Vector2
+var size: Vector2
+var tint: Color
+var focus: Node2D
+var retaliation := 0.0
+var finisher: Node2D
+var possession := 0.0
+var silence := 0.0
+
+func possess(duration: float) -> bool:
+	if kind > Kind.SKELETON or team != 1:
+		return false
+	possession = duration
+	team = 0
+	collision_layer = 16
+	tint = Color("52ddff")
+	walk_speed = 0
+	remove_from_group("training_targets")
+	return true
+
+func interrupt_spell(duration: float) -> void:
+	silence = duration
+	warning = 0
+
+func configure(map, type: Kind, side: int, route: int, point: Vector2) -> void:
+	world = map
+	kind = type
+	team = side
+	lane = route
+	position = point
+	home = point
+	var rules: WorldRules = world.rules
+	tint = [Color("52ddff"), Color("ff526b"), Color("c58bff")][team]
+	match kind:
+		Kind.CORE:
+			max_hp = rules.core_hp
+			power = rules.core_damage
+			reach = rules.core_range
+			size = Vector2(120,210)
+		Kind.TOWER:
+			max_hp = rules.tower_hp
+			power = rules.tower_damage
+			reach = rules.tower_range
+			size = Vector2(116,196)
+		Kind.NEUTRAL:
+			max_hp = rules.neutral_hp
+			power = rules.neutral_damage
+			reach = rules.neutral_range
+			size = Vector2(72,64)
+		_:
+			max_hp = rules.creep_hp
+			power = rules.creep_damage
+			reach = rules.creep_range * (1.6 if kind == Kind.SKELETON else 1.0)
+			size = Vector2(36,46)
+	if kind != Kind.CORE:
+		position.y -= size.y / 2
+	collision_layer = 16 if team == 0 else 4
+	collision_mask = 1
+	if team != 0:
+		add_to_group("training_targets")
+	var collider := CollisionShape2D.new()
+	collider.shape = RectangleShape2D.new()
+	collider.shape.size = size
+	add_child(collider)
+	z_index = 1 if kind >= Kind.TOWER else 3
+
+func strengthen() -> void:
+	if empowered or hp <= 0:
+		return
+	empowered = true
+	var extra := roundi(max_hp * world.rules.tower_bonus)
+	max_hp += extra
+	hp += extra
+	power = roundi(power * (1.0 + world.rules.tower_bonus))
+
+func is_structure() -> bool:
+	return kind >= Kind.TOWER
+
+func accepts_basic(origin: Vector2) -> bool:
+	return kind != Kind.TOWER or (world.tower_covers(self, origin) and world.can_attack(self, world.hero))
+
+func take_damage(amount: int, from_player := true, pierce := 0.0) -> int:
+	if world.finished or hp <= 0:
+		return 0
+	finisher = world.hero if from_player else null
+	if from_player and kind <= Kind.NEUTRAL:
+		world.progress.record(self, world.hero, mini(amount, hp))
+	if kind == Kind.CORE:
+		if not world.open_core(team):
+			return 0
+		var defense: float = (world.core_factor(team)-1.0)*(1.0-pierce)
+		amount = maxi(1, roundi(amount / (1.0+defense))) if amount > 0 else 0
+	return super.take_damage(amount)
+
+func defeated() -> void:
+	world.remove_unit(self)
+	queue_free()
+
+func move_unit(delta: float) -> void:
+	if kind < Kind.TOWER:
+		if kind <= Kind.SKELETON and lane >= 0 and world.open_core(1-team):
+			var base_x: float = world.WIDTH - position.x if team == 0 else position.x
+			if base_x < world.BASE_GATE-22 and world.towers(1-team,lane)==0:
+				position.y = world.MIDDLE - size.y/2
+				lane = -1
+				velocity = Vector2.ZERO
+		super.move_unit(delta)
+		if kind == Kind.NEUTRAL and (position.y > home.y+30 or absf(position.x-home.x)>190):
+			position = home-Vector2(0,size.y/2)
+			velocity = Vector2.ZERO
+			pull_time = 0
+	else:
+		velocity = Vector2.ZERO
+		stun = 0
+		pull_time = 0
+
+func _physics_process(delta: float) -> void:
+	if hp <= 0 or world.finished:
+		return
+	super._physics_process(delta)
+	silence = maxf(0,silence-delta)
+	if possession > 0:
+		possession -= delta
+		if possession <= 0:
+			team = 1
+			collision_layer = 4
+			tint = Color("ff526b")
+			walk_speed = 0
+			add_to_group("training_targets")
+	if hp <= 0:
+		return
+	flash -= delta
+	retaliation -= delta
+	wait -= delta
+	queue_redraw()
+	if warning > 0:
+		warning -= delta
+		if warning <= 0:
+			world.slam(self, marked)
+		return
+	if stun > 0:
+		return
+	if kind == Kind.CORE and not world.open_core(team):
+		return
+	if wait > 0 and walk_speed == 0:
+		return
+	var enemy = world.find_target(self)
+	if enemy == null:
+		if kind <= Kind.SKELETON:
+			walk_speed = world.rules.creep_speed * (1 if team == 0 else -1)
+		elif kind == Kind.NEUTRAL:
+			walk_speed = clampf(home.x - position.x, -60, 60)
+		return
+	walk_speed = 0
+	if wait > 0:
+		return
+	wait = world.rules.attack_interval
+	attacks += 1
+	if kind == Kind.CORE and attacks % 3 == 0 and silence <= 0:
+		marked = enemy.position
+		warning = world.rules.warning_time
+		wait += warning
+		return
+	flash = 0.14
+	beam = enemy.position
+	var dmg := outgoing(power)
+	if kind == Kind.TOWER and enemy.get("kind") != null and enemy.kind <= Kind.SKELETON:
+		dmg = roundi(dmg * world.rules.tower_creep_multiplier)
+	world.hit(self, enemy, dmg)
+
+func _draw() -> void:
+	var dark := Color("17132e")
+	var frame := 4 if kind == Kind.SKELETON else 5
+	var width := 43.0
+	var height := size.y
+	var bob := 0.0
+	if kind == Kind.CORE:
+		frame = team
+		width = 230.0
+		height = 228.0
+	elif kind == Kind.TOWER:
+		frame = 2+team
+		width = 144.0
+	elif kind == Kind.NEUTRAL:
+		frame = 6 + world.JUNGLE.find(home)
+		width = 86
+		if frame == 7:
+			height = 49
+			bob = -12 + 6*sin(world.progress.clock*4)
+	elif absf(velocity.x)>1:
+		bob = -absf(sin(position.x/14))*3
+	var flip := team==1 and kind < Kind.TOWER
+	draw_set_transform(Vector2.ZERO,0,Vector2(-1 if flip else 1,1))
+	draw_texture_rect_region(ART,Rect2(-width/2,size.y/2-height+bob,width,height),FRAMES[frame])
+	draw_set_transform(Vector2.ZERO)
+	if kind >= Kind.TOWER:
+		var title := "T1" if outer else ("T2+" if empowered else "T2")
+		if kind == Kind.CORE:
+			title = "GUARDIÃO" if team == 0 else "COVEIRO"
+			if not world.open_core(team):
+				title += " • SELADO"
+		else:
+			var span := sqrt(maxf(0, reach * reach - pow(size.y/2-24,2)))
+			draw_line(Vector2(-span, size.y/2-3), Vector2(span, size.y/2-3), Color(tint,0.68), 3)
+			for edge in [-span,span]:
+				draw_line(Vector2(edge, size.y/2-14), Vector2(edge, size.y/2), tint, 3)
+		draw_string_outline(ThemeDB.fallback_font,Vector2(-100,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,200,16,5,dark)
+		draw_string(ThemeDB.fallback_font,Vector2(-100,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,200,16,tint)
+	elif stun > 0 or snare > 0:
+		draw_arc(Vector2.ZERO, 24, 0, TAU, 24, Color.GOLD, 2)
+	var bar := Rect2(-size.x/2, -size.y/2 - (21 if kind>=Kind.TOWER else 11), size.x, 6)
+	draw_rect(bar, dark)
+	bar.size.x *= float(hp) / max_hp
+	draw_rect(bar, tint)
+	if flash > 0:
+		draw_line(Vector2.ZERO, to_local(beam), tint, 3)
+	if warning > 0:
+		draw_circle(to_local(marked), world.SLAM_RADIUS, Color(1,0.35,0,0.3))
+		draw_arc(to_local(marked), world.SLAM_RADIUS, 0, TAU, 48, Color.ORANGE, 4)
