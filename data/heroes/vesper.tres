@@ -9,7 +9,7 @@
 script = ExtResource("ability")
 title = "Crimson Lance"
 cooldown = 4
-reach = 850
+reach = 595
 damage = 68
 speed = 1100
 
@@ -26,7 +26,7 @@ script = ExtResource("ability")
 title = "Scarlet Eclipse"
 cooldown = 16
 duration = 3
-reach = 300
+reach = 84
 periodic_damage = 22
 bonus = 0.5
 
@@ -55,5 +55,5 @@ movement = SubResource("movement")
 attack_name = "Blood Pistols"
 damage = 18
 cooldown = 0.24
-reach = 310.0
+reach = 217
 projectile_speed = 940.0

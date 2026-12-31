@@ -43,6 +43,12 @@ var blood_moon_timer := 0.0
 func _ready() -> void:
 	blood_moon_timer = rules.blood_moon_interval
 	progress.register(hero, 0)
+	if Music.has_meta("selected_hero"):
+		var pick := int(Music.get_meta("selected_hero"))
+		Music.remove_meta("selected_hero")
+		var combat = hero.get_node("Combat")
+		if pick >= 0 and pick < combat.roster.size():
+			combat._select(pick)
 	skills.progress = progress
 	skills.damaged.connect(_interrupt)
 	progress.changed.connect(skills.update_stats)
@@ -59,7 +65,46 @@ func _ready() -> void:
 				tower.outer = x == 925
 	for camp in JUNGLE:
 		spawn(Kind.NEUTRAL,2,-1,camp)
+	if Music.has_meta("bot_teams"):
+		var bot_cfg: Dictionary = Music.get_meta("bot_teams")
+		Music.remove_meta("bot_teams")
+		_spawn_bots(bot_cfg.get("blue", []), bot_cfg.get("red", []))
 	send_wave()
+
+func _spawn_bots(blue_ids: Array, red_ids: Array) -> void:
+	var roster_list: Array[HeroDefinition] = hero.get_node("Combat").roster
+	for team in 2:
+		var ids: Array = blue_ids if team == 0 else red_ids
+		for i in ids.size():
+			var slot: int = int(ids[i])
+			if slot < 0 or slot >= roster_list.size():
+				continue
+			var body = preload("res://scenes/heroes/test_hero.tscn").instantiate()
+			body.set_script(preload("res://scripts/systems/duelist.gd"))
+			body.position = Vector2(_mirror(team, 260 + i * 52), 1156)
+			body.collision_layer = 16 if team == 0 else 64
+			body.collision_mask = 1 | (64 if team == 0 else 16)
+			body.add_to_group("duelists")
+			if team == 1:
+				body.add_to_group("training_targets")
+			var local_in := body.get_node_or_null("LocalInput")
+			if local_in:
+				body.remove_child(local_in)
+				local_in.free()
+			body.get_node("Nameplate").tag = "BOT "
+			body.get_node("Nameplate").team_color = Color("52ddff") if team == 0 else Color("ff516a")
+			var combat := preload("res://scripts/systems/basic_attack.gd").new()
+			combat.name = "Combat"
+			combat.roster = roster_list
+			body.add_child(combat)
+			var bot_skills := preload("res://scripts/systems/skills.gd").new()
+			bot_skills.name = "Skills"
+			bot_skills.training_mode = false
+			combat.add_child(bot_skills)
+			body.add_child(preload("res://scripts/input/arena_bot.gd").new())
+			add_child(body)
+			combat._select(slot)
+			body.active = true
 
 func _build_map() -> void:
 	for x in [-12, WIDTH+12]:
@@ -95,10 +140,12 @@ func _build_map() -> void:
 		shuttle.set_script(preload("res://scripts/systems/shuttle.gd"))
 		shuttle.travel = Vector2(sign_x*120,0)
 		add_child(shuttle)
-	_surface(WIDTH/2,720,464,0,false)
-	_surface(WIDTH/2,1010,220,290,true)
-	_surface(WIDTH/2,1320,280,310,true)
-	_surface(WIDTH/2,1620,464,0,false)
+	_surface(WIDTH/2 - 161,720,142,0,false)
+	_surface(WIDTH/2,720,180,0,true)
+	_surface(WIDTH/2 + 161,720,142,0,false)
+	_surface(WIDTH/2,1010,220,310,true)
+	_surface(WIDTH/2,1320,520,320,true)
+	_surface(WIDTH/2,1620,464,300,false)
 
 func _surface(x: float, y: float, width: float, rise: float, drop: bool, _fog := false) -> void:
 	var body := StaticBody2D.new()

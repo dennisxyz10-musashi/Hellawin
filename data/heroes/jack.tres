@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Jack-O-Barrage"
+cooldown = 6
+reach = 290
+damage = 40
+speed = 730
+area_radius = 26
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Ghost Ride"
+cooldown = 9
+reach = 1
+damage = 34
+duration = 3
+interval = 0.55
+bonus = 0.35
+area_radius = 27
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Halloween Havoc"
+cooldown = 19
+reach = 385
+damage = 38
+duration = 1.9
+interval = 0.32
+speed = 325
+impulse = 500
+area_radius = 38
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 415
+acceleration = 2850
+air_control = 0.88
+jump_speed = 830
+gravity = 1800
+glide_limit = 0
+
+[resource]
+script = ExtResource("hero")
+kit = 8
+passive = "Trick or Treat"
+passive_bonus = 0.6
+passive_distance = 360
+max_hp = 295
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Jack"
+color = Color(1,0.61,0.14,1)
+movement = SubResource("movement")
+attack_name = "Flame Slash"
+damage = 42
+cooldown = 0.55
+reach = 130
+projectile_speed = 0

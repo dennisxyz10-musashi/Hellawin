@@ -1,5 +1,10 @@
 # HELLAWIN | Histórico de alterações
 
+## 31/12/2026 — v0.0.11 experimental
+
+- Banshee, Cerberus e Jack entram na seleção com os sprites 4×2 do Gemini. A sala privada permite escolher entre nove heróis e mantém seis vagas.
+- T alterna o herói no treino. Q e E usam habilidades e Espaço ativa a ultimate a partir do nível 12.
+
 ## 31/12/2026 — v0.0.10 experimental
 
 - Passagens de rota nas torres, base e pontes sólidas, acesso ao Coveiro após abrir uma rota. Testes de queda e pouso atualizados para a geometria real.

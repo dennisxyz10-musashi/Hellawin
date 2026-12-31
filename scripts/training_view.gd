@@ -1,5 +1,8 @@
 extends Node2D
 
+var combo_damage := 0
+var combo_time := 0.0
+var recovery_text := "Pronto"
 var notice_time := 0.0
 
 func _enter_tree() -> void:
@@ -10,18 +13,23 @@ func _enter_tree() -> void:
 
 func _selected(hero: HeroDefinition) -> void:
 	$Guide/Feedback.text = ""
+	combo_time = 0.0
 	$Hero/Body.color = hero.color
 	$Guide/Name.text = hero.hero_name + "   /   " + hero.attack_name
 	$Guide/Name.modulate = hero.color
 
 func _recovery(seconds: float) -> void:
-	$Guide/Ready.text = "Pronto" if seconds <= 0 else "Recarga   %.2f s" % seconds
+	recovery_text = "Pronto" if seconds <= 0 else "Recarga   %.2f s" % seconds
 
 func _notice(message: String) -> void:
 	notice_time = 1.25
 	$Guide/Feedback.text = message
 
 func _process(delta: float) -> void:
+	combo_time = maxf(0.0, combo_time - delta)
+	$Guide/Ready.text = recovery_text
+	if combo_time > 0:
+		$Guide/Ready.text += "   •   Dano da sequência: %d" % combo_damage
 	notice_time -= delta
 	if notice_time <= 0:
 		$Guide/Feedback.text = ""
@@ -38,8 +46,12 @@ func _process(delta: float) -> void:
 			state = "vida insuficiente"
 		labels.append("%s  %s · %s" % [["Q/LB", "E/RB", "Espaço/Y"][i], skill.title, state])
 	var passive := hero.passive
-	if hero.kit in [HeroDefinition.Kit.FRANK, HeroDefinition.Kit.SACI]:
+	if hero.kit in [HeroDefinition.Kit.FRANK, HeroDefinition.Kit.SACI, HeroDefinition.Kit.JACK]:
 		passive += " %d%%" % int(skills.charge * 100)
+	if hero.kit==HeroDefinition.Kit.CERBERUS:
+		passive += " • "+skills.extra.ELEMENTS[skills.extra.head]
+	if hero.kit==HeroDefinition.Kit.BANSHEE:
+		passive += " %d/%d" % [skills.extra.resonance,hero.resonance_hits]
 	$Guide/Skills.text = "      ".join(labels) + "\nTreino Nv. %d   •   Vida %d/%d   •   %s   •   H / direcional ←  Simular golpe" % [
 		skills.training_level, skills.hp, hero.max_hp, passive]
 	var target = $Target
@@ -59,6 +71,8 @@ func _health_changed(hp: int, maximum: int, lost: int) -> void:
 	$Target/Bar.scale.x = float(hp) / maximum
 	$Target/Block.modulate = Color.WHITE if hp else Color.DIM_GRAY
 	if lost > 0:
+		combo_damage = lost if combo_time <= 0 else combo_damage + lost
+		combo_time = 3.0
 		var number := Label.new()
 		number.text = "−%d" % lost
 		number.position = Vector2(-16, -85)

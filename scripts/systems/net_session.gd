@@ -4,6 +4,7 @@ extends Node
 signal lobby_updated
 
 const DEFAULT_PORT := 7777
+const HERO_COUNT = HeroDefinition.Kit.JACK + 1
 const MAX_PLAYERS := 6
 
 var in_match := false
@@ -57,8 +58,8 @@ func request_join(token: String, hero: int) -> void:
 			return
 		reconnect(sender,token)
 	else:
-		if hero<0 or hero>=MAX_PLAYERS or is_hero_taken(hero):
-			for i in MAX_PLAYERS:
+		if hero<0 or hero>=HERO_COUNT or is_hero_taken(hero):
+			for i in HERO_COUNT:
 				if not is_hero_taken(i):
 					hero = i
 					break
@@ -90,7 +91,7 @@ func sync_lobby(snapshot: Dictionary) -> void:
 	lobby_updated.emit()
 
 func register_player(peer_id: int, token: String, team: int, hero := -1) -> bool:
-	if token.is_empty() or players.has(token) or players.size() >= MAX_PLAYERS:
+	if hero>=HERO_COUNT or hero < -1 or token.is_empty() or players.has(token) or players.size() >= MAX_PLAYERS:
 		return false
 	if hero >= 0 and is_hero_taken(hero):
 		return false
@@ -113,7 +114,7 @@ func is_hero_taken(hero: int, ignore_token := "") -> bool:
 	return false
 
 func reserve_hero(token: String, hero: int) -> bool:
-	if not players.has(token) or hero >= MAX_PLAYERS or hero < 0 or is_hero_taken(hero, token):
+	if not players.has(token) or hero >= HERO_COUNT or hero < 0 or is_hero_taken(hero, token):
 		return false
 	players[token].hero = hero
 	players[token].ready = false

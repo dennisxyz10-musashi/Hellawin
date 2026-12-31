@@ -17,6 +17,9 @@ func run() -> void:
 	check(not session.register_player(2, "tok_b", 1, 0), "bloqueia heroi duplicado no registro")
 	check(session.register_player(2, "tok_b", 1, 1), "registra J2 com Vesper")
 	check(not session.reserve_hero("tok_b", 0), "bloqueia reserva de heroi ocupado")
+	for index in [6,7,8]:
+		check(session.reserve_hero("tok_b",index),"reserva do novo herói %d" % index)
+	check(not session.reserve_hero("tok_b",9),"recusa índice inexistente")
 	check(session.reserve_hero("tok_b", 2), "permite trocar para heroi livre")
 	check(not session.all_ready(2), "nao inicia antes de todos confirmarem")
 	check(session.set_ready("tok_a", true) and session.set_ready("tok_b", true), "confirma prontidao no lobby")

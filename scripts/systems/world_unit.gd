@@ -107,6 +107,10 @@ func take_damage(amount: int, from_player := true, pierce := 0.0) -> int:
 	finisher = world.hero if from_player else null
 	if from_player and kind <= Kind.NEUTRAL:
 		world.progress.record(self, world.hero, mini(amount, hp))
+	if kind == Kind.TOWER and not outer:
+		for other in world.units:
+			if other.kind == Kind.TOWER and other.team == team and other.lane == lane and other.outer and other.hp > 0:
+				return 0
 	if kind == Kind.CORE:
 		if not world.open_core(team):
 			return 0
@@ -189,6 +193,13 @@ func _physics_process(delta: float) -> void:
 	if kind == Kind.TOWER and enemy.get("kind") != null and enemy.kind <= Kind.SKELETON:
 		dmg = roundi(dmg * world.rules.tower_creep_multiplier)
 	world.hit(self, enemy, dmg)
+	if kind == Kind.TOWER and world.rules.tower_splash_ratio > 0.0 and world.rules.tower_splash_radius > 0.0:
+		var splash := roundi(dmg * world.rules.tower_splash_ratio)
+		if splash > 0:
+			for other in world.units.duplicate():
+				if other != enemy and is_instance_valid(other) and other.hp > 0 and other.team != team and other.kind <= Kind.SKELETON:
+					if other.position.distance_to(beam) <= world.rules.tower_splash_radius:
+						world.hit(self, other, splash)
 
 func _draw() -> void:
 	var dark := Color("17132e")
@@ -216,7 +227,7 @@ func _draw() -> void:
 	draw_texture_rect_region(ART,Rect2(-width/2,size.y/2-height+bob,width,height),FRAMES[frame])
 	draw_set_transform(Vector2.ZERO)
 	if kind >= Kind.TOWER:
-		var title := "T1" if outer else ("T2+" if empowered else "T2")
+		var title := "T1" if outer else ("T2+" if empowered else "T2 • SELADA")
 		if kind == Kind.CORE:
 			title = "GUARDIÃO" if team == 0 else "COVEIRO"
 			if not world.open_core(team):
@@ -236,6 +247,8 @@ func _draw() -> void:
 	draw_rect(bar, tint)
 	if flash > 0:
 		draw_line(Vector2.ZERO, to_local(beam), tint, 3)
+		if kind == Kind.TOWER and world.rules.tower_splash_radius > 0.0:
+			draw_arc(to_local(beam), world.rules.tower_splash_radius, 0, TAU, 24, Color(tint, 0.45), 2)
 	if warning > 0:
 		draw_circle(to_local(marked), world.SLAM_RADIUS, Color(1,0.35,0,0.3))
 		draw_arc(to_local(marked), world.SLAM_RADIUS, 0, TAU, 48, Color.ORANGE, 4)

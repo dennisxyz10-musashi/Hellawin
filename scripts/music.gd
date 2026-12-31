@@ -1,14 +1,21 @@
 extends AudioStreamPlayer
 
+const CONFIG_PATH := "user://audio.cfg"
 var toggle := Button.new()
 var muted := false
+var volumes := {
+	"music": 0.75,
+	"actions": 0.85,
+	"ambient": 0.70,
+}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_volumes()
 	var song := load("res://assets/audio/supernatural_mischief.mp3") as AudioStreamMP3
 	song.loop = true
 	stream = song
-	volume_db = -13
+	_apply_music_volume()
 	if DisplayServer.get_name() != "headless":
 		play()
 	var hud := CanvasLayer.new()
@@ -49,6 +56,35 @@ func _speaker() -> void:
 func _exit_tree() -> void:
 	stop()
 	stream = null
+
+func get_volume(channel: String) -> float:
+	return float(volumes.get(channel, 0.75))
+
+func set_volume(channel: String, value: float) -> void:
+	volumes[channel] = clampf(value, 0.0, 1.0)
+	if channel == "music":
+		_apply_music_volume()
+	_save_volumes()
+
+func channel_db(channel: String) -> float:
+	var v := get_volume(channel)
+	return -80.0 if v <= 0.001 else linear_to_db(v)
+
+func _apply_music_volume() -> void:
+	var v := get_volume("music")
+	volume_db = -80.0 if v <= 0.001 else linear_to_db(v) - 10.0
+
+func _load_volumes() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(CONFIG_PATH) == OK:
+		for key in volumes.keys():
+			volumes[key] = clampf(float(cfg.get_value("audio", key, volumes[key])), 0.0, 1.0)
+
+func _save_volumes() -> void:
+	var cfg := ConfigFile.new()
+	for key in volumes.keys():
+		cfg.set_value("audio", key, volumes[key])
+	cfg.save(CONFIG_PATH)
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("toggle_music"):

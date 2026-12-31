@@ -11,7 +11,8 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [x] E4 · Progressão, talentos e itens universais
 - [ ] E5 · Interface e jogo local, falta partida com dois jogadores
 - [ ] E6 · Validação visual e Windows, falta teste com controle físico
-- [ ] M02 · Seis heróis, itens e testes 3v3
+- [ ] M02 · Nove heróis, itens e testes 3v3
+  - [x] M02-07 · Banshee, Cerberus e Jack jogáveis na v0.0.11.
 - [ ] M03 · Objetivos e acabamento de Neon Graveyard
 - [ ] M04 · Arte, áudio e desempenho
 - [ ] M05 · Duelo local em rede implementado. Falta validar em PCs distintos e expandir para 3v3

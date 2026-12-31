@@ -159,6 +159,8 @@ func run() -> void:
 	await next_hero(300)
 	await next_hero(300)
 	await next_hero(300)
+	for i in 3:
+		await next_hero(300)
 	skills.cooldowns.clear()
 	skills.hp = 35
 	check(not skills.cast(1, Vector2.RIGHT) and skills.hp == 35, "pacto não mata")

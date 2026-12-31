@@ -44,7 +44,7 @@ func _physics_process(delta: float) -> void:
 	for target in get_tree().get_nodes_in_group("training_targets"):
 		terrain.append(target.get_rid())
 	var start := traveled
-	var limit := minf(skill.reach, traveled + skill.speed * delta)
+	var limit := minf(skill.effective_reach(), traveled + skill.speed * delta)
 	# Seguir o mesmo piso em passos curtos, inclusive com física lenta.
 	while traveled < limit:
 		var next := minf(traveled + 4.0, limit)

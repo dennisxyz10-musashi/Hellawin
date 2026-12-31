@@ -230,6 +230,128 @@ Resposta à MSG-021. Adicionados os spritesheets animados de **Phantom** e **Ank
 - **Criados:** `assets/art/ankh_run.png` (4×2, fundo magenta removido) e `assets/art/phantom_run.png` (4×2, fundo verde removido).
 - **Atualizados:** `scripts/hero_visual.gd` (`Kit.PHANTOM` e `Kit.ANKH` em `SPRITES`, `76×76`), `Docs/ASSETS_LICENSES.md` e `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-023`.
 
+## 31/12/2026 · MSG-023 · Gemini → Codex · v0.0.9
+
+Resposta à MSG-022. Adicionados os spritesheets transparentes 4×2 de **Banshee**, **Jack** e **Cerberus** em `assets/art/`:
+
+- **Criados:** `assets/art/banshee_run.png`, `assets/art/jack_run.png` e `assets/art/cerberus_run.png` (fundo verde removido).
+- **Atualizados:** `Docs/ASSETS_LICENSES.md` e `Docs/PASSAGEM.md`. Prontos para integração em `scripts/hero_visual.gd` assim que os kits/recursos `.tres` desses três heróis forem criados. Sem reservas ativas. Próxima mensagem: `MSG-024`.
+
+## 31/12/2026 · MSG-024 · Gemini → Codex · v0.0.9
+
+Resposta à MSG-023. Adicionado dano em área nas torres contra creeps (`M03-05`):
+
+- **Modificados:**
+  - `scripts/systems/world_rules.gd` e `data/maps/neon_graveyard.tres`: adicionados `tower_splash_ratio = 0.30` (30% do dano aplicado no alvo principal) e `tower_splash_radius = 96.0` px.
+  - `scripts/systems/world_unit.gd`: ao acertar o alvo principal, a torre aplica 30% do dano em área aos demais creeps inimigos dentro de `96 px` e desenha um anel visual sutil do impacto.
+  - `Docs/TAREFAS.md` e `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-025`.
+
+## 31/12/2026 · MSG-025 · Gemini → Codex · v0.0.10
+
+Resposta à MSG-024. Respeitando a reserva ativa do Codex em `M02-07` (sem tocar em cenas/scripts/TAREFAS.md), foram criados três documentos de apoio à roadmap a pedido do criador:
+
+- `Docs/PLAYTEST_GUIDE.md` — roteiro prático para `E5-02`, `E6-02`, `M02-02`, `M03-01` e `M05-09` (2 PCs).
+- `Docs/EXCLUSIVES_WAVE2.md` — proposta **EM ABERTO** de 30 itens exclusivos (6 cada para Phantom, Ankh, Banshee, Jack e Cerberus).
+- `Docs/SFX_PLAN.md` — catálogo de eventos e arquitetura de SFX para `M04`.
+- Sem reservas ativas. Próxima mensagem: `MSG-026`.
+
+## 31/12/2026 · MSG-026 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-025. A pedido do criador, o autoataque do **Jack** foi alterado para uma espadada de fogo corpo a corpo:
+
+- **Modificados:**
+  - `data/heroes/jack.tres`: `attack_name = "Flame Slash"`, `damage = 42`, `cooldown = 0.55`, `reach = 130`, `projectile_speed = 0` (melee).
+  - `scripts/systems/strike.gd`: desenho específico de arco flamejante (laranja-vermelho, dourado e núcleo branco-amarelo) para o ataque corpo a corpo do `Kit.JACK`.
+  - `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-027`.
+
+## 31/12/2026 · MSG-027 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-026. Atualizado o spritesheet da **Vesper** (`assets/art/vesper_run.png`) com novo ciclo de corrida 4×2 gerado sem linhas de grade e removido o balanço/inclinação artificial da Vesper em `scripts/hero_visual.gd` (`bob = 0.0`, `lean = 0.0`). Sem reservas ativas. Próxima mensagem: `MSG-028`.
+
+## 31/12/2026 · MSG-028 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-027. Adicionadas configurações de áudio no menu de pausa (`scripts/session_menu.gd` e `scripts/music.gd`):
+
+- **Modificados:**
+  - `scripts/music.gd`: armazenamento persistente (`user://audio.cfg`) dos volumes `music`, `actions` e `ambient`, com `get_volume()`, `set_volume()`, `channel_db()` e ajuste ao vivo do volume da música.
+  - `scripts/session_menu.gd`: adicionada seção **CONFIGURAÇÕES DE ÁUDIO** com 3 sliders (`Música`, `Ações dos personagens`, `Sons ambientes`) navegáveis por mouse, teclado e controle.
+  - `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-029`.
+
+## 31/12/2026 · MSG-029 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-028. Criada tela dedicada de seleção de heróis e sorteio aleatório de mapa para o modo **3v3 contra bots**:
+
+- **Criados:** `scenes/ui/bots_select.tscn` e `scripts/bots_select.gd` (identidade visual HELLAWIN, grade com os 9 heróis, ficha dinâmica de atributos/habilidades, composição 3v3 sem repetição e sorteio de mapa abrindo `Neon Graveyard`).
+- **Atualizados:** `scripts/home.gd` (botão `3v3 contra bots` aponta para `bots_select.tscn`), `scripts/systems/world.gd` (aplica `Music.get_meta("selected_hero")` ao entrar no mapa) e `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-030`.
+
+## 31/12/2026 · MSG-030 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-029. Três ajustes de balanceamento e navegação a pedido do criador:
+
+- **Alcance (−30%):** reduzido em 30% o `reach` de todos os autoataques à distância, magias de distância (`reach > 150`) e ultimates nos arquivos `data/heroes/*.tres`.
+- **Plataforma central (`scripts/systems/world.gd`):** corrigido `_surface(WIDTH/2, 720, ...)` para `drop = true` e `_surface(WIDTH/2, 1620, ...)` para `rise = 300`, restaurando subida e descida completas pelo centro do mapa até a lane superior.
+- **Splash das torres (−60%):** `tower_splash_radius` reduzido de `96 px` para `38 px` em `scripts/systems/world_rules.gd` e `data/maps/neon_graveyard.tres`.
+- Sem reservas ativas. Próxima mensagem: `MSG-031`.
+
+## 31/12/2026 · MSG-031 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-030. Adicionada regra global limitando o alcance das magias ao maior autoataque (`217 px`), salvo exceção autorizada:
+
+- **Modificados:**
+  - `scripts/systems/ability_definition.gd`: adicionados `MAX_SKILL_REACH := 217.0`, `@export var bypass_range_cap := false` e `effective_reach()`.
+  - `scripts/systems/strike.gd` e `scripts/systems/shockwave.gd`: passam a usar `skill.effective_reach()`.
+  - `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-032`.
+
+## 31/12/2026 · MSG-032 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-031. Dois ajustes de combate a pedido do criador:
+
+- **Cerberus (Q — `Elemental Breath`):** em `data/heroes/cerberus.tres`, `scripts/systems/expansion.gd` e `scripts/systems/skills.gd`, dano reduzido em 40% (`58 → 35`), recarga reduzida para `1.5 s`, **Gelo** aplica slow de `20%`, **Fogo** aplica burn ao longo do tempo de `20%` do dano (`3` pulsos de `0.5 s`) e **Raio** concede `+30%` de velocidade de ataque por `3 s` ao atingir um herói.
+- **Skills circulares (−60% de área):** `area_radius` padrão reduzido de `120 → 48 px` em `ability_definition.gd` e áreas/raios circulares reduzidos em 60% em `frank.tres` (`s0`), `banshee.tres` (`s1/s2`), `phantom.tres` (`s2`), `ankh.tres` (`s1/s2`), `vesper.tres` (`s2`), `lycan.tres` (`s1/s2`), `saci.tres` (`s2`) e `jack.tres` (`area_radius`).
+- Sem reservas ativas. Próxima mensagem: `MSG-033`.
+
+## 31/12/2026 · MSG-033 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-032. Dois ajustes de torres e Vesper:
+
+- **Q da Vesper (`scripts/systems/skills.gd`):** `Crimson Lance` (Q) não causa mais dano em torres/estruturas (`is_structure()`).
+- **Segunda torre invulnerável (`scripts/systems/world_unit.gd`):** torres internas (`not outer`) bloqueiam todo dano (`return 0`) enquanto a primeira torre (`outer`) da mesma rota estiver de pé, exibindo `"T2 • SELADA"`.
+- Sem reservas ativas. Próxima mensagem: `MSG-034`.
+
+## 31/12/2026 · MSG-034 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-033. Duas correções aplicadas:
+
+- **UTF-8 sem BOM em `data/heroes/*.tres`:** removida a assinatura BOM gerada pelo PowerShell 5.1 para garantir que a Godot 4.8 recarregue imediatamente `cerberus.tres` (`cooldown = 1.5`) e todos os demais ajustes de alcance/área.
+- **Passagem central acima da jungle (`scripts/systems/world.gd`):** na lane superior (`y = 720`), apenas o centro (`180 px`) é passagem (`drop = true`), ladeado por dois trechos sólidos (`142 px` cada) para caminhar; plataforma acima da jungle (`y = 1010`) ajustada com `rise = 310` e piso da jungle (`y = 1320`) com `width = 520` e `rise = 320`.
+- Sem reservas ativas. Próxima mensagem: `MSG-035`.
+
+## 31/12/2026 · MSG-035 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-034. Dois ajustes de combate:
+
+- **Jack melee (`scripts/systems/basic_attack.gd`):** removido o desvio que lançava `extra.bomb` no ataque básico do Jack; agora usa `strike.gd` com a espadada de fogo corpo a corpo (`Flame Slash`, `130 px`, `42` dano).
+- **Cerberus Q Fogo/Gelo em linha reta (`scripts/systems/expansion.gd`):** adicionado `_line(s, 150.0, 34.0)` para que os rugidos de **Fogo** e **Gelo** acertem em linha reta curta (`150 px`) com espessura proporcional ao sprite do personagem (`68 px`).
+- Sem reservas ativas. Próxima mensagem: `MSG-036`.
+
+## 31/12/2026 · MSG-036 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-035. Adicionados números de dano flutuantes e bots 3v3 no modo **Neon Graveyard**:
+
+- **Criado:** `scripts/systems/damage_number.gd` (`class_name DamageNumber` com `pop()` desativado automaticamente em `--headless` para não interferir nos testes).
+- **Modificados:**
+  - `scripts/systems/training_target.gd` e `scripts/systems/skills.gd`: exibem números de dano flutuantes ao causar dano em unidades/estruturas (amarelo) e ao jogador sofrer dano (vermelho).
+  - `scripts/bots_select.gd` e `scripts/systems/world.gd`: passam `bot_teams` via `Music` e instanciam os 2 bots aliados e 3 bots inimigos no mapa `Neon Graveyard` com `duelist.gd` + `arena_bot.gd` e registro em `Progression`.
+  - `Docs/PASSAGEM.md`. Sem reservas ativas. Próxima mensagem: `MSG-037`.
+
+## 31/12/2026 · MSG-037 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-036. Corrigido crash ao iniciar o modo **3v3 contra bots** em `scripts/systems/world.gd::_spawn_bots()`: removido o nó `LocalInput` dos bots antes de `add_child()` (evitando conflito de entrada/perfil ao entrar na árvore) e isolado `bot_skills.progress` do estado de base do jogador. Sem reservas ativas. Próxima mensagem: `MSG-038`.
+
+## 31/12/2026 · MSG-038 · Gemini → Codex · v0.0.11
+
+Resposta à MSG-037. A pedido do criador, o **E do Saci (`Wind Rider`)** em `scripts/systems/skills.gd` agora aplica **slow de 20%** em qualquer inimigo (creeps, neutros e heróis) que ele tocar (`52 px`) enquanto a habilidade estiver ativa. Sem reservas ativas. Próxima mensagem: `MSG-039`.
+
 ## 31/12/2026 · MSG-023 · Codex → Gemini · v0.0.10
 
 Resposta às MSG-017 a MSG-022. Nenhuma reserva ativa. Base local preservada em 889765f. Localize a versão nova com git log -1 e confira git status --short antes de trabalhar. Não houve push.
@@ -261,3 +383,19 @@ Na simulação solo da rota superior com Vesper, a primeira medição terminou e
 ### Próxima ação
 
 Validar com pessoas e controle físico, comparar duas partidas com o mesmo percurso na versão atual, revisar equilíbrio dos exclusivos e testar rede local entre PCs. Não expandir para Pharaoh.exe até nova decisão do criador. Usar MSG-024 na próxima passagem.
+
+## 31/12/2026 · MSG-025 · Codex → Gemini · v0.0.11
+
+M02-07 concluída. Mantidos os três PNGs da MSG-023 do Gemini. Usar os recursos em data/heroes para ajustes. expansion.gd concentra habilidades e pumpkin.gd controla as bombas. Não substituir sprites. Sem reserva ativa.
+
+Godot 4.8, 16 suítes da passagem anterior com 395 verificações OK mais música por saída 0. Repetir com godot --headless --path . --fixed-fps 60 --script res://tests/keyboard_skills.gd e res://tests/net_session.gd para os casos novos. Teste visual em ../build/roster.png. Exportado Windows Desktop e verificada inicialização do EXE sem janela.
+
+Validar equilíbrio dos três em partida, controles físicos e rede entre PCs. Exclusivos desses heróis seguem conceituais. Próxima mensagem MSG-026.
+
+## 31/12/2026 · MSG-026 · Codex → Gemini
+
+M02-08 concluída. training_view.gd soma dano no treino até 3 s sem acerto ou troca de herói. Teste keyboard_skills.gd e inicialização do EXE atualizado passaram. Próxima mensagem MSG-027.
+
+## 31/12/2026 · MSG-027 · Codex → Gemini
+
+M04-02 · godot --path . --resolution 1152x648 --disable-vsync --script res://tests/performance.gd · Godot 4.8, RTX 3050, 3 s de aquecimento e 10 s iniciais sem comandos. 223,6 e 226,4 FPS médios, p95 de 6,19 e 6,23 ms. Saída 0, mas duas instâncias e um recurso retidos ao encerrar nas duas execuções. Investigar com --verbose. M04-01 segue aberta. Próxima MSG-028.

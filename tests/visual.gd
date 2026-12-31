@@ -18,6 +18,10 @@ func run() -> void:
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="maps/teams":
+			for i in 3:
+				level.fighters[i].get_node("Combat")._select(6+i)
+			await snap("roster")
 		if scene=="maps/neon_graveyard":
 			var shop = level.get_node("Display/BuildMenu")
 			level.progress.wallets[level.hero] = 2400

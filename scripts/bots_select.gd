@@ -1,0 +1,220 @@
+extends Control
+
+const HERO_PATHS := [
+	"res://data/heroes/lycan.tres",
+	"res://data/heroes/vesper.tres",
+	"res://data/heroes/frank.tres",
+	"res://data/heroes/saci.tres",
+	"res://data/heroes/phantom.tres",
+	"res://data/heroes/ankh.tres",
+	"res://data/heroes/banshee.tres",
+	"res://data/heroes/jack.tres",
+	"res://data/heroes/cerberus.tres",
+]
+const MAPS := [
+	["Neon Graveyard", "Duas rotas, névoa nas pontes, Blood Moon e Coveiro.", "res://scenes/maps/neon_graveyard.tscn"],
+]
+
+var roster: Array[HeroDefinition] = []
+var selected := 0
+var blue_bots: Array[int] = []
+var red_bots: Array[int] = []
+var hero_buttons: Array[Button] = []
+var info_title: Label
+var info_body: Label
+var teams_label: Label
+var map_status: Label
+var confirm_btn: Button
+var launching := false
+
+func _ready() -> void:
+	for path in HERO_PATHS:
+		var res := load(path) as HeroDefinition
+		if res:
+			roster.append(res)
+	_build_ui()
+	_roll_bots()
+	_select(0)
+	if not hero_buttons.is_empty():
+		hero_buttons[0].grab_focus()
+
+func _panel(rect: Rect2, border: Color) -> Panel:
+	var p := Panel.new()
+	p.position = rect.position
+	p.size = rect.size
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("161229e8")
+	style.border_color = border
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(10)
+	p.add_theme_stylebox_override("panel", style)
+	add_child(p)
+	return p
+
+func _build_ui() -> void:
+	var header := Label.new()
+	header.position = Vector2(48, 26)
+	header.text = "HELLAWIN   •   3v3 CONTRA BOTS   —   SELEÇÃO DE HERÓI"
+	header.add_theme_font_size_override("font_size", 24)
+	header.modulate = Color("ffab55")
+	add_child(header)
+
+	_panel(Rect2(48, 78, 370, 440), Color("5b4482"))
+	var grid_title := Label.new()
+	grid_title.position = Vector2(66, 90)
+	grid_title.text = "ELENCO DISPONÍVEL"
+	grid_title.add_theme_font_size_override("font_size", 15)
+	grid_title.modulate = Color("cdc2ef")
+	add_child(grid_title)
+
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.position = Vector2(66, 122)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	add_child(grid)
+
+	for i in roster.size():
+		var h := roster[i]
+		var btn := Button.new()
+		btn.custom_minimum_size = Vector2(104, 86)
+		btn.text = h.hero_name
+		btn.add_theme_font_size_override("font_size", 15)
+		btn.pressed.connect(_select.bind(i))
+		btn.focus_entered.connect(_select.bind(i))
+		grid.add_child(btn)
+		hero_buttons.append(btn)
+
+	_panel(Rect2(436, 78, 344, 440), Color("ffab55"))
+	info_title = Label.new()
+	info_title.position = Vector2(456, 94)
+	info_title.size = Vector2(304, 38)
+	info_title.add_theme_font_size_override("font_size", 24)
+	add_child(info_title)
+
+	info_body = Label.new()
+	info_body.position = Vector2(456, 140)
+	info_body.size = Vector2(304, 360)
+	info_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	info_body.add_theme_font_size_override("font_size", 15)
+	info_body.modulate = Color("e5def8")
+	add_child(info_body)
+
+	_panel(Rect2(798, 78, 306, 440), Color("52ddff"))
+	var team_title := Label.new()
+	team_title.position = Vector2(816, 94)
+	team_title.text = "EQUIPES 3v3  •  SEM REPETIÇÃO"
+	team_title.add_theme_font_size_override("font_size", 15)
+	team_title.modulate = Color("a4edff")
+	add_child(team_title)
+
+	teams_label = Label.new()
+	teams_label.position = Vector2(816, 130)
+	teams_label.size = Vector2(270, 270)
+	teams_label.add_theme_font_size_override("font_size", 16)
+	add_child(teams_label)
+
+	var reroll := Button.new()
+	reroll.position = Vector2(816, 456)
+	reroll.size = Vector2(270, 42)
+	reroll.text = "Sortear bots novamente"
+	reroll.pressed.connect(func():
+		_roll_bots()
+		_refresh_teams()
+	)
+	add_child(reroll)
+
+	map_status = Label.new()
+	map_status.position = Vector2(48, 536)
+	map_status.size = Vector2(640, 46)
+	map_status.add_theme_font_size_override("font_size", 17)
+	map_status.modulate = Color("ffce79")
+	map_status.text = "Mapa: sorteio aleatório ao confirmar (disponível: Neon Graveyard)"
+	add_child(map_status)
+
+	confirm_btn = Button.new()
+	confirm_btn.position = Vector2(706, 534)
+	confirm_btn.size = Vector2(260, 50)
+	confirm_btn.text = "Confirmar e Sortear Mapa"
+	confirm_btn.add_theme_font_size_override("font_size", 17)
+	confirm_btn.pressed.connect(_start_match)
+	add_child(confirm_btn)
+
+	var back := Button.new()
+	back.position = Vector2(978, 534)
+	back.size = Vector2(126, 50)
+	back.text = "Voltar"
+	back.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/home.tscn"))
+	add_child(back)
+
+func _select(index: int) -> void:
+	if launching or index < 0 or index >= roster.size():
+		return
+	selected = index
+	if selected in blue_bots or selected in red_bots:
+		_roll_bots()
+	var h := roster[selected]
+	info_title.text = h.hero_name
+	info_title.modulate = h.color
+	var style_type := "Corpo a corpo" if h.projectile_speed <= 0 else "À distância"
+	info_body.text = (
+		"Vida: %d HP   •   %s\n" % [h.max_hp, style_type] +
+		"Ataque: %s (%d dano • %d px)\n\n" % [h.attack_name, h.damage, roundi(h.reach)] +
+		"Passiva: %s\n\n" % h.passive +
+		"Q: %s\n" % h.skill_a.title +
+		"E: %s\n" % h.skill_b.title +
+		"Ultimate (Nv. 12): %s" % h.ultimate.title
+	)
+	for i in hero_buttons.size():
+		var st := StyleBoxFlat.new()
+		st.bg_color = Color("241c3d") if i == selected else Color("171329")
+		st.border_color = roster[i].color if i == selected else Color("4a3a6a")
+		st.set_border_width_all(3 if i == selected else 1)
+		st.set_corner_radius_all(8)
+		hero_buttons[i].add_theme_stylebox_override("normal", st)
+		hero_buttons[i].add_theme_stylebox_override("focus", st)
+	_refresh_teams()
+
+func _roll_bots() -> void:
+	var pool: Array[int] = []
+	for i in roster.size():
+		if i != selected:
+			pool.append(i)
+	pool.shuffle()
+	blue_bots.assign([pool[0], pool[1]] if pool.size() >= 2 else [])
+	red_bots.assign([pool[2], pool[3], pool[4]] if pool.size() >= 5 else [])
+
+func _refresh_teams() -> void:
+	var lines := PackedStringArray()
+	lines.append("TIME AZUL")
+	lines.append("• Você: %s" % roster[selected].hero_name)
+	for idx in blue_bots:
+		lines.append("• Bot Aliado: %s" % roster[idx].hero_name)
+	lines.append("")
+	lines.append("TIME VERMELHO")
+	for idx in red_bots:
+		lines.append("• Bot Inimigo: %s" % roster[idx].hero_name)
+	teams_label.text = "\n".join(lines)
+
+func _start_match() -> void:
+	if launching:
+		return
+	launching = true
+	confirm_btn.disabled = true
+	for i in 5:
+		var pick: Array = MAPS[randi() % MAPS.size()]
+		map_status.text = "Sorteando mapa...  %s" % pick[0]
+		await get_tree().create_timer(0.14).timeout
+	var chosen: Array = MAPS[randi() % MAPS.size()]
+	map_status.text = "MAPA SORTEADO: %s — %s" % [chosen[0], chosen[1]]
+	Music.set_meta("selected_hero", selected)
+	Music.set_meta("bot_teams", {"blue": blue_bots, "red": red_bots})
+	await get_tree().create_timer(0.65).timeout
+	get_tree().change_scene_to_file(chosen[2])
+
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color("110e21"))
+	var moon := Vector2(size.x - 160, 140)
+	for i in range(8, 0, -1):
+		draw_circle(moon, 70 + 14 * i, Color(0.58, 0.15, 0.58, 0.03))
+	draw_circle(moon, 72, Color("ff994e"))

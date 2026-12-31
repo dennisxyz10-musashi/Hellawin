@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/heroes/banshee.tres" id="h6"]
+[ext_resource type="Resource" path="res://data/heroes/cerberus.tres" id="h7"]
+[ext_resource type="Resource" path="res://data/heroes/jack.tres" id="h8"]
 [ext_resource type="Script" path="res://scripts/systems/duel.gd" id="duel"]
 [ext_resource type="Resource" path="res://data/heroes/phantom.tres" id="h4"]
 [ext_resource type="Resource" path="res://data/heroes/ankh.tres" id="h5"]
@@ -11,7 +14,7 @@
 
 [node name="Duel" type="Node2D"]
 script = ExtResource("duel")
-roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5"), ExtResource("h6"), ExtResource("h7"), ExtResource("h8")])
 
 [node name="Canvas" type="CanvasLayer" parent="."]
 

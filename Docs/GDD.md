@@ -329,9 +329,9 @@ Animação híbrida: rig 2D para movimentos repetíveis e quadros/efeitos manuai
 | Ankh | Suporte | Expansão |
 | Curupira | Lutador montado | Expansão |
 | Boitatá | Mago territorial | Expansão |
-| Cerberus | Lutador elemental | Expansão |
-| Banshee | Controladora antimagia | Expansão |
-| Jack | Artilheiro móvel | Expansão |
+| Cerberus | Lutador elemental | Jogável experimental v0.0.11 |
+| Banshee | Controladora antimagia | Jogável experimental v0.0.11 |
+| Jack | Artilheiro móvel | Jogável experimental v0.0.11 |
 | Taurus | Lutador pesado | Expansão |
 | Medusa | Atiradora / controle | Expansão |
 

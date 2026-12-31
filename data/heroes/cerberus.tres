@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Elemental Breath"
+cooldown = 1.5
+reach = 192
+damage = 35
+duration = 1.2
+bonus = 0.2
+cone_degrees = 62
+periodic_damage = 7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Triple Shift"
+cooldown = 0.6
+reach = 1
+damage = 0
+duration = 0.3
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Unleash Hell"
+cooldown = 17
+reach = 224
+damage = 48
+duration = 1.5
+cone_degrees = 105
+bonus = 0.4
+periodic_damage = 12
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 390
+acceleration = 2850
+air_control = 0.88
+jump_speed = 845
+gravity = 1900
+glide_limit = 0
+
+[resource]
+script = ExtResource("hero")
+kit = 7
+passive = "Three Souls"
+passive_bonus = 0.15
+passive_distance = 400
+max_hp = 385
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Cerberus"
+color = Color(1,0.45,0.15,1)
+movement = SubResource("movement")
+attack_name = "Elemental Fang"
+damage = 36
+cooldown = 0.49
+reach = 115
+projectile_speed = 0

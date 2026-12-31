@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Resource" path="res://data/heroes/banshee.tres" id="h6"]
+[ext_resource type="Resource" path="res://data/heroes/cerberus.tres" id="h7"]
+[ext_resource type="Resource" path="res://data/heroes/jack.tres" id="h8"]
 [ext_resource type="Script" path="res://scripts/systems/world.gd" id="world"]
 [ext_resource type="Resource" path="res://data/maps/neon_graveyard.tres" id="rules"]
 [ext_resource type="PackedScene" path="res://scenes/heroes/test_hero.tscn" id="hero"]
@@ -57,7 +60,7 @@ limit_bottom = 1880
 
 [node name="Combat" type="Node2D" parent="Hero"]
 script = ExtResource("combat")
-roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5")])
+roster = Array[ExtResource("def")]([ExtResource("h0"), ExtResource("h1"), ExtResource("h2"), ExtResource("h3"), ExtResource("h4"), ExtResource("h5"), ExtResource("h6"), ExtResource("h7"), ExtResource("h8")])
 
 [node name="Input" type="Node" parent="Hero/Combat"]
 script = ExtResource("input")

@@ -2,6 +2,9 @@ extends Node2D
 
 const Kit = HeroDefinition.Kit
 const SPRITES := {
+	Kit.BANSHEE: [preload("res://assets/art/banshee_run.png"), Vector2i(4, 2), Rect2(-35,-42,67,67), 1, 3],
+	Kit.CERBERUS: [preload("res://assets/art/cerberus_run.png"), Vector2i(4, 2), Rect2(-41,-26,78,63), 0, 3],
+	Kit.JACK: [preload("res://assets/art/jack_run.png"), Vector2i(4, 2), Rect2(-41,-41,78,72), 0, 3],
 	Kit.LYCAN: [preload("res://assets/art/lycan_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
 	Kit.FRANK: [preload("res://assets/art/frank_run.png"), Vector2i(4, 2), Rect2(-41, -54, 82, 82), 1, 0],
 	Kit.VESPER: [preload("res://assets/art/vesper_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
@@ -107,8 +110,10 @@ func _draw() -> void:
 			frame = (total-1)-int(cast_anim/0.28*(total-1))
 		var cell := sheet.get_size() / Vector2(grid)
 		var region := Rect2(Vector2((frame % grid.x) * cell.x, (frame / grid.x) * cell.y), cell)
-		var bob := -absf(sin(phase * 1.15)) * (5.0 if kit == Kit.VESPER else 2.0) if moving and _grounded() else 0.0
-		var lean := (0.07 if kit == Kit.VESPER else 0.03) * sin(phase) if moving and _grounded() else 0.0
+		var bob := 0.0 if kit == Kit.VESPER else (-absf(sin(phase * 1.15)) * 2.0 if moving and _grounded() else 0.0)
+		if kit==Kit.BANSHEE:
+			bob += sin(phase)*3.0
+		var lean := 0.0 if kit == Kit.VESPER else (0.03 * sin(phase) if moving and _grounded() else 0.0)
 		var lunge := 6.0 * (attack_anim / 0.16)
 		var sx := 1.0 + 0.10 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)
 		var sy := 1.0 - 0.07 * (attack_anim / 0.16) + 0.08 * (cast_anim / 0.28)

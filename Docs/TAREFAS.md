@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.10** — Consulte MSG-023. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador. Nenhuma reserva ativa.
+**Retomada da v0.0.11** — Consulte MSG-025. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -42,6 +42,7 @@
 ## Evolução
 
 - [x] M02-05 · Codex · 3v3 local com cinco bots de arena e seleção sem repetição.
+- [x] M02-07 · Codex · Banshee, Cerberus e Jack jogáveis com sprites do Gemini. Ver MSG-025.
 - [x] M02-06 · Codex · 24 itens exclusivos experimentais aprovados pelo criador, com troca e venda.
 - [x] M03-05 · Codex · Teste automatizado de partida até a vitória e abertura central do Coveiro. Ver MSG-023.
 - [x] M04-04 · Codex · Escala visual de 125% e reações de ataque, dano, salto, aterrissagem, habilidade e morte.
@@ -73,3 +74,8 @@
 - [x] M10-02 · Gemini · Inventário de procedência e checklist de licenças de assets em [ASSETS_LICENSES.md](ASSETS_LICENSES.md). MSG-013.
 
 - [x] E5-04 · Codex · Botão de música sincronizado com P. MSG-003.
+
+- [x] M02-08 · Codex · Dano acumulado por sequência no treino. MSG-026.
+
+- [x] M04-02 · Codex · Medição inicial do Neon Graveyard. Ver MSG-027.
+- [ ] M04-03 · Investigar recursos retidos ao sair do teste de desempenho.

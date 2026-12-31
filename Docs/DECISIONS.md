@@ -93,3 +93,7 @@ Cada resolução futura deve indicar data, aprovação do criador, regra anterio
 ## 30/12/2026 — v0.0.9
 
 Q do Lycan perfura até 209 px, preservando o alcance de 950 px/s por 0,22 s. Ajustável em Reach. Passar o mouse mantém a seleção na loja. No laboratório 3v3 a primeira confirmação reserva o herói.
+
+## 31/12/2026 — v0.0.11
+
+Por solicitação do criador, ampliar a seleção de seis para nove personagens preservando os sprites do Gemini. O limite de participantes permanece em seis. Ver testes keyboard_skills, net_session e visual.

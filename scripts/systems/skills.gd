@@ -4,6 +4,8 @@ signal casted
 signal damaged
 signal feedback(message: String)
 
+const Expansion = preload("res://scripts/systems/expansion.gd")
+var extra := Expansion.new()
 const Kit = HeroDefinition.Kit
 @export_range(1, 15) var training_level := 12
 @export_range(1, 500) var test_damage := 40
@@ -76,6 +78,8 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 		return
 	var lost := maxi(1, roundi(amount * (1.0 - progress.talent(1)))) if progress else amount
 	var protection: float = inventory.value("spellguard" if magic else "ironhide") + auras.bonus(self,"soulkeeper")
+	if hero.kit==Kit.CERBERUS and extra.head==1:
+		protection += hero.passive_bonus
 	if not magic:
 		protection += inventory.secondary("chassis")
 	lost = maxi(1,roundi(lost*(1.0-protection*(1.0-pierce))))
@@ -88,6 +92,7 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 	hp = maxi(0, hp - lost)
 	if lost <= 0:
 		return
+	DamageNumber.pop(actor.get_parent(), actor.global_position, lost, Color("ff6b7a"))
 	damaged.emit()
 	var threshold: float = maximum * EQUIPMENT.emergency_threshold
 	if hp > 0 and before > threshold and hp <= threshold and inventory.last_stand <= 0 and inventory.value("last_stand") > 0:
@@ -108,6 +113,8 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 func equip(profile: HeroDefinition) -> void:
 	var fraction := float(hp) / maximum if hero and not training_mode else 1.0
 	generation += 1
+	extra = Expansion.new()
+	actor.flight = Vector2.ZERO
 	hero = profile
 	inventory.active_hero = hero.hero_name
 	shield = 0
@@ -198,6 +205,10 @@ func attack_rate() -> float:
 	var rate := 1.0 + hero.skill_b.bonus if hero.kit == Kit.LYCAN and buff > 0 else 1.0
 	if moon():
 		rate += hero.ultimate.bonus
+	if hero.kit==Kit.CERBERUS and extra.head==2:
+		rate += hero.passive_bonus
+	if hero.kit == Kit.CERBERUS and extra.lightning_haste > 0.0:
+		rate += 0.30
 	return rate + inventory.value("overdrive") + auras.bonus(self,"warbeat") + auras.lycan_haste(self)
 
 func _power() -> float:
@@ -214,7 +225,9 @@ func _outgoing(amount: int) -> int:
 func basic_impact() -> Callable:
 	var power := _power()
 	var pierce := 0.0
-	if hero.kit == Kit.SACI and charge >= 1.0:
+	if hero.kit==Kit.CERBERUS and extra.head==0:
+		power += hero.passive_bonus
+	if hero.kit in [Kit.SACI,Kit.JACK] and charge >= 1.0:
 		power += hero.passive_bonus
 		pierce = inventory.value("double_gust")
 		charge = 0
@@ -283,6 +296,8 @@ func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, specia
 	var dealt: int = _deal(target,damage,special,null,token,pierce)
 	if dealt <= 0:
 		return
+	if not special and generation == token:
+		extra.basic_hit(self,target)
 	if progress and not special and generation == token:
 		_heal(roundi(dealt * progress.talent(0)))
 	if owner_profile.kit == Kit.SACI and special:
@@ -333,6 +348,9 @@ func cast(slot: int, aim: Vector2) -> bool:
 		discount += inventory.value("time_rift")+inventory.value("escape")
 	cooldowns[skill] = skill.cooldown * (1.0 - minf(discount,EQUIPMENT.cooldown_cap))
 	aim = aim.normalized()
+	if hero.kit>=Kit.BANSHEE:
+		extra.cast(self,slot,aim)
+		return true
 	match slot:
 		0: _first(skill, aim)
 		1: _second(skill)
@@ -405,12 +423,14 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 			var shot := preload("res://scripts/systems/strike.gd").new()
 			actor.get_parent().add_child(shot)
 			var impact := _hit.bind(skill.damage, hero, generation, true)
-			if inventory.value("crimson_spear")>0:
+			if hero.kit == Kit.VESPER:
 				var count := [0]
 				var owner_profile := hero
 				var token := generation
 				var bonus: float = inventory.value("crimson_spear")
 				impact = func(victim):
+					if victim.has_method("is_structure") and victim.is_structure():
+						return
 					_hit(victim,roundi(skill.damage*(1+count[0]*bonus)),owner_profile,token,true)
 					count[0] += 1
 			shot.launch(actor, aim, hero, impact, skill, hero.kit == Kit.VESPER)
@@ -448,6 +468,9 @@ func _second(skill: AbilityDefinition) -> void:
 		feedback.emit("Magnetic Grip • choque!")
 
 func _tick_ultimate() -> void:
+	if hero.kit>=Kit.BANSHEE:
+		extra.pulse(self)
+		return
 	if hero.kit in [Kit.ANKH,Kit.PHANTOM]:
 		return
 	var skill := hero.ultimate
@@ -512,6 +535,7 @@ func _physics_process(delta: float) -> void:
 						target_skills.slow_time = maxf(target_skills.slow_time, dur)
 						target_skills.slow_amount = maxf(target_skills.slow_amount, hero.ultimate.bonus+inventory.value("cutting_wind"))
 			hurricane_hits.clear()
+	extra.step(self,delta)
 	if not actor.dash.is_zero_approx():
 		_rush_step(delta)
 	if is_instance_valid(grab_target) and grab_time > 0.0:
@@ -542,11 +566,22 @@ func _physics_process(delta: float) -> void:
 	if slow_time <= 0.0:
 		slow_amount = 0.0
 	actor.speed_factor = 1.0 - slow_amount
-	if hero.kit == Kit.SACI:
+	if hero.kit in [Kit.SACI,Kit.JACK]:
 		var threshold: float = inventory.value("fast_breath") if inventory.value("fast_breath")>0 else hero.passive_distance
 		charge = minf(1, charge + previous.distance_to(global_position) / threshold)
 		if buff > 0:
 			actor.speed_factor += hero.skill_b.bonus+inventory.secondary("turbo")
+			if hero.kit == Kit.SACI:
+				for target in _targets(global_position, 52.0):
+					if target.has_method("is_structure") and target.is_structure():
+						continue
+					var dur := _control(0.6, target)
+					if target.has_method("apply_slow"):
+						target.apply_slow(dur, 0.20)
+					elif target.is_in_group("duelists"):
+						var target_skills = target.get_node("Combat/Skills")
+						target_skills.slow_time = maxf(target_skills.slow_time, dur)
+						target_skills.slow_amount = maxf(target_skills.slow_amount, 0.20)
 	elif hero.kit == Kit.LYCAN:
 		for target in _targets(global_position, hero.passive_distance+inventory.value("neon_collar")):
 			if target.visible and target.hp < target.max_hp and actor.velocity.x * (target.global_position.x - global_position.x) > 0:
@@ -570,6 +605,9 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, 32, 0, TAU, 40, hero.color, 2)
 	if buff > 0 and hero.kit == Kit.SACI:
 		_wind(Vector2.ZERO, 34, buff)
+	if hero.kit>=Kit.BANSHEE:
+		extra.paint(self)
+		return
 	if ultimate <= 0:
 		return
 	var offset := to_local(center) if hero.kit == Kit.SACI else Vector2.ZERO

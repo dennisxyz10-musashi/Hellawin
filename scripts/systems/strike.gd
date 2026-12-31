@@ -24,7 +24,7 @@ func launch(actor: PhysicsBody2D, aim: Vector2, definition: HeroDefinition,
 	global_position = actor.global_position
 	direction = aim
 	stats = definition
-	distance_left = skill.reach if skill else stats.reach
+	distance_left = skill.effective_reach() if skill else stats.reach
 	if not skill:
 		var limit := MAX_BASIC_REACH
 		var scene := get_tree().current_scene
@@ -83,5 +83,12 @@ func _draw() -> void:
 		draw_line(-direction * 16, Vector2.ZERO, stats.color, 5.0)
 		draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
 	else:
-		draw_line(Vector2.ZERO, end, stats.color, 7.0)
-		draw_line(Vector2.ZERO, end, Color.WHITE, 2.0)
+		if stats.kit == HeroDefinition.Kit.JACK:
+			var angle := direction.angle()
+			var r := maxf(36.0, end.length() * 0.72)
+			draw_arc(direction * 14.0, r, angle - 0.85, angle + 0.85, 18, Color("ff4d1a"), 11.0)
+			draw_arc(direction * 14.0, r - 3.0, angle - 0.72, angle + 0.72, 16, Color("ffbe33"), 6.0)
+			draw_arc(direction * 14.0, r - 5.0, angle - 0.55, angle + 0.55, 14, Color("fff7c2"), 2.5)
+		else:
+			draw_line(Vector2.ZERO, end, stats.color, 7.0)
+			draw_line(Vector2.ZERO, end, Color.WHITE, 2.0)

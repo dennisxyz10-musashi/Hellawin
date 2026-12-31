@@ -37,6 +37,31 @@ func _ready() -> void:
 		box.add_child(button)
 		if text == "Continuar":
 			resume = button
+	var audio_title := Label.new()
+	audio_title.text = "CONFIGURAÇÕES DE ÁUDIO"
+	audio_title.add_theme_font_size_override("font_size",15)
+	audio_title.modulate = Color("a4edff")
+	box.add_child(audio_title)
+	for entry in [
+		["music", "Música"],
+		["actions", "Ações dos personagens"],
+		["ambient", "Sons ambientes"],
+	]:
+		var channel: String = entry[0]
+		var label := Label.new()
+		label.add_theme_font_size_override("font_size",14)
+		var slider := HSlider.new()
+		slider.min_value = 0.0
+		slider.max_value = 1.0
+		slider.step = 0.05
+		slider.value = Music.get_volume(channel)
+		label.text = "%s: %d%%" % [entry[1], roundi(slider.value * 100)]
+		slider.value_changed.connect(func(v: float):
+			Music.set_volume(channel, v)
+			label.text = "%s: %d%%" % [entry[1], roundi(v * 100)]
+		)
+		box.add_child(label)
+		box.add_child(slider)
 	add_child(diagnostics)
 	diagnostics.position = Vector2(24,95)
 	diagnostics.add_theme_constant_override("outline_size",6)

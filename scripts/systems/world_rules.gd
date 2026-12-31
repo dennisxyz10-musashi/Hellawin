@@ -17,6 +17,8 @@ extends Resource
 @export_range(1, 10000) var tower_hp := 2400
 @export_range(1, 10000) var tower_damage := 32
 @export_range(1.0, 10.0, 0.1) var tower_creep_multiplier := 2.5
+@export_range(0.0, 1.0, 0.05) var tower_splash_ratio := 0.30
+@export_range(0.0, 300.0, 5.0, "suffix:px") var tower_splash_radius := 38.0
 @export_range(0.01, 2000, 0.01) var tower_range := 310.00
 @export_range(0.01, 2000, 0.01) var tower_bonus := 0.30
 @export_range(1, 10000) var core_hp := 5500

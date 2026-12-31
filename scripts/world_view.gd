@@ -52,7 +52,7 @@ func _process(delta: float) -> void:
 	$Loadout.text = "%s    %d / %d HP    •    Ataque %s    •    %s    •    T  Trocar" % [
 		hero.hero_name,skills.hp,skills.maximum,attack,"     ".join(slots)]
 	$Loadout.text += "\n%s    •    Talentos %d / 4    •    %s" % [
-		hero.passive,progress.talents.size(),"Sem equipamentos" if gear.is_empty() else "  /  ".join(gear)]
+		hero.passive + (" • "+skills.extra.ELEMENTS[skills.extra.head] if hero.kit==HeroDefinition.Kit.CERBERUS else ""),progress.talents.size(),"Sem equipamentos" if gear.is_empty() else "  /  ".join(gear)]
 	$Boss.text = ""
 	for unit in world.units:
 		if unit.kind == world.Kind.CORE and world.open_core(unit.team) and absf(unit.position.x-world.hero.position.x) < 600:

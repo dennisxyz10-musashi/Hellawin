@@ -5,6 +5,7 @@ var ignored_floor: PhysicsBody2D
 var speed_factor := 1.0
 var wings := 0.0
 var walk_bonus := 0.0
+var flight := Vector2.ZERO
 var dash := Vector2.ZERO
 var rooted := 0.0
 
@@ -29,6 +30,8 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 					velocity.y = -sqrt(2.0 * profile.gravity * float(floor_body.get_meta("jump_height")))
 	if not dash.is_zero_approx():
 		velocity = dash
+	if not flight.is_zero_approx() and (not has_method("can_act") or call("can_act")):
+		velocity = flight
 	if rooted > 0:
 		rooted = maxf(0, rooted - delta)
 		velocity = Vector2(0, maxf(0, velocity.y))

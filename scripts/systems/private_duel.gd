@@ -96,7 +96,9 @@ func send_controls(tick: int, axis: float, jump: bool, held: bool, down: bool, a
 func _shots() -> Array:
 	var visible_shots := []
 	for child in arena.get_children():
-		if child.get_script()==preload("res://scripts/systems/strike.gd"):
+		if child.get_script()==preload("res://scripts/systems/pumpkin.gd"):
+			visible_shots.append([child.global_position,Vector2.DOWN,Color.ORANGE,false])
+		elif child.get_script()==preload("res://scripts/systems/strike.gd"):
 			visible_shots.append([child.global_position,child.direction,child.stats.color,child.pierces])
 		elif child.get_script()==preload("res://scripts/systems/shockwave.gd"):
 			visible_shots.append([child.global_position+Vector2(child.side*child.traveled,-18),Vector2(child.side,0),Color.GREEN,true])
@@ -110,7 +112,7 @@ func _draw() -> void:
 func _state(actor) -> Array:
 	var c = actor.get_node("Combat")
 	var s = c.get_node("Skills")
-	return [actor.position,actor.velocity,c.aim,c.remaining,s.hp,s.ultimate,s.buff,s.center,s.shield,actor.is_on_floor(),actor.get_node("Visual").cast_anim]
+	return [actor.position,actor.velocity,c.aim,c.remaining,s.hp,s.ultimate,s.buff,s.center,s.shield,actor.is_on_floor(),actor.get_node("Visual").cast_anim,s.extra.head,s.extra.resonance,s.extra.flash,s.extra.effect_slot,s.extra.facing]
 
 @rpc("authority","unreliable_ordered")
 func display(blue: Array,red: Array,status: String,shots: Array) -> void:
@@ -136,6 +138,11 @@ func display(blue: Array,red: Array,status: String,shots: Array) -> void:
 		s.shield = data[8]
 		actor.set_meta("on_floor",data[9])
 		actor.get_node("Visual").cast_anim = data[10]
+		s.extra.head = data[11]
+		s.extra.resonance = data[12]
+		s.extra.flash = data[13]
+		s.extra.effect_slot = data[14]
+		s.extra.facing = data[15]
 		c.queue_redraw()
 		s.queue_redraw()
 	arena.get_node("Canvas/Status").text = status

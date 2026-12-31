@@ -1,8 +1,10 @@
 class_name HeroDefinition
 extends Resource
 
-enum Kit { LYCAN, VESPER, FRANK, SACI, PHANTOM, ANKH }
+enum Kit { LYCAN, VESPER, FRANK, SACI, PHANTOM, ANKH, BANSHEE, CERBERUS, JACK }
 @export var kit: Kit
+@export_range(1,10) var resonance_hits := 3
+@export_range(1,150,1,"suffix:px") var bomb_radius := 55.0
 @export var passive: String
 @export_range(0, 2, 0.01) var passive_bonus := 0.25
 @export_range(1, 2000, 1, "suffix:px") var passive_distance := 400.0

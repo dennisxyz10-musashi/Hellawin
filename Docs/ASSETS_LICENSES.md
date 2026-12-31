@@ -16,6 +16,9 @@ Documento de controle para a etapa **M10** (validação comercial antes da publi
 | `assets/art/saci_run.png` | Spritesheet 4×1 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
 | `assets/art/phantom_run.png` | Spritesheet 4×2 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
 | `assets/art/ankh_run.png` | Spritesheet 4×2 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
+| `assets/art/banshee_run.png` | Spritesheet 4×2 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
+| `assets/art/jack_run.png` | Spritesheet 4×2 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
+| `assets/art/cerberus_run.png` | Spritesheet 4×2 | Fornecido pelo criador (chroma key removido) | Pendente de validação comercial |
 | `assets/audio/supernatural_mischief.mp3` | Trilha sonora | Fornecido pelo criador | Pendente de validação comercial |
 | `Docs/figuras/*` | Referências GDD | Fornecido pelo criador (isolado via `.gdignore`) | Não incluído no jogo |
 

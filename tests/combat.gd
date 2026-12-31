@@ -112,7 +112,7 @@ func run() -> void:
 	check(target.hp == 0, "vida mínima")
 	await frames(100)
 	check(target.hp == target.max_hp, "reinício do alvo")
-	for name in ["Phantom", "Ankh", "Lycan", "Vesper", "Frank", "Saci"]:
+	for name in ["Phantom", "Ankh", "Banshee", "Cerberus", "Jack", "Lycan", "Vesper", "Frank", "Saci"]:
 		combat.command(Vector2.RIGHT, false, true)
 		hero.position = Vector2(300, 506)
 		hero.velocity = Vector2.ZERO

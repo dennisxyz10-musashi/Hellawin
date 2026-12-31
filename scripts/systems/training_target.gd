@@ -96,6 +96,7 @@ func take_damage(amount: int) -> int:
 		return 0
 	var lost := mini(hp, amount)
 	hp -= lost
+	DamageNumber.pop(get_parent(), global_position, lost, Color("ffdf73"))
 	health_changed.emit(hp, max_hp, lost)
 	if hp == 0:
 		defeated()

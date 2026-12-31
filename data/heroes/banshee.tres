@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Death Scream"
+cooldown = 5
+reach = 224
+damage = 60
+duration = 0.7
+cone_degrees = 75
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Sonic Pulse"
+cooldown = 8
+reach = 53
+damage = 38
+impulse = 640
+duration = 0.28
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Requiem"
+cooldown = 18
+reach = 71
+damage = 0
+duration = 2.4
+interval = 0.4
+periodic_damage = 23
+bonus = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 325
+acceleration = 2850
+air_control = 0.88
+jump_speed = 800
+gravity = 1650
+glide_limit = 85
+
+[resource]
+script = ExtResource("hero")
+kit = 6
+passive = "Resonance"
+passive_bonus = 0.45
+passive_distance = 400
+max_hp = 245
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Banshee"
+color = Color(0.79,0.59,1,1)
+movement = SubResource("movement")
+attack_name = "Echo"
+damage = 21
+cooldown = 0.44
+reach = 217
+projectile_speed = 790

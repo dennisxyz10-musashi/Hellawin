@@ -10,8 +10,8 @@ script = ExtResource("ability")
 title = "Savage Rush"
 cooldown = 4
 duration = 0.22
-reach = 209
-area_radius = 55
+reach = 146
+area_radius = 22
 damage = 39
 speed = 950
 periodic_damage = 7
@@ -21,7 +21,7 @@ script = ExtResource("ability")
 title = "Primal Howl"
 cooldown = 7
 duration = 3
-reach = 220
+reach = 62
 bonus = 0.35
 
 [sub_resource type="Resource" id="s2"]
@@ -33,7 +33,7 @@ bonus = 0.25
 resistance = 0.5
 drain = 0.2
 ally_haste = 0.1
-reach = 240
+reach = 67
 
 [sub_resource type="Resource" id="movement"]
 script = ExtResource("motion")
