@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.24 experimental
+
+- Menu com ícones, fontes novas e créditos. Três níveis de efeitos nas opções.
+- Pontes com névoa em camadas, impactos, torres, escudos e fendas com novos detalhes.
+- Cinco famílias de sons de habilidades, resposta ao navegar e variação nos ataques. Sprites preservados.
+- Testes de licenças, importação e amplitude dos efeitos sonoros.
+
 ## 01/01/2027 — v0.0.23 experimental
 
 - Quatro heróis jogáveis com animações, retratos, efeitos e parâmetros editáveis. Taurus investe e atrai inimigos. Boitatá controla o terreno com fogo. Medusa envenena e petrifica. Yeti cria uma parede de gelo e uma tempestade.

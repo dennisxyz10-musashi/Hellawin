@@ -13,6 +13,8 @@ const SACI_VFX_ART = preload("res://assets/art/saci_vfx.png")
 const FRANK_VFX_ART = preload("res://assets/art/frank_vfx.png")
 const SHOP_AURA_ART = preload("res://assets/art/shop_aura.png")
 var extra := Expansion.new()
+const FX = preload("res://data/fx_palette.tres")
+@onready var fx_settings = get_node("/root/Music")
 const Kit = HeroDefinition.Kit
 @export_range(1, 15) var training_level := 12
 @export_range(1, 500) var test_damage := 40
@@ -765,6 +767,11 @@ func _draw() -> void:
 		var r := hero.skill_a.area_radius
 		var remaining := clampf(rift_time/hero.skill_a.duration,0,1)
 		draw_circle(origin,r,Color(hero.color,0.18))
+		if fx_settings.detail>0:
+			var turn := 0.0 if fx_settings.reduced_motion else remaining*TAU
+			FX.stamp(self,FX.vortex,origin,r,Color(hero.color,0.68),turn)
+			if fx_settings.detail==2:
+				FX.stamp(self,FX.seal,origin,r*0.85,Color(hero.color.lightened(0.35),0.45),-turn*0.5)
 		draw_arc(origin,r,0,TAU,56,Color(hero.color,0.65),2,true)
 		draw_arc(origin,r-3,-PI/2,TAU*remaining-PI/2,56,Color("f1dfff"),2,true)
 		for i in 4:
@@ -773,6 +780,8 @@ func _draw() -> void:
 	if shield > 0:
 		var gold := Color("ffda81")
 		draw_circle(Vector2.ZERO,30,Color(gold,0.11))
+		if fx_settings.detail>0:
+			FX.stamp(self,FX.seal,Vector2.ZERO,33,Color(gold,0.4))
 		draw_arc(Vector2.ZERO,29,0,TAU,48,Color(gold,0.26),5,true)
 		for i in 6:
 			var angle := i*TAU/6

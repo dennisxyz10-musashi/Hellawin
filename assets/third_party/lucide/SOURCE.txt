@@ -1,0 +1,4 @@
+Source: https://github.com/lucide-icons/lucide
+Commit: 3a60c05
+License: ISC License
+Date: 2027-01-01

@@ -1,0 +1,4 @@
+Source: https://github.com/Calinou/kenney-particle-pack
+Commit: ab70866
+License: CC0 1.0 Universal (Kenney)
+Date: 2027-01-01

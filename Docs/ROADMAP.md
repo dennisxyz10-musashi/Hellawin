@@ -2,6 +2,8 @@
 
 ## Progresso compartilhado
 
+- [x] M04-11 e E6-06 · Apresentação, qualidade configurável e teste de integridade de recursos na v0.0.24.
+
 Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o ponto de retomada. Registre recados para o próximo agente no [diário compartilhado](PASSAGEM.md). O marcador [x] indica escopo entregue no protótipo local. [ ] indica que ainda há trabalho ou validação pendente.
 
 - [x] E0 · Configuração e base Git v0.0.1

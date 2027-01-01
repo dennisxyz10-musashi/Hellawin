@@ -72,7 +72,7 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _text(x: float,y: float,caption: String,ink: Color,px := 14,width := -1.0,align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	var font := ThemeDB.fallback_font
+	var font := preload("res://assets/shared/ui/fonts/Exo2.ttf")
 	if width>0:
 		while px>10 and font.get_string_size(caption,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x>width:
 			px -= 1
@@ -198,8 +198,8 @@ func _draw() -> void:
 	for i in 3:
 		_skill(i,317+i*154,base+7)
 	var x := wide-362
-	draw_circle(Vector2(x+7,base+15),7,UI.GOLD)
-	draw_circle(Vector2(x+7,base+15),4,Color("a15a27"))
+	draw_texture_rect(preload("res://assets/shared/icons/coins.svg"),Rect2(x-2,base+5,19,19),false,UI.GOLD)
+	draw_line(Vector2(74,base+26),Vector2(74+227*hp,base+26),Color(1,1,1,0.5),1)
 	_text(x+21,base+21,"%d ouro"%gold,UI.GOLD,16,96)
 	if gold_time>0 and not w.overview:
 		var y := base-12 if music.reduced_motion else base-12-16*(1.2-gold_time)

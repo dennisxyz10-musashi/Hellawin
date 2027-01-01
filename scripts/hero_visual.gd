@@ -87,7 +87,7 @@ func _process(delta: float) -> void:
 	if last_hp>=0 and skills.hp<last_hp:
 		_cue("hit")
 	if cast_anim>prior_cast+0.12:
-		_cue("skill")
+		_cue(get_node("/root/Sfx").cast_sound(combat.definition.kit))
 	prior_cast = cast_anim
 	last_hp = skills.hp
 	phase += delta * (13.0 if absf(actor.velocity.x)>10 else 3.0)

@@ -3,6 +3,12 @@ extends AudioStreamPlayer
 const CONFIG_PATH := "user://audio.cfg"
 const DEFAULT_MUSIC := 0.30
 var toggle := Button.new()
+var detail := 2
+
+func set_detail(value: int) -> void:
+	detail = clampi(value,0,2)
+	_save_volumes()
+
 var muted := false
 var reduced_motion := false
 var volumes := {
@@ -47,14 +53,8 @@ func _refresh() -> void:
 
 func _speaker() -> void:
 	var ink := Color("ff817a") if muted else Color("ffce79")
-	toggle.draw_colored_polygon(PackedVector2Array([Vector2(7,13),Vector2(11,13),
-		Vector2(17,8),Vector2(17,24),Vector2(11,19),Vector2(7,19)]),ink)
-	if muted:
-		for sign_y in [-1,1]:
-			toggle.draw_line(Vector2(21,16-4*sign_y),Vector2(29,16+4*sign_y),ink,2,true)
-	else:
-		for radius in [6,10]:
-			toggle.draw_arc(Vector2(18,16),radius,-0.85,0.85,14,ink,2,true)
+	var icon := preload("res://assets/shared/icons/volume-x.svg") if muted else preload("res://assets/shared/icons/volume-2.svg")
+	toggle.draw_texture(icon,Vector2(6,4),ink)
 
 func _exit_tree() -> void:
 	stop()
@@ -80,6 +80,7 @@ func _apply_music_volume() -> void:
 func _load_volumes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(CONFIG_PATH) == OK:
+		detail = clampi(int(cfg.get_value("display","detail",2)),0,2)
 		reduced_motion = cfg.get_value("display","reduced_motion",false)
 		for key in volumes.keys():
 			volumes[key] = clampf(float(cfg.get_value("audio", key, volumes[key])), 0.0, 1.0)
@@ -89,6 +90,7 @@ func _save_volumes() -> void:
 	for key in volumes.keys():
 		cfg.set_value("audio", key, volumes[key])
 	cfg.set_value("display","reduced_motion",reduced_motion)
+	cfg.set_value("display","detail",detail)
 	cfg.save(CONFIG_PATH)
 
 func set_reduced_motion(enabled: bool) -> void:

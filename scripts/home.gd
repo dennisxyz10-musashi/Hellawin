@@ -32,7 +32,7 @@ var music
 
 func _ready() -> void:
 	music = get_node("/root/Music")
-	title_font.base_font = ThemeDB.fallback_font
+	title_font.base_font = preload("res://assets/shared/ui/fonts/Oxanium.ttf")
 	title_font.variation_embolden = 0.9
 	title_font.variation_transform = Transform2D(Vector2(1,0),Vector2(-0.09,1),Vector2.ZERO)
 	add_child(menu)
@@ -41,7 +41,10 @@ func _ready() -> void:
 	for i in ORDER.size():
 		var id: int = ORDER[i]
 		var b := Button.new()
-		b.text = "   "+MODES[id][0]
+		b.icon = [preload("res://assets/shared/icons/flame.svg"),preload("res://assets/shared/icons/zap.svg"),preload("res://assets/shared/icons/sword.svg"),preload("res://assets/shared/icons/trophy.svg"),preload("res://assets/shared/icons/wifi.svg"),preload("res://assets/shared/icons/shield.svg")][id]
+		b.add_theme_color_override("icon_normal_color",UI.CYAN)
+		b.add_theme_color_override("icon_focus_color",UI.GOLD)
+		b.text = "  "+MODES[id][0]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.position = Vector2(0,154+i*55)
 		b.size = Vector2(397,46)
@@ -66,6 +69,8 @@ func _ready() -> void:
 	hint.size = Vector2(395,55)
 	hint.modulate = Color("d6cee9")
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	settings.icon = preload("res://assets/shared/icons/settings.svg")
+	settings.add_theme_color_override("icon_normal_color", UI.CYAN)
 	settings.text = "Controles e opções"
 	settings.pressed.connect(func(): get_node("/root/SessionMenu").open_options())
 	settings.position = Vector2(0,565)
@@ -91,6 +96,8 @@ func _ready() -> void:
 func _highlight(index: int) -> void:
 	if pending != "":
 		return
+	if index!=row:
+		get_node("/root/Sfx").play("focus")
 	row = index
 	hint.text = MODES[ORDER[index]][1]
 	for i in entries.size():
@@ -156,18 +163,24 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	var font := ThemeDB.fallback_font
+	var font := preload("res://assets/shared/ui/fonts/Exo2.ttf")
 	var t := elapsed
 	var h := maxf(size.y*1.16,size.x*0.67)
 	var center := Vector2(465+(size.x-465)*0.5+6*sin(t*0.18),-5)
 	var rect := Rect2(center-Vector2(h*0.89,0),Vector2(h*1.78,h))
 	draw_rect(Rect2(Vector2.ZERO,size),UI.INK)
 	draw_texture_rect(CITY,rect,false,Color("e7dafa"))
-	for i in 40:
+	if music.detail>0:
+		var halo := preload("res://assets/shared/vfx/textures/flare_01.png")
+		for j in 5:
+			var at := Vector2(490+j*161, size.y-65+28*sin(t*0.65+j))
+			draw_texture_rect(halo,Rect2(at-Vector2(150,110),Vector2(300,220)),false,Color(0.61,0.27,1,0.26))
+	for i in [8,24,40][music.detail]:
 		var x := 450+fposmod(i*131.5+12*sin(t*0.7+i),size.x-450)
 		var y := size.y-fposmod(i*91.1+t*(11+i%5*4),size.y)
 		var a := 0.45+0.25*sin(t*2+i)
-		draw_circle(Vector2(x,y),4,Color(1,0.45,0.14,0.17*a))
+		if music.detail==2 and i%3==0:
+			draw_texture_rect(preload("res://assets/shared/vfx/textures/star_04.png"),Rect2(x-13,y-13,26,26),false,Color(1,0.74,0.34,a))
 		draw_circle(Vector2(x,y),1.6,Color(1,0.81,0.39,a))
 	for i in 4:
 		var at := Vector2(480+fposmod(t*33+i*47,size.x-455),110+28*sin(t+i*4))

@@ -1,0 +1,4 @@
+Source: https://github.com/google/fonts (ofl/exo2)
+Commit: d50d12f
+License: SIL Open Font License 1.1
+Date: 2027-01-01

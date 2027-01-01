@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.23** — Consulte MSG-064-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe em prévia pelo menu.
+**Retomada da v0.0.24** — Consulte MSG-065-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe em prévia pelo menu.
 
 ## Como atualizar
 
@@ -37,6 +37,7 @@
 - [x] E6-04 · Codex · Verificar fluxo da loja com controle simulado.
 
 - [x] E2-07 · Codex · Mira Crepuscular estende o alcance da Vesper para 390 px, sem anular a defesa das torres.
+- [x] E6-06 · Codex · Integridade dos recursos, licenças, medição e exportação isolada v0.0.24.
 - [x] E6-05 · Codex · Importação, capturas e exportação Windows v0.0.10.
 
 ## Evolução
@@ -103,6 +104,7 @@
 - [x] M03-10 · Codex · MSG-060 · 31/12/2026 · Balanceamento 3v3, bot_duration.gd, regras de Neon Graveyard, testes, Docs e executável.
 - [x] M04-09 · Codex · MSG-060 · match_hud.gd, world_view.gd, resumo e testes de apresentação.
 - [x] M03-11 · Codex · MSG-060 · Histórico local (home, match_telemetry, world_view), talentos em rede e testes.
+- [x] M04-11 · MSG-065 · Codex · 01/01/2027 · Recursos livres, menu, áudio, névoa, impactos, testes e distribuição.
 - [x] M04-10 · Codex · MSG-060 · Mira, custo e indicadores em basic_attack, strike, skills, training_view, damage_number e match_hud.
 - [x] M03-12 · Codex · MSG-060 · Tab para builds em tempo real, talentos em G, rede e validação da névoa.
 - [x] M02-12 · Codex · Decisões dos nove kits, mira, esquiva da base, salto a 43,75%, tolerância de recarga e arremesso do Frank. MSG-061.
@@ -123,3 +125,4 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [ ] G05 · Gemini · Pendente · Revisão dos controles e dicas em Docs/gemini/CONTROLE.md.
 - [ ] G06 · Gemini · Pendente · Ficha de duração do 3v3 em Docs/gemini/RITMO_3V3.md.
 - [ ] G07 · Gemini · Pendente · Estudo de colisões e objetivos do Egito em Docs/gemini/EGITO.md.
+- [ ] M06-06 · Pendente após revisão audiovisual · Protótipo Solo em Pharaoh.exe, atalhos de menu, objetivo e testes.

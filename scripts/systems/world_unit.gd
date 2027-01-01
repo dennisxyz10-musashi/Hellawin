@@ -33,6 +33,7 @@ var native_team := -1
 var network_id := 0
 var displayed_hp := -1
 var impact_time := 0.0
+const FX = preload("res://data/fx_palette.tres")
 @onready var music = get_node("/root/Music")
 
 func _process(delta: float) -> void:
@@ -295,6 +296,10 @@ func _draw() -> void:
 		draw_line(origin,point,Color(tint,fade),4,true)
 		draw_line(origin,point,Color(Color.WHITE,fade),1.5,true)
 		if motion>0:
+			if kind==Kind.TOWER and music.detail>0:
+				FX.stamp(self,FX.flash,origin,46,Color(tint,fade))
+				if music.detail==2:
+					FX.stamp(self,FX.spark,point,32,Color(tint,fade),(point-origin).angle())
 			draw_circle(point,fade*8,Color(tint,fade))
 			for i in 5:
 				var dir := Vector2.from_angle(TAU*i/5)
@@ -303,6 +308,8 @@ func _draw() -> void:
 			draw_arc(to_local(beam), world.rules.tower_splash_radius, 0, TAU, 24, Color(tint, 0.45), 2)
 	if warning > 0:
 		var fraction := 1.0-clampf(warning/maxf(world.rules.warning_time,0.01),0,1)
+		if music.detail>0:
+			FX.stamp(self,FX.seal,to_local(marked),world.SLAM_RADIUS,Color(1,0.38,0.12,0.48))
 		draw_circle(to_local(marked),world.SLAM_RADIUS,Color(1,0.15,0,0.18))
 		draw_circle(to_local(marked),world.SLAM_RADIUS*fraction,Color(1,0.34,0.12,0.33))
 		draw_arc(to_local(marked),world.SLAM_RADIUS-6,-PI/2,-PI/2+fraction*TAU,48,Color.WHITE,3)

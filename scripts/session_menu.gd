@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+var credits := AcceptDialog.new()
 var overlay := ColorRect.new()
 var diagnostics := Label.new()
 var resume: Button
@@ -101,6 +102,23 @@ func _ready() -> void:
 	tip.text = "NEON GRAVEYARD\nDestrua as duas torres de uma rota e derrote o guardião rival. Para voltar à base, segure F ou View por 3 segundos sem sofrer dano."
 	tip.modulate = Color("eac48f")
 	guide.add_child(tip)
+	var quality := OptionButton.new()
+	for label in ["Efeitos • Econômico","Efeitos • Equilibrado","Efeitos • Completo"]:
+		quality.add_item(label)
+	quality.select(Music.detail)
+	quality.item_selected.connect(Music.set_detail)
+	guide.add_child(quality)
+	var notices := Button.new()
+	notices.text = "Créditos e licenças"
+	guide.add_child(notices)
+	credits.title = "HELLAWIN • Recursos e licenças"
+	credits.ok_button_text = "Voltar"
+	add_child(credits)
+	var content := RichTextLabel.new()
+	content.custom_minimum_size = Vector2(690,370)
+	content.text = FileAccess.get_file_as_string("res://assets/shared/CREDITS.txt")+"\n\n"+Engine.get_license_text()
+	credits.add_child(content)
+	notices.pressed.connect(func(): credits.popup_centered())
 	add_child(diagnostics)
 	diagnostics.position = Vector2(24,95)
 	diagnostics.add_theme_constant_override("outline_size",6)
@@ -138,6 +156,10 @@ func _input(event: InputEvent) -> void:
 		diagnostics.visible = not diagnostics.visible
 		return
 	if not event.is_action_pressed("ui_cancel") and not event.is_action_pressed("pause_match"):
+		return
+	if credits.visible:
+		credits.hide()
+		get_viewport().set_input_as_handled()
 		return
 	var board = get_tree().get_first_node_in_group("active_build_board")
 	if board and board.visible:

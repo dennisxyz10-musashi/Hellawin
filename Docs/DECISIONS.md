@@ -137,3 +137,7 @@ Os IDs 9 a 12 correspondem a Taurus, Boitatá, Medusa e Yeti. Os nove IDs anteri
 - Medusa acumula até três doses de veneno. Após o aviso de 0,5 s, o olhar verifica a direção da mira dos heróis. Virar para o outro lado evita o efeito.
 - Yeti usa Permafrost como passiva experimental de lentidão. A parede de gelo é temporária e sólida. O teste prático deve verificar se ela atrapalha aliados em passagens estreitas.
 - A prévia de Pharaoh.exe apresenta duas rotas, obeliscos, esfinges e ritual sob tempestade. Não executa a partida. O sorteio continua com Neon Graveyard.
+
+## 01/01/2027 · v0.0.24
+
+Usar somente recursos de origem confirmada na nova apresentação. Preservar sprites, regras e Pharaoh.exe com Esfinge Eterna, ainda em prévia. Opções de detalhe locais, sem sorteios de áudio que afetem a simulação. A licença dos novos recursos não regulariza automaticamente materiais anteriores.

@@ -34,6 +34,7 @@ static func panel(fill: Color,edge: Color,corner := 6) -> StyleBoxFlat:
 
 static func style_root(window: Window) -> void:
 	var skin := Theme.new()
+	skin.default_font = preload("res://assets/shared/ui/fonts/Exo2.ttf")
 	for kind in ["Button","OptionButton","CheckButton","LineEdit"]:
 		for entry in [["normal","1b192fee","494264"],["hover","342946","ffbb68"],["pressed","613b36","ffbe65"],["disabled","19162a","342d49"]]:
 			skin.set_stylebox(entry[0],kind,panel(Color(entry[1]),Color(entry[2])))
