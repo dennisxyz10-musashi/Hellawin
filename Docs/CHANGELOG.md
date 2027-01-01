@@ -1,5 +1,11 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.26 experimental
+
+- Cadeado no minimapa enquanto a base está selada. Um anel dourado destaca a base vulnerável. A ultimate exibe o cadeado antes do nível 12.
+- Bots evitam desviar do golpe do chefe na direção de uma barreira que os prenderia dentro da área de dano.
+- Teste de duração espelhado com contagem de janelas de dano. Testes de navegação e sobreposição no menu de 1280×800.
+
 ## 01/01/2027 — v0.0.25 experimental
 
 - Novo botão Pharaoh.exe · Solo β. Múmias e escaravelhos avançam por duas rotas. Destrua os dois obeliscos de uma rota e derrote a Esfinge Eterna.

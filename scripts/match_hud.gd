@@ -139,7 +139,9 @@ func _skill(i: int,x: float,y: float) -> void:
 	var progress_ratio := clampf((level-1)/11.0,0,1) if locked else fill
 	if progress_ratio>0:
 		draw_arc(center,9,-PI/2,TAU*progress_ratio-PI/2,32,tint,2,true)
-	if ready_now:
+	if locked:
+		draw_texture_rect(preload("res://assets/shared/icons/lock.svg"),Rect2(center-Vector2(6,6),Vector2(12,12)),false,ink)
+	elif ready_now:
 		draw_colored_polygon(PackedVector2Array([center+Vector2.UP*6,center+Vector2.RIGHT*4,center+Vector2.DOWN*6,center+Vector2.LEFT*4]),tint)
 	_text(x+9,y+40,spell.title,UI.PALE if ready_now else ink,15,109)
 

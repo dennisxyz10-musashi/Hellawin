@@ -48,6 +48,8 @@ func visible_markers() -> Array:
 		if is_instance_valid(unit) and unit.hp>0 and _known(unit,unit.team):
 			var icon := {"pos":map_to_mini(unit.position),"kind":unit.kind,"team":unit.team}
 			if unit.is_structure():
+				if unit.kind==world.Kind.CORE:
+					icon.exposed = world.open_core(unit.team)
 				icon.health = clampf(float(unit.hp)/maxi(1,unit.max_hp),0,1)
 			markers.append(icon)
 	for p in world.players_in_world():
@@ -102,6 +104,11 @@ func _draw() -> void:
 			SELF,HERO:
 				faces.push_front(m)
 			world.Kind.CORE:
+				if m.exposed:
+					draw_arc(pos,9,0,TAU,28,Color("ffd262"),1.6,true)
+				else:
+					draw_texture_rect(preload("res://assets/shared/icons/lock.svg"),Rect2(pos-Vector2(7,7),Vector2(14,14)),false,col)
+					continue
 				draw_colored_polygon(PackedVector2Array([pos+Vector2.UP*7,pos+Vector2.RIGHT*6,pos+Vector2.DOWN*7,pos+Vector2.LEFT*6]),col)
 				draw_circle(pos,2,INK)
 			world.Kind.TOWER:

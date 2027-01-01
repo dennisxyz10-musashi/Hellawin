@@ -128,6 +128,7 @@ func run() -> void:
 				for unit in level.units.duplicate():
 					if unit.kind==level.Kind.TOWER and unit.outer==outer and unit.lane==0 and unit.team==1:
 						unit.take_damage(99999)
+			await snap("breach")
 			for unit in level.units:
 				if unit.kind==level.Kind.CORE and unit.team==1:
 					unit.take_damage(99999)

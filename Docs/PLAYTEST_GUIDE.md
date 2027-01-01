@@ -150,3 +150,14 @@ Automação na Godot 4.8, na raiz do projeto:
     godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths
 
 O último ensaio usa Neon Graveyard e seis bots. O código 2 sinaliza partida sem resultado válido no limite de 25 minutos. Não confundir com uma vitória.
+
+## 3v3 · Comparação de cerco
+
+Rodar cada combinação uma vez na mesma revisão. O teste não muda os recursos reais. Os seis assentos alternam azul e vermelho. swap troca cada par e preserva a composição por equipe.
+
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths swap
+
+CERCO informa os valores por base, azul primeiro. Divida as janelas com perda de vida pelas janelas de exposição para estimar frequência de pressão. Uma janela de um segundo pode conter mais de um golpe e inclui ataques de tropas. Não equivale a tempo de ataque contínuo. MEDICAO registra a primeira torre, a abertura de rota, a duração e o vencedor. Resultado -1 significa que nenhuma equipe venceu antes da interrupção.
+
+Observe também os cadeados no minimapa. A destruição da segunda torre da mesma rota troca o cadeado da base por um alvo com anel dourado. A visão de inimigos continua sujeita à névoa.

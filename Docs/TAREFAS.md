@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.25** — Consulte MSG-066-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
+**Retomada da v0.0.26** — Consulte MSG-067-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -128,4 +128,6 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [x] M03-25 · Codex · MSG-066 · tests/bot_duration.gd e medição com novos heróis.
 - [x] M04-12 · Codex · MSG-066 · match_hud, world_view, home e feedback de eventos.
 - [x] M06-06 · Codex · MSG-066 · pharaoh_solo, world_unit e testes · Protótipo Solo em Pharaoh.exe, atalhos de menu, objetivo e testes.
-- [ ] M03-26 · Comparar nova composição e lados invertidos, medir tempo atacando o núcleo após abertura e validar decisões de cerco antes de ajustar vida.
+- [x] M04-13 · Codex · MSG-067 · Minimap, match_hud, bot_combat e testes de defesa e esquiva.
+- [x] M03-26 · Codex · MSG-067 · tests/bot_duration.gd · Comparar nova composição e lados invertidos, medir janelas de dano ao núcleo após abertura.
+- [ ] M03-27 · Repetir com a esquiva nova, outras sementes e elencos. Medir aproximação, retirada e morte dos atacantes antes de alterar atributos.

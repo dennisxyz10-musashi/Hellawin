@@ -102,6 +102,20 @@ func run() -> void:
 	check(Tactics.evade(w,p,0)==0,"ignora golpe aliado")
 	boss.marked.x -= 160
 	check(Tactics.evade(w,p,1)==0,"não se desvia fora da área")
+	var old_pos: Vector2 = p.position
+	p.position = Vector2(290,1156)
+	boss.marked = Vector2(320,1156)
+	check(Tactics.evade(w,p,1)==1,"não tenta escapar pela barreira azul")
+	var red = w.units.filter(func(u): return u.kind==w.Kind.CORE and u.team==1)[0]
+	var old_enemy: Vector2 = enemy.position
+	enemy.position = Vector2(w.WIDTH-290,1156)
+	red.marked = Vector2(w.WIDTH-320,1156)
+	red.warning = 0.25
+	check(Tactics.evade(w,enemy,0)==-1,"não tenta escapar pela barreira vermelha")
+	p.position = old_pos
+	enemy.position = old_enemy
+	red.warning = 0
+	boss.warning = 0
 	var snapshot = preload("res://scripts/systems/fighter_snapshot.gd")
 	s.shield_time = 1.7
 	s.pending_slot = 1

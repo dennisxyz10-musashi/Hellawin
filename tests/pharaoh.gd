@@ -18,6 +18,8 @@ func run() -> void:
 	check(world.at_base() and world.hero.is_on_floor(),"base acessível")
 	check(world.rules.resource_path.ends_with("pharaoh_exe.tres"),"regras do Egito")
 	var core = find_unit(Kind.CORE,1,-1)
+	var mini = world.get_node("Display/Minimap")
+	check(mini.visible_markers().all(func(m): return not m.get("exposed",false)),"minimapa começa com as bases seladas")
 	check(core.take_damage(99999)==0,"esfinge protegida")
 	world.blood_moon_timer = 0.1
 	world.step_waves(0.05)
@@ -30,6 +32,7 @@ func run() -> void:
 	find_unit(Kind.TOWER,1,0).take_damage(99999)
 	await frames(4)
 	check(world.open_core(1) and world.clear_path(Vector2(2780,1156),Vector2(2900,1156)),"acesso à esfinge")
+	check(mini.visible_markers().any(func(m): return m.team==1 and m.get("exposed",false)),"minimapa sinaliza abertura da base rival")
 	core.take_damage(99999)
 	await frames(5)
 	check(world.finished and world.winner==0,"vitória")

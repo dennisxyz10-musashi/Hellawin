@@ -115,6 +115,10 @@ static func evade(w,p,team: int) -> float:
 		if u.warning>w.rules.warning_time-w.danger_reaction or not w.team_sees(team,u.marked):
 			continue
 		if p.position.distance_to(u.marked)<w.SLAM_RADIUS+12:
+			# Se a saída termina dentro da barreira protegida, fuja para o campo.
+			var free_edge: float = w.SAFE_GATE+5+p.get_node("CollisionShape2D").shape.size.x*0.5
+			if w._mirror(u.team,u.marked.x)-w.SLAM_RADIUS<=free_edge:
+				return 1.0 if u.team==0 else -1.0
 			var side := signf(p.position.x-u.marked.x)
 			return side if side!=0 else (-1.0 if team==0 else 1.0)
 	return 0.0

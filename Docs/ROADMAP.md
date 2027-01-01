@@ -2,6 +2,8 @@
 
 ## Progresso compartilhado
 
+- [x] M04-13 e M03-26 · Indicadores de bloqueio, esquiva junto à barreira e medição de cerco com times invertidos.
+
 - [x] M04-12, M06-06 e M03-25 · HUD, Solo egípcio experimental e ensaio de duração com quatro novos heróis.
 
 - [x] M04-11 e E6-06 · Apresentação, qualidade configurável e teste de integridade de recursos na v0.0.24.
@@ -54,7 +56,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 
 ## Situação em 31/12/2026
 
-v0.0.25 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. Pharaoh.exe · Solo β abre o protótipo jogável. Egito · Prévia mantém o esboço. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.26 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. Pharaoh.exe · Solo β abre o protótipo jogável. Egito · Prévia mantém o esboço. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 
