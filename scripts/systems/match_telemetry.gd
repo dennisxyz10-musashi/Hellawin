@@ -44,6 +44,43 @@ static func valid_lineups(value: Variant) -> bool:
 				return false
 	return value[0].size()==value[1].size()
 
+# Só partidas locais completas com os seis heróis distintos podem ser refeitas.
+static func bot_records(history: Array) -> Array:
+	var records := []
+	for row in history:
+		if not row is Dictionary or row.get("mode")!=BOT_MODE or row.get("finished")!=true:
+			continue
+		var teams: Variant = row.get("lineups")
+		if not valid_lineups(teams) or teams[0].size()!=3 or row.get("team")!=0:
+			continue
+		if row.get("kit")!=teams[0][0] or (row.get("winner")!=0 and row.get("winner")!=1):
+			continue
+		var unique := {}
+		for kit in teams[0]+teams[1]:
+			unique[int(kit)] = true
+		if unique.size()==6:
+			records.append(row)
+	return records
+
+static func trio_summary(records: Array, picks: Array) -> String:
+	var wins := 0
+	var count := 0
+	var seconds := 0.0
+	for row in records:
+		var duration: Variant = row.get("elapsed_s")
+		if not (duration is int or duration is float) or not is_finite(duration) or duration<=0:
+			continue
+		var team: Array = row.lineups[0].map(func(id): return int(id))
+		if not picks.all(func(id): return team.has(id)):
+			continue
+		count += 1
+		wins += int(row.winner==0)
+		seconds += duration
+	if count==0:
+		return "Seu trio ainda não tem partidas registradas."
+	var avg := roundi(seconds/count)
+	return "Seu trio   •   %dV  %dD   •   Média %02d:%02d" % [wins,count-wins,floori(avg/60.0),avg%60]
+
 static func capture(world) -> Dictionary:
 	var hero_name := ""
 	if is_instance_valid(world.hero) and world.hero.has_node("Combat"):

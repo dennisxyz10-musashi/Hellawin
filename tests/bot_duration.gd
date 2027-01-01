@@ -61,6 +61,7 @@ func run() -> void:
 	var first := -1
 	var breach := -1
 	var approaches := [0,0]
+	var pressure := [0,0,0,0,0,0]
 	var retreats := [0,0]
 	var deaths := [0,0]
 	var last_dead := [0,0,0,0,0,0]
@@ -82,6 +83,7 @@ func run() -> void:
 			if w.open_core(1-team) and w._mirror(team,hero.position.x)>w.WIDTH-1040:
 				if w.living(hero):
 					approaches[team] += 1
+					pressure[i] += 1
 					if w.brains[i].fallback:
 						retreats[team] += 1
 				deaths[team] += w.seats[i].deaths-last_dead[i]
@@ -101,6 +103,7 @@ func run() -> void:
 			print("t=",roundi(w.elapsed)," torres=",w.tower_count," bases=",w.units.filter(func(u): return u.kind==w.Kind.CORE).map(func(u): return [u.team,u.hp])," mortes=",w.seats.map(func(s): return s.deaths))
 		if w.finished:
 			break
+	print("PRESENCA por posição em segundos=",pressure)
 	print("INVASAO equipes [azul, vermelha] jogador-segundos=",approaches," em recuo=",retreats," mortes observadas=",deaths)
 	print("CERCO bases [azul, vermelha] janelas de 1s expostas=",exposed," com dano=",siege," vida=",previous)
 	print("MEDICAO elenco=",picks," primeira=",first," abertura=",breach," segundos=",roundi(w.elapsed)," vencedor=",w.winner)

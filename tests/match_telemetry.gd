@@ -64,4 +64,12 @@ func run() -> void:
 	var teams: Array = MatchTelemetry.capture(match_world).lineups
 	check(teams==[[0,10,12],[5,1,2]],"agrupa por equipe em vez da ordem dos assentos")
 	check(MatchTelemetry.valid_lineups(JSON.parse_string(JSON.stringify(teams))),"formação sobrevive à leitura do histórico")
+	var row := {"mode":MatchTelemetry.BOT_MODE,"finished":true,"kit":0,"team":0,"winner":0,"elapsed_s":1000,"lineups":teams}
+	var loss := row.merged({"winner":1,"elapsed_s":1400,"lineups":[[0,12,10],[6,8,7]]},true)
+	var history := [row,loss,rec,{},row.merged({"mode":"Sala privada"},true),row.merged({"finished":false},true),row.merged({"lineups":[[0,10,12],[0,5,2]]},true)]
+	var records := MatchTelemetry.bot_records(JSON.parse_string(JSON.stringify(history)))
+	check(records.size()==2,"repetir exige partida local concluída e seis heróis distintos")
+	var trio := MatchTelemetry.trio_summary(records,[12,10,0])
+	check(trio.contains("1V  1D") and trio.contains("20:00"),"mesmo trio em posições diferentes")
+	check(MatchTelemetry.trio_summary(records,[12,1,0]).contains("ainda"),"outro trio não herda partidas")
 	quit(1 if failed else 0)

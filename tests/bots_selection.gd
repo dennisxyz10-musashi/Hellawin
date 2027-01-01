@@ -28,6 +28,16 @@ func run() -> void:
 				quit(1)
 				return
 			print("OK escalação manual sem duplicatas")
+			var row := {"mode":MatchTelemetry.BOT_MODE,"finished":true,"kit":12,"team":0,"winner":0,"elapsed_s":1210,"lineups":[[12,0,10],[5,1,2]]}
+			menu.past_matches = MatchTelemetry.bot_records(JSON.parse_string(JSON.stringify([row])))
+			menu._select(5)
+			menu._roll_bots()
+			menu.repeat_button.pressed.emit()
+			if menu.selected!=12 or menu.blue_bots+menu.red_bots!=lineup or not menu.trio_label.text.contains("20:10"):
+				print("FALHA repetir última escalação")
+				quit(1)
+				return
+			print("OK recupera jogador, aliados e oponentes do histórico")
 		var expected := [hero_name]
 		for i in menu.blue_bots + menu.red_bots:
 			expected.append(menu.roster[i].hero_name)

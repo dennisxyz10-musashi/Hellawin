@@ -10,6 +10,7 @@ const SPAWN := Vector2(180,1156)
 const BASE_GATE := 510.0
 const SAFE_GATE := 245.0
 const MIDDLE := 1180.0
+const JUNGLE_WIDTH := 824.0
 const BRIDGES := [1270,2074]
 const FOG := [Rect2(1100,595,340,129),Rect2(1904,595,340,129),
 	Rect2(1100,1495,340,129),Rect2(1904,1495,340,129)]
@@ -85,6 +86,8 @@ func _build_map() -> void:
 			_surface(_mirror(side,590),y,180,0,false)
 			_surface(_mirror(side,755),y,150,460 if not top else 0,top)
 			_surface(_mirror(side,890),y,120,0,false)
+			if top and not egyptian:
+				continue # A travessia superior inteira usa uma única colisão.
 			_surface(_mirror(side,1025),y,150,440 if not top else 0,top)
 			_surface(bridge,y,340,440 if not top else 0,top,true)
 		_surface(_mirror(side,340),MIDDLE,680,0,false)
@@ -92,18 +95,27 @@ func _build_map() -> void:
 		_surface(_mirror(side,890),MIDDLE,120,0,false)
 		_surface(_mirror(side,1025),MIDDLE,150,460,true)
 		_surface(_mirror(side,1180),MIDDLE,160,280,true)
-		_surface(_mirror(side,1416),1320,232,0,false)
+		if egyptian:
+			_surface(_mirror(side,1416),1320,232,0,false)
 		_surface(_mirror(side,1105),1370,128,190,true)
-		_surface(_mirror(side,1170),908,128,188,true)
-		_surface(_mirror(side,1340),1010,96,290,true)
+		_surface(_mirror(side,1170),908,128 if egyptian else 164,188,true)
+		if egyptian:
+			_surface(_mirror(side,1340),1010,96,290,true)
 		var shuttle := AnimatableBody2D.new()
-		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(148,14), Color("55346c"))
+		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(148 if egyptian else 184,14), Color("55346c"))
 		shuttle.get_child(0).one_way_collision = true
 		shuttle.add_to_group("one_way")
 		shuttle.set_meta("jump_height",229 + rules.jump_clearance)
 		shuttle.set_script(preload("res://scripts/systems/shuttle.gd"))
 		shuttle.travel = Vector2(sign_x*120,0)
 		add_child(shuttle)
+	if not egyptian:
+		# Sem emendas sob os pés, descer ignora o piso inteiro até atravessá-lo.
+		_surface(WIDTH/2,FLOORS[0],WIDTH-2*950,0,true)
+		_surface(WIDTH/2,1010,JUNGLE_WIDTH,290,true)
+		_surface(WIDTH/2,1320,JUNGLE_WIDTH,310,true)
+		_surface(WIDTH/2,FLOORS[1],464,300,false)
+		return
 	_surface(WIDTH/2 - 161,720,142,0,false)
 	_surface(WIDTH/2,720,180,0,true)
 	_surface(WIDTH/2 + 161,720,142,0,false)

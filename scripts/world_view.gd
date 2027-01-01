@@ -73,6 +73,8 @@ func _process(delta: float) -> void:
 	for x in world.PASSAGES:
 		if absf(world.hero.position.x - x) < 76:
 			$Hint.text = "Passagem   •   Segure W / ↑ para subir     •     S / ↓ para descer"
+	if not world.egyptian and absf(world.hero.position.x-world.WIDTH/2)<world.JUNGLE_WIDTH/2 and absf(world.hero.position.y-986)<45:
+		$Hint.text = "Jungle   •   Segure W / ↑ para subir ao topo   •   S / ↓ para descer"
 	if world.at_base():
 		$Hint.text = "Base protegida    •    F / View   Loja    •    Tab   Builds    •    G   Talentos"
 	if world.egyptian:

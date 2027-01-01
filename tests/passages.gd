@@ -101,6 +101,30 @@ func run() -> void:
 	await jump(true)
 	await frames(35)
 	check(absf(hero.position.y-986)<1,"descida central para a jungle")
+	await place(1290,986)
+	Input.action_press("move_right")
+	var supported := true
+	for i in 240:
+		await physics_frame
+		if not hero.is_on_floor() or absf(hero.position.y-986)>1:
+			supported = false
+			break
+		if hero.position.x>=2054:
+			break
+	Input.action_release("move_right")
+	check(supported and hero.position.x>=2054,"travessia horizontal da jungle sem buracos")
+	for x in [1290,1412,1500,1582,1672,1762,1844,1932,2054]:
+		await place(x,1296)
+		for level in [986,696]:
+			Input.action_press("jump")
+			await frames(88)
+			Input.action_release("jump")
+			await frames(3)
+			check(hero.is_on_floor() and absf(hero.position.y-level)<1,"subida jungle "+str(x))
+		for level in [986,1296,1596]:
+			await jump(true)
+			await frames(47)
+			check(hero.is_on_floor() and absf(hero.position.y-level)<1,"descida jungle "+str(x))
 	await place(875,696)
 	await jump(true)
 	await frames(36)

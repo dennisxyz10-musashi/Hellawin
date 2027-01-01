@@ -43,6 +43,9 @@ var info_title: Label
 var info_body: Label
 var teams_label: Label
 var slots_ui: Array[OptionButton] = []
+var past_matches := []
+var repeat_button: Button
+var trio_label: Label
 var reroll := Button.new()
 var map_status: Label
 var confirm_btn: Button
@@ -149,6 +152,20 @@ func _build_ui() -> void:
 
 	if not online:
 		_build_slots()
+		past_matches = MatchTelemetry.bot_records(MatchTelemetry.history_from())
+		repeat_button = Button.new()
+		repeat_button.text = "Última escalação"
+		repeat_button.position = Vector2(48,581)
+		repeat_button.size = Vector2(190,38)
+		repeat_button.disabled = past_matches.is_empty()
+		repeat_button.tooltip_text = "Recupera os seis heróis do último 3v3 local registrado com escalação."
+		repeat_button.pressed.connect(_repeat_lineup)
+		add_child(repeat_button)
+		trio_label = Label.new()
+		trio_label.position = Vector2(255,588)
+		trio_label.modulate = Color("94ebff")
+		trio_label.tooltip_text = "Últimas 50 partidas locais, com os mesmos três aliados em qualquer posição."
+		add_child(trio_label)
 	reroll.position = Vector2(816, 456)
 	reroll.size = Vector2(270, 42)
 	reroll.text = "Sortear bots novamente"
@@ -276,7 +293,16 @@ func _change_bot(kit: int, slot: int) -> void:
 	red_bots.assign(picks.slice(2))
 	_refresh_teams()
 
+func _repeat_lineup() -> void:
+	if launching or online or past_matches.is_empty():
+		return
+	var teams: Array = past_matches.back().lineups
+	blue_bots.assign(teams[0].slice(1).map(func(id): return int(id)))
+	red_bots.assign(teams[1].map(func(id): return int(id)))
+	_select(int(teams[0][0]))
+
 func _refresh_teams() -> void:
+	trio_label.text = MatchTelemetry.trio_summary(past_matches,[selected]+blue_bots)
 	teams_label.text = "TIME AZUL    •    Você: "+roster[selected].hero_name
 	var picks := blue_bots+red_bots
 	for i in slots_ui.size():
@@ -291,6 +317,7 @@ func _start_match() -> void:
 	launching = true
 	confirm_btn.disabled = true
 	reroll.disabled = true
+	repeat_button.disabled = true
 	for choice in slots_ui:
 		choice.disabled = true
 	for i in 5:

@@ -1,5 +1,13 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.29 experimental
+
+- O botão Última escalação recupera o jogador e os cinco bots da partida local mais recente com composição válida.
+- A seleção mostra vitórias, derrotas e tempo médio dos três aliados escolhidos, em qualquer posição, entre os últimos 50 registros locais.
+- O alcance básico experimental do Boitatá passou de 170 a 210 px para acompanhar o alcance do Q. Lycan e Yeti mantêm os atributos anteriores.
+
+- Neon Graveyard ganhou dois pisos contínuos de 824 px na jungle, plataformas laterais maiores e passagem livre até a rota superior.
+
 ## 01/01/2027 — v0.0.28 experimental
 
 - Escolha os cinco bots no 3v3 local. Selecionar um herói ocupado troca as posições. A sala online segue sem bots.

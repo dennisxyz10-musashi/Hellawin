@@ -67,5 +67,5 @@ movement = SubResource("movement")
 attack_name = "Ember Breath"
 damage = 21
 cooldown = 0.45
-reach = 170
+reach = 210
 projectile_speed = 630

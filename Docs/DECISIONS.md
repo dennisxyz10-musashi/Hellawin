@@ -158,3 +158,9 @@ Usar somente recursos de origem confirmada na nova apresentação. Preservar spr
 ## 01/01/2027 · v0.0.28 · M03-29 a 31
 
 Lycan mantém a ultimate e o intervalo de 0,36 s. O dano básico experimental de 31 ainda representa 86,1 de dano bruto por segundo. Yeti ganha 10 px de alcance e Permafrost passa de 1 para 0,65 s, abaixo do intervalo básico de 0,72 s. O bot Boitatá reserva E para contato próximo, finalização ou ultimate ativa. Nenhum modificador por equipe ou cronômetro. Uma vitória em dez ensaios pede nova avaliação isolada antes de consolidar os valores. Registrar escalações permite comparar com humanos sem inventar dados de partidas antigas.
+
+## 01/01/2027 · v0.0.29 · Alcance experimental e histórico de trios
+
+Boitatá pode disparar o ataque básico da distância inicial do Wildfire (210 px). A hipótese é reduzir a exposição na aproximação. Lycan e Yeti ficaram fixos para isolar a mudança. A queda nas mortes do Boitatá aos 15 min foi pequena e a pressão do trio contra Banshee caiu nos dois lados. Reavaliar antes de consolidar os 210 px. Sem bônus por escalação, alterações de vida das estruturas ou vitória por cronômetro.
+
+A composição recuperada preserva posições. O resumo agrupa os três aliados em qualquer ordem, usando apenas partidas locais válidas entre os últimos 50 registros. Registros antigos permanecem intactos.

@@ -204,3 +204,23 @@ Use mirror depois da lista para inverter lados preservando as posições. A opç
 As quatro referências terminaram em derrota. Na terceira linha o segundo tempo usa swap, não mirror. Nas primeiras três linhas Lycan cobre, Boitatá começa em cima e Yeti embaixo. Nas duas últimas Yeti cobre, Lycan começa em cima e Boitatá embaixo. Adversários por ordem de cobertura, inferior e superior nas partidas iniciais A (Ankh, Vesper, Frank), B (Banshee, Jack, Cerberus) e C (Taurus, Medusa, Phantom). Códigos de saída 2 sem vitória no limite e 3 fora da meta de duração.
 
 No menu local escolha Yeti, Lycan e Boitatá, depois os três adversários. Troque dois ocupantes e confira os seis retratos após a partida. A presença humana altera a cobertura das rotas.
+
+## v0.0.29 · Alcance e posição na jungle ampliada
+
+No 3v3 local, conclua uma partida e volte à seleção. Última escalação recupera os seis participantes, inclusive a posição do jogador. Trocar dois aliados conserva o placar do trio. Substituir um aliado recalcula o placar. A amostra inclui versões e adversários diferentes dentro dos 50 registros locais. Partidas sem escalação, incompletas, privadas ou com heróis duplicados não entram. Sem histórico válido, o botão fica desabilitado.
+
+Ensaios em Neon com seis bots, sem jogador. Comandos para repetir cada par em Godot 4.8, acrescentando mirror na segunda execução. O grupo de referência usou a mesma jungle e alcance básico de 170 px em data/heroes/boitata.tres. O grupo experimental usou 210 px. As sementes variam entre adversários, permanecendo fixas dentro de cada par.
+
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- seed=1701 picks=0,5,10,1,12,2
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- seed=2702 picks=0,6,10,8,12,7
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- seed=1701 picks=10,5,0,1,12,2
+
+Aos 15 minutos nas quatro partidas pareadas, mortes de Lycan 61 → 69, Boitatá 130 → 125 e Yeti 99 → 91. Soma do trio 290 → 285. As amostras são pequenas e os valores não demonstram vantagem consistente. A linha PRESENCA usa a ordem de picks e soma por herói os segundos observados vivo no campo adversário a menos de 1040 px da borda, com base inimiga aberta. Não mede dano causado.
+
+| Rival e cobertura do trio | 170 px azul / vermelho | 210 px azul / vermelho |
+|---|---|---|
+| Ankh, Vesper, Frank · Lycan | 18:08 / 17:36 | 17:25 / 19:47 |
+| Banshee, Jack, Cerberus · Lycan | 21:59 / 20:55 | limite de 25:00 / 17:12 |
+| Ankh, Vesper, Frank · Boitatá | sem medição | 17:58 / 14:48 |
+
+O trio perdeu as nove partidas concluídas. No limite de 25 min a base do trio tinha 1599 HP e a rival 18839. Quatro das seis partidas a 210 px ficaram entre 15 e 25 min. Com Lycan na cobertura, presença acumulada do trio junto à base aberta em jogador-segundos, azul / vermelho, contra Ankh 0 / 0 → 0 / 67 e contra Banshee 354 / 400 → 167 / 288. Nenhuma conclusão sobre desempenho humano.
