@@ -24,6 +24,26 @@ static func duration_summary(records: Array) -> String:
 	return "3v3 com bots    •    Média %02d:%02d    •    Entre 15 e 25 min   %d/%d" % [
 		floori(average / 60.0), average % 60, in_range, count]
 
+static func lineups(world) -> Array:
+	var teams := [[],[]]
+	if not world.has_method("trade"):
+		return []
+	for fighter in world.fighters:
+		var side: int = world.progress.teams[fighter]
+		teams[side].append(fighter.get_node("Combat").definition.kit)
+	return teams
+
+static func valid_lineups(value: Variant) -> bool:
+	if not value is Array or value.size()!=2:
+		return false
+	for team in value:
+		if not team is Array or team.is_empty() or team.size()>3:
+			return false
+		for kit in team:
+			if not (kit is int or kit is float) or not is_finite(kit) or kit<0 or kit>=HeroDefinition.Kit.size() or kit!=int(kit):
+				return false
+	return value[0].size()==value[1].size()
+
 static func capture(world) -> Dictionary:
 	var hero_name := ""
 	if is_instance_valid(world.hero) and world.hero.has_node("Combat"):
@@ -35,6 +55,7 @@ static func capture(world) -> Dictionary:
 		"winner": world.winner,
 		"team": world.progress.local_team,
 		"mode": "Sala privada" if world.online_match else (BOT_MODE if world.has_method("trade") else ("Solo • Egito" if world.egyptian else "Solo")),
+		"lineups": lineups(world),
 		"kit": world.hero.get_node("Combat").definition.kit,
 		"date": Time.get_date_string_from_system(),
 		"finished": world.finished,

@@ -11,6 +11,23 @@ func run() -> void:
 		for i in menu.roster.size():
 			if menu.roster[i].hero_name == hero_name:
 				menu._select(i)
+		if hero_name == "Yeti":
+			var lineup := [0,10,5,1,2]
+			for slot in 5:
+				menu.slots_ui[slot].item_selected.emit(lineup[slot])
+			menu._change_bot(10,0)
+			if menu.blue_bots != [10,0]:
+				print("FALHA troca entre bots")
+				quit(1)
+				return
+			menu._change_bot(0,0)
+			menu._select(0)
+			menu._select(12)
+			if menu.blue_bots+menu.red_bots != lineup or not menu.slots_ui[0].is_item_disabled(12):
+				print("FALHA escalação manual")
+				quit(1)
+				return
+			print("OK escalação manual sem duplicatas")
 		var expected := [hero_name]
 		for i in menu.blue_bots + menu.red_bots:
 			expected.append(menu.roster[i].hero_name)

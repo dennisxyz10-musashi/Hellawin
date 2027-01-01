@@ -51,4 +51,17 @@ func run() -> void:
 	check(summary.contains("20:00") and summary.ends_with("2/4"),"média do 3v3 e limites inclusivos sem misturar modos")
 	check(MatchTelemetry.duration_summary([{},rec]).contains("Conclua"),"sem amostra válida não exibe média")
 
+	check(rec.lineups.is_empty(),"Solo não inventa uma escalação")
+	for invalid in [null,[],[[],[]],[[2],[13]],[[1.5],[1]],[["1"],[3]],[[1],[2,3]]]:
+		check(not MatchTelemetry.valid_lineups(invalid),"ignora formação ausente ou inválida")
+	world.queue_free()
+	await process_frame
+	root.get_node("Music").set_meta("bot_picks",[0,5,10,1,12,2])
+	var match_world = load("res://scenes/maps/bot_graveyard.tscn").instantiate()
+	root.add_child(match_world)
+	current_scene = match_world
+	await physics_frame
+	var teams: Array = MatchTelemetry.capture(match_world).lineups
+	check(teams==[[0,10,12],[5,1,2]],"agrupa por equipe em vez da ordem dos assentos")
+	check(MatchTelemetry.valid_lineups(JSON.parse_string(JSON.stringify(teams))),"formação sobrevive à leitura do histórico")
 	quit(1 if failed else 0)

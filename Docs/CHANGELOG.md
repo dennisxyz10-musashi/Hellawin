@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.28 experimental
+
+- Escolha os cinco bots no 3v3 local. Selecionar um herói ocupado troca as posições. A sala online segue sem bots.
+- O histórico mostra os retratos das equipes e destaca o jogador nas novas partidas compatíveis.
+- Lycan passa de 32 para 31 de dano básico. Yeti alcança 88 px e aplica lentidão por 0,65 s. Boitatá controlado pela IA evita gastar E cedo demais.
+- Dez confrontos após ajustes, oito na meta de duração. Veja PLAYTEST_GUIDE.md.
+
 ## 01/01/2027 — v0.0.27 experimental
 
 - Os bots se reagrupam para atacar o chefe pela rota aberta. A defesa da própria base tem prioridade para o bot que faz a cobertura. Um aviso mostra ao jogador a rota dos aliados em cerco.

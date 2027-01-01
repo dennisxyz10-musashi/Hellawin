@@ -61,6 +61,8 @@ func run() -> void:
 			await snap("egypt")
 			level.egypt.close()
 			level.history.open()
+			level.history.records = [{"mode":"3v3 • Bots","hero":"Lycan","kit":0,"lineups":[[0,10,12],[5,1,2]],"finished":true,"elapsed_s":1128,"siege_s":501,"team":0,"winner":0,"level_blue":15,"level_red":14,"gold":1130,"deaths":6,"version":"0.0.28","date":"01/01/2027"}]
+			level.history.queue_redraw()
 			await snap("history")
 			level.history.close()
 			root.get_node("SessionMenu").open_options()

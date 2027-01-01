@@ -15,12 +15,32 @@ func run() -> void:
 	var picks := [4,6,7,8,1,2] if extra else [0,1,2,3,4,5]
 	if OS.get_cmdline_user_args().has("myths"):
 		picks = [0,9,10,11,12,4]
-	if OS.get_cmdline_user_args().has("swap"):
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("picks="):
+			var ids := arg.trim_prefix("picks=").split(",")
+			picks.clear()
+			for id in ids:
+				if not id.is_valid_int() or int(id)<0 or int(id)>=HeroDefinition.Kit.size() or picks.has(int(id)):
+					break
+				picks.append(int(id))
+			if picks.size()!=6 or ids.size()!=6:
+				print("FALHA picks exige seis heróis diferentes")
+				quit(1)
+				return
+	if OS.get_cmdline_user_args().has("mirror"):
+		if OS.get_cmdline_user_args().has("swap"):
+			print("FALHA escolha mirror ou swap")
+			quit(1)
+			return
+		# Assentos 0/1 fazem cobertura, 2/5 começam no alto, 4/3 embaixo.
+		picks = [picks[1],picks[0],picks[5],picks[4],picks[3],picks[2]]
+	elif OS.get_cmdline_user_args().has("swap"):
 		for i in range(0,6,2):
 			var left: int = picks[i]
 			picks[i] = picks[i+1]
 			picks[i+1] = left
 	root.get_node("Music").set_meta("bot_picks",picks)
+	print("ELENCO ",picks)
 	var w = load("res://scenes/maps/bot_graveyard.tscn").instantiate()
 	# Permite comparar cenários sem editar o recurso compartilhado.
 	for arg in OS.get_cmdline_user_args():

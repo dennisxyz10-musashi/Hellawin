@@ -93,6 +93,24 @@ func run() -> void:
 	s.silence = 1
 	check(Tactics.retreat_skill(p,enemy)==-1,"retirada respeita silêncio")
 	s.silence = 0
+	combat._select(10)
+	enemy.position.x = p.position.x-120
+	s.cooldowns.clear()
+	s.cooldowns[s.hero.skill_a] = 1.0
+	s.cooldowns[s.hero.ultimate] = 1.0
+	var victim = enemy.get_node("Combat/Skills")
+	var saved_hp: int = victim.hp
+	victim.hp = victim.maximum
+	check(Tactics.choose(w,p,enemy,true)==-1,"Boitatá conserva distância contra alvo saudável")
+	victim.hp = 35
+	check(Tactics.choose(w,p,enemy,true)==1,"Boitatá tenta finalizar com a espiral")
+	victim.hp = saved_hp
+	s.ultimate = 1
+	check(Tactics.choose(w,p,enemy,true)==1,"espiral aproxima a aura de fogo")
+	s.ultimate = 0
+	enemy.position.x = p.position.x-30
+	check(Tactics.choose(w,p,enemy,true)==1,"espiral reage ao contato corpo a corpo")
+	combat._select(0)
 	var boss = w.units.filter(func(u): return u.kind==w.Kind.CORE and u.team==0)[0]
 	boss.marked = p.position-Vector2(40,0)
 	boss.warning = w.rules.warning_time

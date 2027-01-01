@@ -185,3 +185,22 @@ Na partida com uma pessoa, abra Histórico após o resultado. Registre o tempo t
 | extra | 832 | 04:04 | 09:28 | 17:39 | Vermelho | 157 / 493 |
 
 Média de 20min49,5s. Nas duas primeiras formações, frente à v0.0.25, a frequência de perda de vida da base derrotada passou de 19,4% a 25,3% e de 21,5% a 29,5%. Antes, ambas ficaram sem vencedor aos 25 min. Os registros de invasão do time vencedor foram respectivamente 614, 735, 445 e 328 jogador-segundos, dos quais 29, 48, 37 e 29 em recuo, com 65, 61, 32 e 30 mortes observadas na região. Lycan, Boitatá e Yeti venceram nos dois lados. Quatro ensaios com três elencos não garantem duração em todas as composições.
+
+
+## v0.0.28 · Neon Graveyard · seis bots
+
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- seed=312026 picks=0,5,10,1,12,2
+
+Use mirror depois da lista para inverter lados preservando as posições. A opção antiga swap também troca rotas. Cada par de tempos mostra o trio no azul e depois no vermelho. A referência usa os atributos e IA da v0.0.27. Os ensaios da versão nova ocorreram antes da alteração da tela de seleção, que o teste ignora.
+
+| Composição inicial | Referência | Ajustes | Resultado do trio após ajuste |
+|---|---|---|---|
+| 0,5,10,1,12,2 | 17:05 / 17:46 | 22:50 / 18:21 | duas derrotas |
+| 0,6,10,8,12,7 | 19:13 / 24:41 | 20:33 / 21:59 | duas derrotas |
+| 0,9,10,11,12,4 | — | limite 25:00 / 21:23 | sem vencedor / vitória |
+| 12,5,0,1,10,2 | — | 13:49 / 16:32 | duas derrotas |
+| 12,6,0,8,10,7 | — | 18:43 / 17:21 | duas derrotas |
+
+As quatro referências terminaram em derrota. Na terceira linha o segundo tempo usa swap, não mirror. Nas primeiras três linhas Lycan cobre, Boitatá começa em cima e Yeti embaixo. Nas duas últimas Yeti cobre, Lycan começa em cima e Boitatá embaixo. Adversários por ordem de cobertura, inferior e superior nas partidas iniciais A (Ankh, Vesper, Frank), B (Banshee, Jack, Cerberus) e C (Taurus, Medusa, Phantom). Códigos de saída 2 sem vitória no limite e 3 fora da meta de duração.
+
+No menu local escolha Yeti, Lycan e Boitatá, depois os três adversários. Troque dois ocupantes e confira os seis retratos após a partida. A presença humana altera a cobertura das rotas.

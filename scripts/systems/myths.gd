@@ -44,7 +44,7 @@ func basic(s,target) -> void:
 	if not mobile(target) or target.hp<=0:
 		return
 	if s.hero.kit==K.YETI:
-		slow(s,target,1,s.hero.passive_bonus)
+		slow(s,target,s.hero.frost_seconds,s.hero.passive_bonus)
 	elif s.hero.kit in [K.BOITATA,K.MEDUSA]:
 		toxins[target.get_instance_id()] = {"body":weakref(target),"count":mini(3,stacks(target)+1),"left":3.0}
 

@@ -153,3 +153,8 @@ Usar somente recursos de origem confirmada na nova apresentação. Preservar spr
 - Na rota aberta, a partir de 13 min o reforço prioriza o ataque ao chefe. A partir de 17 min os demais bots podem convergir ao sair da base. O responsável pela defesa responde à ameaça local. O atacante próximo da vitória pode manter o ataque mesmo com pouca vida. A esquiva do golpe do chefe continua valendo.
 - siege_start e siege_commit ficam no Inspetor de BotGraveyard em segundos. Sem alteração dos atributos de heróis, torres ou chefes, de recompensas ou da regra de vitória. O relógio muda decisões de IA, sem provocar dano automático.
 - No histórico, siege_s mede o intervalo desde a abertura pela equipe local. Usar -1 quando a rota nunca abriu. Registros antigos permanecem legíveis.
+
+
+## 01/01/2027 · v0.0.28 · M03-29 a 31
+
+Lycan mantém a ultimate e o intervalo de 0,36 s. O dano básico experimental de 31 ainda representa 86,1 de dano bruto por segundo. Yeti ganha 10 px de alcance e Permafrost passa de 1 para 0,65 s, abaixo do intervalo básico de 0,72 s. O bot Boitatá reserva E para contato próximo, finalização ou ultimate ativa. Nenhum modificador por equipe ou cronômetro. Uma vitória em dez ensaios pede nova avaliação isolada antes de consolidar os valores. Registrar escalações permite comparar com humanos sem inventar dados de partidas antigas.

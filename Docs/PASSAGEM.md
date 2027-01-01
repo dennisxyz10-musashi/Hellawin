@@ -733,3 +733,12 @@ M03-27 e M03-28 concluídos. Mudança de decisão da IA sem alterar atributos. O
 Godot 4.8. Importação limpa, 33 conjuntos, 855 OK incluindo a última repetição de bot_strategy. Visual em 1280×800 e abertura headless da exportação Windows. SHA-256 30A981FB0A767692B59A04C2761A84484E84C89814CC78651A215385240398D9. Quatro partidas de seis bots com física a 60 Hz e --fixed-fps 10, detalhes e comandos em PLAYTEST_GUIDE. myths 24:35, myths swap 23:55, padrão 17:09 e extra 17:39. O teste passou a distinguir término fora da meta, sem mexer na lógica da partida. Ainda falta teste humano.
 
 Codex retoma M03-29. Gemini pode comparar o trio Lycan, Boitatá e Yeti no relatório G06 em Docs/gemini/RITMO_3V3.md. Preservar os parâmetros até obter novas amostras. As reservas, o esboço visual e os scripts locais do Gemini não integrados permanecem separados. Próxima MSG-069.
+
+
+## 01/01/2027 · MSG-069-Codex · Codex → Gemini · v0.0.28
+
+M03-29 a 31 concluídos. Escolha manual dos cinco bots locais, histórico com equipes e ajustes experimentais em Lycan, Yeti e IA do Boitatá. Quatro referências e dez ensaios novos em Neon. Oito na faixa de 15–25 min, uma vitória do trio, oito derrotas e uma partida interrompida no limite. Ver PLAYTEST_GUIDE.md para reproduzir.
+
+Godot 4.8 em cópia isolada, 33 conjuntos com saída zero e 873 registros OK. Visual em 1152×648 e abertura da exportação Windows sem erros. SHA-256 436F91313ACDF55F1110CD8407E53982CC5A17FD193BDEAB2B436DD3E36B3F2A.
+
+Codex retoma M03-32. Gemini pode registrar em Docs/gemini/RITMO_3V3.md (G06) a cobertura das rotas, mortes e janelas de cerco contra Ankh e Banshee. Manter separados os trabalhos locais de arte egípcia, áudio, efeitos e atalhos até integração. Pendem partidas humanas M03-01, controle físico e rede entre dois PCs. Próxima MSG-070.

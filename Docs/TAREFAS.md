@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.27** — Consulte MSG-068-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
+**Retomada da v0.0.28** — Consulte MSG-069-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -132,4 +132,7 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [x] M03-26 · Codex · MSG-067 · tests/bot_duration.gd · Comparar nova composição e lados invertidos, medir janelas de dano ao núcleo após abertura.
 - [x] M03-28 · Codex MSG-068 · match_summary, match_telemetry, match_history e testes. Identificar mapa e tempo de cerco.
 - [x] M03-27 · Codex MSG-068 · 4/4 entre 15 e 25 min · lane_bot, bot_world, bot_duration e bot_strategy. Repetir com a esquiva nova, outras sementes e elencos. Medir aproximação, retirada e morte dos atacantes antes de alterar atributos.
-- [ ] M03-29 · Avaliar outras composições e confrontos contra Lycan, Boitatá e Yeti. Comparar com histórico de partidas humanas em M03-01.
+- [x] M03-31 · Codex MSG-069 · bots_select e bots_selection. Escolha manual de cinco bots com troca de posições.
+- [x] M03-30 · Codex MSG-069 · match_history, match_telemetry e testes. Registrar as duas composições no histórico.
+- [x] M03-29 · Codex MSG-069 · tests/bot_duration.gd, IA e dados de heróis · Quatro referências e dez confrontos com ajustes. Oito na faixa de duração.
+- [ ] M03-32 · Repetir com sementes distintas e alterações isoladas. Medir mortes e presença no cerco contra Ankh e Banshee. Comparar com partidas humanas em M03-01.

@@ -73,7 +73,11 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 				Kit.SACI,Kit.JACK:
 					if distance<s.hero.reach*0.8:
 						value = 45
-				Kit.TAURUS,Kit.BOITATA,Kit.MEDUSA,Kit.YETI:
+				Kit.BOITATA:
+					# Preserve a distância até uma oportunidade de finalizar ou escapar.
+					if distance<=spell.reach and (enemy.hp<=spell.damage or s.ultimate>0 or distance<=spell.area_radius):
+						value = 75
+				Kit.TAURUS,Kit.MEDUSA,Kit.YETI:
 					if distance<=spell.reach:
 						value = 70 if kit==Kit.TAURUS else 55
 		else:

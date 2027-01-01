@@ -42,6 +42,8 @@ var hero_buttons: Array[Button] = []
 var info_title: Label
 var info_body: Label
 var teams_label: Label
+var slots_ui: Array[OptionButton] = []
+var reroll := Button.new()
 var map_status: Label
 var confirm_btn: Button
 var launching := false
@@ -105,7 +107,7 @@ func _build_ui() -> void:
 		btn.add_theme_font_size_override("font_size", 13)
 		btn.pressed.connect(_choose.bind(i))
 		if not online:
-			btn.focus_entered.connect(_select.bind(i))
+			btn.tooltip_text = "Selecionar "+h.hero_name
 		btn.icon = preload("res://scripts/interface_style.gd").PORTRAITS[h.kit]
 		btn.expand_icon = true
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -145,7 +147,8 @@ func _build_ui() -> void:
 	teams_label.add_theme_font_size_override("font_size", 16)
 	add_child(teams_label)
 
-	var reroll := Button.new()
+	if not online:
+		_build_slots()
 	reroll.position = Vector2(816, 456)
 	reroll.size = Vector2(270, 42)
 	reroll.text = "Sortear bots novamente"
@@ -189,9 +192,12 @@ func _choose(index: int) -> void:
 func _select(index: int) -> void:
 	if launching or index < 0 or index >= roster.size():
 		return
+	var previous := selected
 	selected = index
-	if selected in blue_bots or selected in red_bots:
-		_roll_bots()
+	for group in [blue_bots,red_bots]:
+		var position_in_team: int = group.find(selected)
+		if position_in_team>=0:
+			group[position_in_team] = previous
 	var h := roster[selected]
 	info_title.text = h.hero_name
 	info_title.modulate = h.color
@@ -226,23 +232,67 @@ func _roll_bots() -> void:
 	blue_bots.assign([pool[0], pool[1]] if pool.size() >= 2 else [])
 	red_bots.assign([pool[2], pool[3], pool[4]] if pool.size() >= 5 else [])
 
+func _build_slots() -> void:
+	teams_label.size = Vector2(270,26)
+	teams_label.modulate = Color("79e4ff")
+	var enemy := Label.new()
+	enemy.position = Vector2(816,256)
+	enemy.text = "TIME VERMELHO"
+	enemy.modulate = Color("ff8996")
+	add_child(enemy)
+	for i in 5:
+		var row_y := 164+i*43 if i<2 else 287+(i-2)*43
+		var role := Label.new()
+		role.position = Vector2(816,row_y+8)
+		role.text = ["Apoio","Inferior","Apoio","Inferior","Superior"][i]
+		role.add_theme_font_size_override("font_size",14)
+		add_child(role)
+		var choice := OptionButton.new()
+		choice.position = Vector2(897,row_y)
+		choice.size = Vector2(189,36)
+		choice.fit_to_longest_item = false
+		choice.tooltip_text = "Heróis já escolhidos trocam de posição"
+		for h in roster:
+			choice.add_item(h.hero_name)
+		choice.item_selected.connect(_change_bot.bind(i))
+		add_child(choice)
+		slots_ui.append(choice)
+	var note := Label.new()
+	note.position = Vector2(816,421)
+	note.text = "Escolha repetida troca os bots de lugar."
+	note.add_theme_font_size_override("font_size",13)
+	note.modulate = Color("cfc4e6")
+	add_child(note)
+
+func _change_bot(kit: int, slot: int) -> void:
+	if online or launching or kit==selected or kit<0 or kit>=roster.size() or slot<0 or slot>=5:
+		return
+	var picks := blue_bots+red_bots
+	var occupied := picks.find(kit)
+	if occupied>=0:
+		picks[occupied] = picks[slot]
+	picks[slot] = kit
+	blue_bots.assign(picks.slice(0,2))
+	red_bots.assign(picks.slice(2))
+	_refresh_teams()
+
 func _refresh_teams() -> void:
-	var lines := PackedStringArray()
-	lines.append("TIME AZUL")
-	lines.append("• Você: %s" % roster[selected].hero_name)
-	for idx in blue_bots:
-		lines.append("• Bot Aliado: %s" % roster[idx].hero_name)
-	lines.append("")
-	lines.append("TIME VERMELHO")
-	for idx in red_bots:
-		lines.append("• Bot Inimigo: %s" % roster[idx].hero_name)
-	teams_label.text = "\n".join(lines)
+	teams_label.text = "TIME AZUL    •    Você: "+roster[selected].hero_name
+	var picks := blue_bots+red_bots
+	for i in slots_ui.size():
+		var choice := slots_ui[i]
+		for kit in roster.size():
+			choice.set_item_disabled(kit,kit==selected)
+		choice.select(picks[i])
 
 func _start_match() -> void:
 	if launching:
 		return
 	launching = true
 	confirm_btn.disabled = true
+	reroll.disabled = true
+	for choice in slots_ui:
+		choice.disabled = true
 	for i in 5:
 		var pick: Array = MAPS[randi() % MAPS.size()]
 		map_status.text = "Sorteando mapa...  %s" % pick[0]

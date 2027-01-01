@@ -51,7 +51,9 @@ func run() -> void:
 	await frames(6)
 	click.pressed = false
 	send(click)
-	check(target.hp == 368 and combat.remaining > 0, "clique e bloqueio por recarga")
+	var after_lycan: int = 400-combat.definition.damage
+	check(combat.definition.damage==31,"dano base experimental de Lycan")
+	check(target.hp == after_lycan and combat.remaining > 0, "clique e bloqueio por recarga")
 	Input.action_press("next_hero")
 	await frames(2)
 	Input.action_release("next_hero")
@@ -66,25 +68,26 @@ func run() -> void:
 	axis(JOY_AXIS_TRIGGER_RIGHT, 1)
 	await frames(3)
 	axis(JOY_AXIS_TRIGGER_RIGHT, 0)
-	check(target.hp == 368, "projétil em trânsito")
+	check(target.hp == after_lycan, "projétil em trânsito")
 	await frames(24)
-	check(target.hp == 350, "impacto único de Vesper")
+	var after_vesper: int = after_lycan-combat.definition.damage
+	check(target.hp == after_vesper, "impacto único de Vesper")
 	check(combat.definition.reach==217,"alcance de Vesper")
 	hero.position.x = 260
 	combat.command(Vector2.RIGHT,true,false)
 	await frames(30)
-	check(target.hp==350,"fora do alcance de 217 px")
+	check(target.hp==after_vesper,"fora do alcance de 217 px")
 	var bag = combat.get_node("Skills").inventory
 	var sight = bag.CATALOG[31]
 	check(sight.id==&"twilight" and bag.equip(sight,"Vesper"),"Mira Crepuscular equipada")
 	hero.position.x = 308
 	combat.command(Vector2.RIGHT,true,false)
 	await frames(32)
-	check(target.hp==350,"Mira não alcança 298 px")
+	check(target.hp==after_vesper,"Mira não alcança 298 px")
 	hero.position.x = 310
 	combat.command(Vector2.RIGHT,true,false)
 	await frames(32)
-	check(target.hp==332,"Mira alcança 296 px")
+	check(target.hp==after_vesper-combat.definition.damage,"Mira alcança 296 px")
 	bag.sell(sight)
 	target.hp = 350
 	hero.position.x = 420

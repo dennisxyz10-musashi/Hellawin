@@ -25,6 +25,7 @@ func reset_pair(kit: int) -> void:
 	enemy.pull_time = 0
 	enemy.get_node("Combat").aim = Vector2.LEFT
 	enemy.get_node("Combat/Skills").slow_time = 0
+	enemy.get_node("Combat/Skills").slow_amount = 0
 
 func run() -> void:
 	root.get_node("Music").set_meta("bot_picks",[9,10,11,12,5,2])
@@ -84,6 +85,12 @@ func run() -> void:
 	s.extra.pulse(s)
 	check(enemy.stun==0 and enemy.hp==enemy.max_hp,"virar evita o olhar")
 	reset_pair(12)
+	var victim = enemy.get_node("Combat/Skills")
+	s.extra.myths.basic(s,enemy)
+	check(is_equal_approx(victim.slow_time,s.hero.frost_seconds) and is_equal_approx(victim.slow_amount,s.hero.passive_bonus),"Permafrost respeita duração e intensidade do recurso")
+	check(victim.slow_time<s.hero.cooldown,"há janela para movimentação entre golpes sem bônus")
+	victim.slow_time = 0
+	victim.slow_amount = 0
 	check(s.cast(0,Vector2.RIGHT),"lança bola de neve")
 	for i in 15:
 		s.extra.step(s,1.0/60)
