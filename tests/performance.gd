@@ -4,7 +4,8 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	var world = load("res://scenes/maps/neon_graveyard.tscn").instantiate()
+	var egypt := OS.get_cmdline_user_args().has("egypt")
+	var world = load("res://scenes/maps/pharaoh_solo.tscn" if egypt else "res://scenes/maps/neon_graveyard.tscn").instantiate()
 	root.add_child(world)
 	current_scene = world
 	await create_timer(3.0).timeout
@@ -17,7 +18,7 @@ func run() -> void:
 		samples.append(now-last)
 		last = now
 	samples.sort()
-	print("Neon Graveyard %s | %.1f FPS | p95 %.2f ms | %d frames | partida %.1f s" % [
+	print(world.name+" %s | %.1f FPS | p95 %.2f ms | %d frames | partida %.1f s" % [
 		root.size, samples.size()*1e6/(last-start), samples[ceili(samples.size()*0.95)-1]/1000.0, samples.size(), world.elapsed])
 	var result := int(world.elapsed<10)
 	world.queue_free()

@@ -2,6 +2,8 @@
 
 ## Progresso compartilhado
 
+- [x] M04-12, M06-06 e M03-25 · HUD, Solo egípcio experimental e ensaio de duração com quatro novos heróis.
+
 - [x] M04-11 e E6-06 · Apresentação, qualidade configurável e teste de integridade de recursos na v0.0.24.
 
 Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o ponto de retomada. Registre recados para o próximo agente no [diário compartilhado](PASSAGEM.md). O marcador [x] indica escopo entregue no protótipo local. [ ] indica que ainda há trabalho ou validação pendente.
@@ -52,11 +54,11 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 
 ## Situação em 31/12/2026
 
-v0.0.23 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O menu Egito abre o esboço de Pharaoh.exe. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.25 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. Pharaoh.exe · Solo β abre o protótipo jogável. Egito · Prévia mantém o esboço. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 
-1. Pressione F5 e escolha Neon Graveyard. T troca o herói. A/D move, W ou ↑ salta e S ou ↓ desce um piso por toque nas passagens junto às torres e nas plataformas móveis. A base e as pontes são sólidas. M alterna a visão geral.
+1. Pressione F5 e escolha Neon Graveyard. T troca o herói. A/D move, W ou ↑ salta e S ou ↓ desce um piso por toque nas passagens junto às torres e nas plataformas móveis. A base é sólida. A ponte superior permite descer. M alterna a visão geral.
 2. Mire com mouse, ataque com clique esquerdo e use Q/E. Espaço libera a ultimate a partir do nível 12. No controle use analógico direito, RT, LB/RB e Y.
 3. Siga as tropas, entre na névoa das pontes ou desça à caverna para enfrentar os três neutros. Aproxime-se das mortes para receber XP e participe do dano para ganhar Gold.
 4. Segure F ou View por 3 s sem sofrer dano para retornar. Na base, toque novamente para acessar a [HELLSHOP](ITEMS.md) e talentos dos níveis 3, 6, 9 e 15. P pausa a música.

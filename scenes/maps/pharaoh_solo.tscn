@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/maps/neon_graveyard.tscn" id="base"]
+[ext_resource type="Resource" path="res://data/maps/pharaoh_exe.tres" id="rules"]
+[ext_resource type="Script" path="res://scripts/egypt_sky.gd" id="sky"]
+
+[node name="PharaohSolo" instance=ExtResource("base")]
+egyptian = true
+rules = ExtResource("rules")
+
+[node name="Backdrop" parent="." index="0"]
+visible = false
+
+[node name="Temple" type="Node2D" parent="."]
+z_index = -9
+script = ExtResource("sky")

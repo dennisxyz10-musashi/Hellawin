@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.25 experimental
+
+- Novo botão Pharaoh.exe · Solo β. Múmias e escaravelhos avançam por duas rotas. Destrua os dois obeliscos de uma rota e derrote a Esfinge Eterna.
+- O ritual solar agita a areia e reforça a magia. O minimapa, a pausa e o histórico identificam o Egito.
+- O retorno à base ganhou contagem regressiva e um círculo sob o herói. A cura mostra pequenas cruzes. Novos ícones para avisos de progressão e torres.
+- Medição de desempenho com a opção egypt e de duração do 3v3 com a opção myths.
+
 ## 01/01/2027 — v0.0.24 experimental
 
 - Menu com ícones, fontes novas e créditos. Três níveis de efeitos nas opções.

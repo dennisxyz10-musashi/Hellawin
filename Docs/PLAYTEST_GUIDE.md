@@ -138,3 +138,15 @@ As duas partidas ficaram na faixa de 15 a 25 minutos. Estes resultados não esti
 5. No menu inicial abra Egito · Prévia e selecione as quatro áreas. Confira a volta pelo botão e por Esc.
 
 Amostra de referência antes da inclusão dos quatro heróis na v0.0.23 com seis bots, elenco [0,1,2,3,4,5], seed 312026. Primeira torre em 3min33s, rota aberta em 5min44s, vitória azul em 18min13s. O ensaio curto posterior com [0,9,10,11,12,4] verificou as rotas e o combate dos cinco bots durante 60 s. Não há medição completa de duração com o novo elenco.
+
+## Pharaoh.exe · Solo β
+
+No menu, selecione Pharaoh.exe · Solo β, ao lado da prévia. Teste o foco com direcional e A ou use o mouse. Pressione M para ver as duas rotas. S ou ↓ desce nas plataformas turquesa. Segure W ou ↑ nas passagens para subir. Verifique o aviso do ritual, a barra de retorno ao segurar F e a cura após chegar à base. Derrube os dois obeliscos de uma mesma rota e avance pela faixa central até a Esfinge. Confira o resultado no histórico.
+
+Automação na Godot 4.8, na raiz do projeto:
+
+    godot --headless --fixed-fps 60 --script res://tests/pharaoh.gd
+    godot --resolution 1280x800 --script res://tests/performance.gd -- egypt
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths
+
+O último ensaio usa Neon Graveyard e seis bots. O código 2 sinaliza partida sem resultado válido no limite de 25 minutos. Não confundir com uma vitória.

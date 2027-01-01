@@ -14,11 +14,18 @@ func snap(label: String) -> void:
 func run() -> void:
 	set_meta("playtest",true)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://../build"))
-	for scene in ["ui/home","ui/bots_select","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
+	for scene in ["ui/home","ui/bots_select","maps/pharaoh_solo","maps/neon_graveyard","maps/duel","maps/teams","maps/bots","maps/bot_graveyard","ui/private_lobby","main"]:
 		var level = load("res://scenes/" + scene + ".tscn").instantiate()
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="maps/pharaoh_solo":
+			level.overview = true
+			await snap("temple")
+			level.overview = false
+			level.hero.position = Vector2(1672,1296)
+			level.blood_moon_timer = 0.01
+			await snap("ritual")
 		if scene=="ui/bots_select":
 			level._select(12)
 			await snap("yeti_select")

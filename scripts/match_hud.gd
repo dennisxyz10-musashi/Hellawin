@@ -47,7 +47,7 @@ func _process(delta: float) -> void:
 	elif gold>=0 and balance<gold:
 		audio.play("buy")
 	if not moon and w.blood_moon_active:
-		_notice("LUA DE SANGUE",Color("ff7b82"),"blood_moon")
+		_notice("RITUAL SOLAR" if w.egyptian else "LUA DE SANGUE",Color("ff7b82"),"blood_moon")
 	for i in 2:
 		if level>0 and w.towers(i)<towers[i]:
 			_notice("TORRE ALIADA PERDIDA" if team==i else "TORRE INIMIGA DESTRUÍDA",TEAMS[1-i],"tower")
@@ -168,6 +168,8 @@ func _draw() -> void:
 		caption = "M   Visão geral     •     Esc   Sair"
 	if moon or w.blood_moon_warning:
 		caption = ("Lua de Sangue  +%d%%   "%roundi(w.rules.blood_moon_bonus*100) if moon else "Lua de Sangue em ")+str(ceili(w.blood_moon_timer))+" s"
+	if w.egyptian:
+		caption = caption.replace("Lua de Sangue","Ritual solar")
 	_text(wide-308,23,caption,Color("ff8d9d") if moon or w.blood_moon_warning else Color("cfc4e6"),14,245,HORIZONTAL_ALIGNMENT_RIGHT)
 	draw_line(Vector2(0,base),Vector2(wide,base),Color("655078"))
 	draw_circle(Vector2(38,base+33),30,Color(tint,0.12))
@@ -234,13 +236,26 @@ func _draw() -> void:
 		var a := minf(1,life*3)
 		var y := 125.0 if music.reduced_motion else 125-10*maxf(0,life-1.85)*2
 		draw_rect(Rect2(cx-151,y-22,302,32),Color(UI.INK,0.95*a))
+		if music.detail>0:
+			var flare := preload("res://assets/shared/vfx/textures/flare_01.png")
+			draw_texture_rect(flare,Rect2(cx-145,y-30,290,50),false,Color(banner_color,0.32*a))
+		var emblem := preload("res://assets/shared/icons/trophy.svg")
+		if banner.begins_with("TORRE"):
+			emblem = preload("res://assets/shared/icons/shield.svg")
+		elif banner.contains("LUA") or banner.contains("RITUAL"):
+			emblem = preload("res://assets/shared/icons/flame.svg")
+		draw_texture_rect(emblem,Rect2(cx-140,y-16,19,19),false,Color(banner_color,a))
 		draw_line(Vector2(cx-151,y+10),Vector2(cx+151,y+10),Color(banner_color,0.65*a),2)
 		for side in [-1,1]:
 			var point := Vector2(cx+side*151,y-6)
 			draw_colored_polygon(PackedVector2Array([point+Vector2.UP*16,point+Vector2(side*12,0),point+Vector2.DOWN*16]),Color(banner_color,a))
-		_text(cx-145,y,banner,Color(banner_color,a),15,290,HORIZONTAL_ALIGNMENT_CENTER)
+		_text(cx-118,y,banner,Color(banner_color,a),15,251,HORIZONTAL_ALIGNMENT_CENTER)
 	if w.recall>0:
-		_bar(cx-100,base-28,200,6,w.recall/w.rules.recall_seconds,UI.CYAN)
+		var ratio := clampf(w.recall/w.rules.recall_seconds,0,1)
+		draw_rect(Rect2(cx-118,base-54,236,44),Color("100e20f4"))
+		_text(cx-108,base-34,"Voltando à base  •  %.1f s"%maxf(0,w.rules.recall_seconds-w.recall),UI.CYAN,14,216,HORIZONTAL_ALIGNMENT_CENTER)
+		_bar(cx-100,base-24,200,6,ratio,UI.CYAN)
+		draw_circle(Vector2(cx-100+200*ratio,base-21),4,Color.WHITE)
 
 func _statuses(base: float) -> void:
 	var effects := []

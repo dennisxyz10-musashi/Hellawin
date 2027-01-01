@@ -67,7 +67,7 @@ func _draw() -> void:
 	draw_rect(bounds,Color("100d22f2"))
 	draw_rect(bounds,Color("79639b"),false,1.5)
 	var font := ThemeDB.fallback_font
-	draw_string(font,Vector2(10,19),"NEON GRAVEYARD",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e5def8"))
+	draw_string(font,Vector2(10,19),"PHARAOH.EXE" if world.egyptian else "NEON GRAVEYARD",HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("e5def8"))
 	draw_circle(Vector2(size.x-55,15),4,Color("ffd262"))
 	draw_string(font,Vector2(size.x-46,19),"VOCÊ",HORIZONTAL_ALIGNMENT_LEFT,-1,11,Color("ffd262"))
 	draw_line(Vector2(8,26),Vector2(size.x-8,26),Color("483960"))

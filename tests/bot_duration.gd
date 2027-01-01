@@ -8,6 +8,8 @@ func run() -> void:
 	seed(312026)
 	var extra := OS.get_cmdline_user_args().has("extra")
 	var picks := [4,6,7,8,1,2] if extra else [0,1,2,3,4,5]
+	if OS.get_cmdline_user_args().has("myths"):
+		picks = [0,9,10,11,12,4]
 	root.get_node("Music").set_meta("bot_picks",picks)
 	var w = load("res://scenes/maps/bot_graveyard.tscn").instantiate()
 	# Permite comparar cenários sem editar o recurso compartilhado.

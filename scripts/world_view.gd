@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 	for unit in world.units:
 		if unit.kind == world.Kind.CORE and world.open_core(unit.team) and absf(unit.position.x-world.hero.position.x) < 600:
 			$Boss.text = "%s   •   %d / %d HP   •   %d torres" % [
-				"Guardião" if unit.team == 0 else "Coveiro",unit.hp,unit.max_hp,world.towers(unit.team)]
+				"Esfinge Eterna" if world.egyptian else ("Guardião" if unit.team == 0 else "Coveiro"),unit.hp,unit.max_hp,world.towers(unit.team)]
 	$Hint.text = "Use as passagens perto das torres para mudar de rota.   •   Segure F para voltar à base."
 	if world.open_core(1-team):
 		$Hint.text = "Rota aberta! Derrote o Coveiro na base vermelha. Proteção das torres restantes: +%d%%" % roundi((world.core_factor(1)-1)*100)
@@ -71,6 +71,8 @@ func _process(delta: float) -> void:
 			$Hint.text = "Passagem   •   Segure W / ↑ para subir     •     S / ↓ para descer"
 	if world.at_base():
 		$Hint.text = "Base protegida    •    F / View   Loja    •    Tab   Builds    •    G   Talentos"
+	if world.egyptian:
+		$Hint.text = $Hint.text.replace("o Coveiro","a Esfinge Eterna").replace("Caverna","Templo do Nilo").replace("Ponte na névoa","Passagem de areia")
 	if world.recall > 0:
 		$Hint.text = "Retornando à base em %.1f s    •    Mantenha F / View pressionado" % (world.rules.recall_seconds-world.recall)
 	elif timer > 0:

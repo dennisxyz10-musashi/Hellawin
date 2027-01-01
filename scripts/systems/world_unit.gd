@@ -268,21 +268,24 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO,width*0.33,Color("120c2190"))
 	draw_set_transform(foot+shift*motion,angle*motion,Vector2(-1 if flip else 1,1+breath*motion))
 	var flash_color := Color.WHITE.lerp(Color(1.8,1.25,1.1),motion*impact_time/0.14)
-	draw_texture_rect_region(ART,Rect2(-width/2,-height+bob,width,height),FRAMES[frame],flash_color)
+	if world.egyptian:
+		preload("res://scripts/egypt_art.gd").unit(self,width,height,bob,tint*flash_color)
+	else:
+		draw_texture_rect_region(ART,Rect2(-width/2,-height+bob,width,height),FRAMES[frame],flash_color)
 	draw_set_transform(Vector2.ZERO)
 	if kind >= Kind.TOWER:
 		var title := "T1" if outer else ("T2+" if empowered else "T2 • SELADA")
 		if kind == Kind.CORE:
-			title = "GUARDIÃO" if team == 0 else "COVEIRO"
+			title = "ESFINGE ETERNA" if world.egyptian else ("GUARDIÃO" if team == 0 else "COVEIRO")
 			if not world.open_core(team):
-				title += " • SELADO"
+				title += " • SELADA" if world.egyptian else " • SELADO"
 		else:
 			var span := sqrt(maxf(0, reach * reach - pow(size.y/2-24,2)))
 			draw_line(Vector2(-span, size.y/2-3), Vector2(span, size.y/2-3), Color(tint,0.68), 3)
 			for edge in [-span,span]:
 				draw_line(Vector2(edge, size.y/2-14), Vector2(edge, size.y/2), tint, 3)
-		draw_string_outline(ThemeDB.fallback_font,Vector2(-100,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,200,16,5,dark)
-		draw_string(ThemeDB.fallback_font,Vector2(-100,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,200,16,tint)
+		draw_string_outline(ThemeDB.fallback_font,Vector2(-148,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,296,16,5,dark)
+		draw_string(ThemeDB.fallback_font,Vector2(-148,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,296,16,tint)
 	elif stun > 0 or snare > 0:
 		draw_arc(Vector2.ZERO, 24, 0, TAU, 24, Color.GOLD, 2)
 	var bar := Rect2(-size.x/2, -size.y/2 - (21 if kind>=Kind.TOWER else 11), size.x, 6)
@@ -292,6 +295,8 @@ func _draw() -> void:
 	if flash > 0:
 		var point := to_local(beam)
 		var origin := Vector2((1 if team==0 else -1)*47,-size.y*0.29) if kind==Kind.TOWER else Vector2.ZERO
+		if world.egyptian and kind>=Kind.TOWER:
+			origin = Vector2(0,size.y/2-height*0.7)
 		draw_line(origin,point,Color(tint,0.27*fade),10,true)
 		draw_line(origin,point,Color(tint,fade),4,true)
 		draw_line(origin,point,Color(Color.WHITE,fade),1.5,true)

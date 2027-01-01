@@ -141,3 +141,9 @@ Os IDs 9 a 12 correspondem a Taurus, Boitatá, Medusa e Yeti. Os nove IDs anteri
 ## 01/01/2027 · v0.0.24
 
 Usar somente recursos de origem confirmada na nova apresentação. Preservar sprites, regras e Pharaoh.exe com Esfinge Eterna, ainda em prévia. Opções de detalhe locais, sem sorteios de áudio que afetem a simulação. A licença dos novos recursos não regulariza automaticamente materiais anteriores.
+
+## 01/01/2027 · v0.0.25 · Experimento de Pharaoh.exe
+
+- O Solo β reaproveita as colisões e as duas rotas de Neon Graveyard. O desenho das plataformas é derivado das formas físicas. Geometria própria e rotação online dependem de validação futura.
+- As regras vêm de data/maps/pharaoh_exe.tres. O ritual reutiliza o ciclo de bônus mágico existente com aviso de 5 s, intervalo de 85 s, duração de 18 s e bônus de 30%. A tempestade é visual. A visão restrita permanece nas passagens.
+- Arte provisória desenhada na Godot e texturas já licenciadas. Nenhum sprite de herói alterado. A nova imagem da prévia local do Gemini permanece separada.

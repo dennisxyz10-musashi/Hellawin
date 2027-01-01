@@ -9,8 +9,51 @@ func _process(delta: float) -> void:
 		clock += delta
 	queue_redraw()
 
+func _draw_return(map) -> void:
+	if map.finished or map.overview or map.respawn>0 or not map.hero.visible:
+		return
+	var returning: bool = map.recall>0
+	if not returning and not map.at_base():
+		return
+	var tint := Color("66ecff") if map.progress.local_team==0 else Color("ff8491")
+	var charge := clampf(map.recall/map.rules.recall_seconds,0,1) if returning else 1.0
+	var foot: Vector2 = map.hero.global_position+Vector2(0,22)
+	draw_set_transform(foot,0,Vector2(1,0.29))
+	draw_arc(Vector2.ZERO,39,-PI/2,TAU*charge-PI/2,48,tint,3,true)
+	if settings.detail>0:
+		draw_texture_rect(preload("res://assets/shared/vfx/textures/magic_01.png"),Rect2(-39,-39,78,78),false,Color(tint,0.55))
+	draw_set_transform(Vector2.ZERO)
+	if settings.detail==2 and (returning or map.skills.hp<map.skills.maximum):
+		for i in 8:
+			var u := fposmod(clock*0.8+i*0.375,1)
+			var mark := foot+Vector2(sin(i*3.7)*32,-u*74)
+			var color := Color(tint,sin(PI*u)*0.78)
+			if returning:
+				draw_line(mark,mark+Vector2(0,-4-10*charge),color,2,true)
+			else:
+				draw_line(mark-Vector2(3,0),mark+Vector2(3,0),color,2)
+				draw_line(mark-Vector2(0,3),mark+Vector2(0,3),color,2)
+
 func _draw() -> void:
-	for area in get_parent().FOG:
+	var map = get_parent()
+	if map.get("hero") and map.get("progress"):
+		_draw_return(map)
+	if map.get("egyptian")==true and settings.detail>0:
+		var storm: bool = map.blood_moon_active
+		var bounds := get_global_transform_with_canvas().affine_inverse()*get_viewport_rect()
+		for i in (88 if storm else 28):
+			var speed := (145 if storm else 28)+i%6*7
+			var x := fposmod(i*757+clock*speed,3344)
+			var y := 470+fposmod(i*317+clock*13,1200)+12*sin(clock+i)
+			var pos := Vector2(x,y)
+			if bounds.has_point(pos):
+				draw_line(pos,pos+Vector2(17 if storm else 4,-2),Color(1,0.73,0.33,0.62),2)
+		if storm:
+			var origin := Vector2(1672,905)
+			draw_set_transform(origin,clock*0.9)
+			draw_texture_rect(preload("res://assets/shared/vfx/textures/twirl_01.png"),Rect2(-130,-130,260,260),false,Color("ffbf51bf"))
+			draw_set_transform(Vector2.ZERO)
+	for area in map.FOG:
 		var local: bool = area.has_point(get_parent().get_node("Hero").global_position)
 		if not get_viewport_rect().intersects(get_global_transform_with_canvas()*area):
 			continue

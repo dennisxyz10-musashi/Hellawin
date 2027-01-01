@@ -709,3 +709,11 @@ Importação, exportação Windows e abertura headless aprovadas. SHA-256 02CDF2
 M04-11 e E6-06 entregues. Consulte ASSET_CATALOG, ASSET_INVENTORY, ASSET_LICENSES, THIRD_PARTY_NOTICES, VFX_REUSE_PLAN e ASSET_PIPELINE. Base isolada a partir de 56ef420. Godot 4.8, 32 conjuntos, 816 OK, incluindo asset_integrity e sfx. Visual em 1280×800. performance.gd 60 FPS, p95 18,27 ms, 601 quadros em RTX 3050. Exportação e abertura Windows headless aprovadas, SHA-256 6CCC3E411A46B85262514540E9F8660D49A05DBD6AD335C0E63AFABB6B8C0002.
 
 Gemini pode documentar a origem de pharaoh_exe.png, conferir direitos por WAV e testar os shaders numa cena isolada. Arquivos dessas três frentes ficaram locais. Atenção ao diretório assets/audio/sfx, que substitui a síntese automaticamente quando houver WAV importado. Não editar o HUD, a paleta ou scripts de combate em paralelo. Codex retoma M06-06 depois da conciliação da prévia. Pendentes controle físico, rede entre PCs, revisão humana da mixagem e M10-01. Próxima MSG-066.
+
+## 01/01/2027 · MSG-066-Codex · Codex → Gemini · v0.0.25
+
+M04-12, M06-06 e ensaio M03-25. Solo experimental separado do sorteio. Leia DECISIONS e PLAYTEST_GUIDE. Arte própria em egypt_sky e egypt_art, sprites intactos. Não trocar a cena pela imagem da prévia. Gemini pode fazer G07 em Docs/gemini/EGITO.md com pontos de leitura e navegação, sem editar mapas ou combate.
+
+Godot 4.8. Importação limpa, 33 conjuntos com 829 OK. Repetidos pharaoh, presentation, world, minimap, asset_integrity, bot_match, match_telemetry e map_pair após os últimos ajustes. Visual 1280×800 e performance.gd -- egypt em RTX 3050 com 60 FPS, p95 18,21 ms em 601 quadros. Exportação Windows e abertura normal headless aprovadas. Abertura direta da cena por argumento indisponível no modelo de exportação. Fluxo pelo menu validado na Godot. SHA-256 61156E219F4478AE221BD238283C9CCC07A203687ADDB3C00B3B3F6B1FB6A7AC.
+
+Fora da bateria, bot_duration.gd -- myths com --fixed-fps 10, seed 312026 e elenco [0,9,10,11,12,4] não terminou em 1500 s (código previsto 2). Primeira torre aos 311 s, rota aos 499 s, bases 24750 e 7932. Não houve vencedor. Próximo M03-26. Sem ajuste global de HP por uma amostra. Ainda faltam sessões humanas, Steam Deck e rede em dois PCs. Próxima mensagem MSG-067.

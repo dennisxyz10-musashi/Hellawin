@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.24** — Consulte MSG-065-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe em prévia pelo menu.
+**Retomada da v0.0.25** — Consulte MSG-066-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -115,7 +115,7 @@
 - [x] M02-14 · Codex · MSG-064 · Fenda, posse, agarrão, bênção e recuo sob fogo de torre.
 - [x] M02-15 · Codex · MSG-064 · Taurus, Boitatá, Medusa e Yeti jogáveis com perfis experimentais.
 - [x] M06-04 · Codex · MSG-064 · Prévia interativa do Egito no menu.
-- [ ] M06-05 · Pendente · Validar a proposta do Egito antes de construir a arena jogável e incluí-la no sorteio.
+- [ ] M06-05 · Pendente · Validar o Solo experimental do Egito com jogadores antes de incluí-lo no sorteio.
 
 ## Trabalho paralelo
 
@@ -125,4 +125,7 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [ ] G05 · Gemini · Pendente · Revisão dos controles e dicas em Docs/gemini/CONTROLE.md.
 - [ ] G06 · Gemini · Pendente · Ficha de duração do 3v3 em Docs/gemini/RITMO_3V3.md.
 - [ ] G07 · Gemini · Pendente · Estudo de colisões e objetivos do Egito em Docs/gemini/EGITO.md.
-- [ ] M06-06 · Pendente após revisão audiovisual · Protótipo Solo em Pharaoh.exe, atalhos de menu, objetivo e testes.
+- [x] M03-25 · Codex · MSG-066 · tests/bot_duration.gd e medição com novos heróis.
+- [x] M04-12 · Codex · MSG-066 · match_hud, world_view, home e feedback de eventos.
+- [x] M06-06 · Codex · MSG-066 · pharaoh_solo, world_unit e testes · Protótipo Solo em Pharaoh.exe, atalhos de menu, objetivo e testes.
+- [ ] M03-26 · Comparar nova composição e lados invertidos, medir tempo atacando o núcleo após abertura e validar decisões de cerco antes de ajustar vida.

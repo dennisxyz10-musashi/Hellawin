@@ -32,7 +32,7 @@ static func capture(world) -> Dictionary:
 		"elapsed_s": snappedf(world.elapsed, 0.1),
 		"winner": world.winner,
 		"team": world.progress.local_team,
-		"mode": "Sala privada" if world.online_match else (BOT_MODE if world.has_method("trade") else "Solo"),
+		"mode": "Sala privada" if world.online_match else (BOT_MODE if world.has_method("trade") else ("Solo • Egito" if world.egyptian else "Solo")),
 		"kit": world.hero.get_node("Combat").definition.kit,
 		"date": Time.get_date_string_from_system(),
 		"finished": world.finished,

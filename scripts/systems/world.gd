@@ -14,6 +14,7 @@ const BRIDGES := [1270,2074]
 const FOG := [Rect2(1100,595,340,129),Rect2(1904,595,340,129),
 	Rect2(1100,1495,340,129),Rect2(1904,1495,340,129)]
 const JUNGLE := [Vector2(1460,1320),Vector2(1672,1320),Vector2(1884,1320)]
+@export var egyptian := false
 var online_match := false
 var overview := false
 var recall := 0.0

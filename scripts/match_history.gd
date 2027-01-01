@@ -60,7 +60,7 @@ func _draw() -> void:
 	draw_string(font,Vector2(0,30),"Histórico de partidas",0,-1,30,UI.GOLD)
 	draw_string(font,Vector2(0,61),"Últimas 50 partidas locais    /    "+Logbook.duration_summary(records),0,902,14,UI.CYAN)
 	if records.is_empty():
-		draw_string(font,Vector2(0,254),"Conclua uma partida em Neon Graveyard para ver seu primeiro resultado.",1,902,18,UI.PALE)
+		draw_string(font,Vector2(0,254),"Conclua uma partida para ver seu primeiro resultado.",1,902,18,UI.PALE)
 	for i in 6:
 		var index := page*6+i
 		if index>=records.size():

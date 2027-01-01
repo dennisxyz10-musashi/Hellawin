@@ -6,6 +6,7 @@ var diagnostics := Label.new()
 var resume: Button
 var previous_focus: Control
 var pause_actions: Array[Button] = []
+var tip := Label.new()
 var title := Label.new()
 const UI = preload("res://scripts/interface_style.gd")
 
@@ -97,9 +98,7 @@ func _ready() -> void:
 			lab.modulate = UI.CYAN if i==1 else (UI.GOLD if item[1]=="" else UI.PALE)
 			lab.add_theme_font_size_override("font_size",22 if item[1]=="" else 15)
 			line.add_child(lab)
-	var tip := Label.new()
 	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	tip.text = "NEON GRAVEYARD\nDestrua as duas torres de uma rota e derrote o guardião rival. Para voltar à base, segure F ou View por 3 segundos sem sofrer dano."
 	tip.modulate = Color("eac48f")
 	guide.add_child(tip)
 	var quality := OptionButton.new()
@@ -128,6 +127,10 @@ func open_options() -> void:
 	if overlay.visible:
 		return
 	var home: bool = get_tree().current_scene.name=="Home"
+	if get_tree().current_scene.get("egyptian")==true:
+		tip.text = "PHARAOH.EXE   •   SOLO\nDestrua os dois obeliscos de uma rota para enfrentar a Esfinge Eterna. O ritual solar aumenta o dano mágico. Use S ou ↓ nas plataformas turquesa."
+	else:
+		tip.text = "NEON GRAVEYARD\nDestrua as duas torres de uma rota e derrote o guardião rival. Para voltar à base, segure F ou View por 3 segundos sem sofrer dano."
 	previous_focus = get_viewport().gui_get_focus_owner()
 	for b in pause_actions:
 		b.visible = not home
@@ -228,6 +231,6 @@ func _process(_delta: float) -> void:
 		var latency: int = scene.duel.ping_ms()
 		diagnostics.text += "    •    Rodada %d    •    Ping %s" % [
 			scene.round_id, ("%d ms" % latency) if latency >= 0 else "…"]
-	if scene and scene.name == "NeonGraveyard":
+	if scene and scene.name in ["NeonGraveyard","PharaohSolo"]:
 		diagnostics.text += "    •    %d unidades    •    %d moedas    •    %s" % [
 			scene.units.size(),scene.progress.drops.size(),str(scene.hero.position.round())]
