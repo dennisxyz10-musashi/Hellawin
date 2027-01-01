@@ -87,6 +87,7 @@ func _strategy(w,p) -> void:
 	var x: float = w._mirror(team,p.position.x)
 	var danger := false
 	var under_attack := [0,0]
+	var invaders := [0,0]
 	for u in w.fighters+w.units:
 		if w.is_fighter(u):
 			if not w.living(u) or w.progress.teams[u]==team:
@@ -96,20 +97,28 @@ func _strategy(w,p) -> void:
 		if not w.team_sees(team,u.position):
 			continue
 		var ux: float = w._mirror(team,u.position.x)
-		if ux<1080:
+		if ux<w.defense_radius:
 			if absf(u.position.y-w.MIDDLE)<160:
 				danger = true
 			else:
-				under_attack[int(u.position.y>w.MIDDLE)] += 1
+				var route := int(u.position.y>w.MIDDLE)
+				under_attack[route] += 1
+				if w.is_fighter(u):
+					invaders[route] += 1
 	# A terceira vaga reforça a rota ameaçada ou a mais próxima de abrir.
 	var rotates: bool = slot_id<2 or (slot_id==2 and not w.brains.has(0))
-	if rotates:
+	if w.guard_slot(team)==slot_id:
 		# Antecipe a invasão pela rota já aberta, mesmo longe da base.
 		for route in 2:
-			if w.towers(team,route)==0 and under_attack[route]>0:
+			if w.towers(team,route)==0 and invaders[route]>0:
 				danger = true
 		defending = w.open_core(team) and danger
+	else:
+		defending = false
 	if rotates and x<930 and absf(p.position.y-w.MIDDLE)<100:
+		var covered: Array = w.covered_routes(team,slot_id)
+		for route in 2:
+			under_attack[route] += invaders[route]*2 - covered[route]*2
 		if slot_id==2 and not w.brains.has(0):
 			# Cubra a rota superior enquanto o jogador não puder ocupá-la.
 			lane = int(w.living(w.hero) and w.hero.position.y<w.MIDDLE-200 and under_attack[1]>under_attack[0])
@@ -123,7 +132,11 @@ func _strategy(w,p) -> void:
 	if not can_push:
 		pushing = false
 	elif x<930 and absf(p.position.y-w.MIDDLE)<100:
+		var rally: int = w.siege_route(team)
 		pushing = rotates or w.elapsed>=w.siege_commit or w.towers(rival,lane)==0
+		if rally>=0 and (pushing or under_attack[lane]<=0):
+			pushing = true
+			lane = rally
 		if pushing and w.towers(rival,lane)>0:
 			lane = 1-lane
 	elif w.towers(rival,lane)==0 and x>1700:

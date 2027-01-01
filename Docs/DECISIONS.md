@@ -164,3 +164,9 @@ Lycan mantém a ultimate e o intervalo de 0,36 s. O dano básico experimental de
 Boitatá pode disparar o ataque básico da distância inicial do Wildfire (210 px). A hipótese é reduzir a exposição na aproximação. Lycan e Yeti ficaram fixos para isolar a mudança. A queda nas mortes do Boitatá aos 15 min foi pequena e a pressão do trio contra Banshee caiu nos dois lados. Reavaliar antes de consolidar os 210 px. Sem bônus por escalação, alterações de vida das estruturas ou vitória por cronômetro.
 
 A composição recuperada preserva posições. O resumo agrupa os três aliados em qualquer ordem, usando apenas partidas locais válidas entre os últimos 50 registros. Registros antigos permanecem intactos.
+
+## 01/01/2027 · v0.0.30 · Coordenação no 3v3 local
+
+A defesa do núcleo fica com o apoio ou, na ausência dele, com o bot vivo mais próximo da linha de fundo. O jogador nunca recebe uma ordem automática. Só ameaças visíveis contam. Uma tropa na rota aberta ainda contribui para calcular a pressão da rota. Para antecipar a defesa do núcleo pela rota, a IA exige um herói rival. Uma invasão central visível continua sendo um alerta direto.
+
+Ao sair da base, a cobertura considera aliados já presentes e heróis inimigos. Para antecipar a participação no cerco, o aliado que normalmente ficaria na outra rota consulta a pressão local e a rota de um atacante vivo que não esteja recuando. Não há bônus de atributos. O raio de defesa é ajustável no Inspetor de bot_world. A interface Tab consulta a decisão já tomada, sem alterar os comandos.

@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.30 experimental
+
+- No 3v3 local, o apoio considera quais aliados já cobrem as rotas e dá mais peso à presença de heróis rivais.
+- Se o apoio cair, o bot vivo mais perto da base pode substituí-lo na defesa. Tropas sozinhas em uma rota aberta não convocam a guarda da base.
+- Ao sair da base, bots podem se juntar a um cerco em andamento quando sua rota está segura.
+- Tab mostra a rota ou a ação atual de cada bot aliado. Ordens inimigas permanecem ocultas.
+
 ## 01/01/2027 — v0.0.29 experimental
 
 - O botão Última escalação recupera o jogador e os cinco bots da partida local mais recente com composição válida.

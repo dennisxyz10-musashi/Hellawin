@@ -82,6 +82,8 @@ func _draw() -> void:
 		draw_texture_rect(UI.PORTRAITS[profile.kit],Rect2(x+9,y+12,61,61),false)
 		_label(x+78,y+31,108,profile.hero_name,UI.PALE,16)
 		_label(x+78,y+57,108,"VOCÊ" if is_me else ("BOT" if world.get("brains")!=null else "J%d"%(i+1)),UI.GOLD if is_me else COLORS[side],12)
+		if side==local and not is_me and world.has_method("ally_order"):
+			_label(x+78,y+76,108,world.ally_order(i),UI.PALE,12)
 		var ids := PackedByteArray()
 		var talents: Dictionary
 		if world.has_method("build_for"):

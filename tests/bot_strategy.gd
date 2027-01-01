@@ -103,6 +103,17 @@ func run() -> void:
 	w.elapsed = w.siege_start-1
 	wing._strategy(w,partner)
 	check(not wing.pushing and wing.lane==1,"preserva a divisão inicial das rotas")
+	w.elapsed = w.siege_start+1
+	b.pushing = true
+	b.lane = 0
+	wing._strategy(w,partner)
+	check(not wing.pushing and wing.lane==1,"não abandona rota sob invasão para seguir aliado")
+	w.hero.position = w.SPAWN
+	wing._strategy(w,partner)
+	check(wing.pushing and wing.lane==0,"converge no cerco aliado quando a rota está segura")
+	check(w.ally_order(3)=="" and w.ally_order(0)=="","Tab não revela ordens adversárias nem controla jogador")
+	b.pushing = false
+	wing.lane = 1
 	w.elapsed = w.siege_commit+1
 	wing._strategy(w,partner)
 	check(wing.pushing and wing.lane==0,"reforço usa a rota aberta ao sair da base")
@@ -132,9 +143,26 @@ func run() -> void:
 	var other = w.brains[4]
 	other._strategy(w,w.fighters[4])
 	check(not other.pushing and w.siege_route(0)==-1,"não manda atacar uma base selada")
+	check(w.ally_order(2)=="Defesa da base","Tab mostra defesa do aliado")
+	check(w.guard_slot(0)==2,"apoio local recebe a guarda")
+	w.fighters[2].active = false
+	other._strategy(w,w.fighters[4])
+	check(w.guard_slot(0)==4 and other.defending,"aliado assume defesa se apoio cair")
+	check(w.ally_order(2)=="Revivendo","Tab informa aliado abatido")
+	w.fighters[2].active = true
+	other._strategy(w,w.fighters[4])
+	check(not other.defending,"reserva libera defesa quando apoio retorna")
 	p.position = Vector2(1500,696)
 	blue.think(w,w.fighters[2],0.3)
 	check(not blue.defending,"libera defesa quando acaba ameaça")
+	escort.position = Vector2(610,720)
+	blue._strategy(w,w.fighters[2])
+	check(not blue.defending,"tropa isolada na rota não prende o apoio na base")
+	escort.position.x = w.WIDTH/2
+	p.position = Vector2(610,696)
+	blue._strategy(w,w.fighters[2])
+	check(blue.defending,"antecipa herói na rota sem torres")
+	check(w.covered_routes(1,1)==[0,0],"não conta aliados na base nem rivais")
 	blue.reset()
 	var defender = w.fighters[2]
 	defender.position = Vector2(1900,1596)

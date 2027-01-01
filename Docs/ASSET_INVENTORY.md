@@ -1,4 +1,4 @@
-# Inventário da v0.0.29
+# Inventário da v0.0.30
 
 Arquivos da pasta assets no pacote de fontes testado, antes da importação. Metadados .import e arquivos vazios omitidos. A pasta third_party fica fora da exportação. Para autoria e situação comercial, consultar [catálogo](ASSET_CATALOG.md) e [pendências anteriores](ASSETS_LICENSES.md).
 

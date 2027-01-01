@@ -62,6 +62,10 @@ func run() -> void:
 	var breach := -1
 	var approaches := [0,0]
 	var pressure := [0,0,0,0,0,0]
+	var defense := [0,0]
+	var joint := [0,0]
+	var changes := [0,0]
+	var lanes := [0,0,0,1,1,0]
 	var retreats := [0,0]
 	var deaths := [0,0]
 	var last_dead := [0,0,0,0,0,0]
@@ -77,18 +81,28 @@ func run() -> void:
 			await physics_frame
 			if w.finished:
 				break
+		var attackers := [0,0]
 		for i in w.fighters.size():
 			var team: int = i%2
 			var hero = w.fighters[i]
+			var brain = w.brains[i]
+			if lanes[i]!=brain.lane:
+				changes[team] += 1
+				lanes[i] = brain.lane
+			if brain.defending and w.living(hero):
+				defense[team] += 1
 			if w.open_core(1-team) and w._mirror(team,hero.position.x)>w.WIDTH-1040:
 				if w.living(hero):
 					approaches[team] += 1
 					pressure[i] += 1
+					attackers[team] += 1
 					if w.brains[i].fallback:
 						retreats[team] += 1
 				deaths[team] += w.seats[i].deaths-last_dead[i]
 			last_dead[i] = w.seats[i].deaths
 		for side in 2:
+			if attackers[side]>=2:
+				joint[side] += 1
 			var life: int = cores[side].hp if is_instance_valid(cores[side]) else 0
 			if w.open_core(side):
 				exposed[side] += 1
@@ -103,6 +117,7 @@ func run() -> void:
 			print("t=",roundi(w.elapsed)," torres=",w.tower_count," bases=",w.units.filter(func(u): return u.kind==w.Kind.CORE).map(func(u): return [u.team,u.hp])," mortes=",w.seats.map(func(s): return s.deaths))
 		if w.finished:
 			break
+	print("COORD dupla_s=",joint," defesa_s=",defense," trocas=",changes)
 	print("PRESENCA por posição em segundos=",pressure)
 	print("INVASAO equipes [azul, vermelha] jogador-segundos=",approaches," em recuo=",retreats," mortes observadas=",deaths)
 	print("CERCO bases [azul, vermelha] janelas de 1s expostas=",exposed," com dano=",siege," vida=",previous)

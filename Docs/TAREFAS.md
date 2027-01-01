@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.29** — Consulte MSG-071-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
+**Retomada da v0.0.30** — Consulte MSG-072-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -138,4 +138,7 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [x] M03-32 · Codex MSG-071 · Duas sementes, dois adversários, dois lados e uma mudança de alcance. Comparação humana em M03-01, sem amostra local com escalação.
 - [x] M03-33 · Codex MSG-070 · scripts/systems/world.gd, scripts/world_view.gd e tests/passages.gd · Travessia da jungle no Neon.
 - [x] M03-34 · Codex MSG-071 · Recuperar última escalação e calcular vitórias, derrotas e duração por trio.
-- [ ] M03-35 · Avaliar cobertura e chegada à base após abrir a rota. Repetir com outras sementes e medir o custo de trocar de rota antes de alterar a IA.
+- [x] M03-35 · Codex MSG-072 · Medição de presença simultânea, defesa, mudanças de rota e duração. Sementes adicionais repetiram resultados.
+- [ ] M03-37 · Separar troca após morte de indecisão na mesma vida. Medir tempo em trânsito, cobertura da primeira torre contra Ankh e testar com pessoas (M03-01).
+- [x] M03-36 · Codex MSG-072 · lane_bot, bot_world, bot_strategy, bot_duration · cobertura e coordenação do cerco.
+- [x] M04-14 · Codex MSG-072 · scripts/build_board.gd e bot_world · Ordens dos aliados no Tab.

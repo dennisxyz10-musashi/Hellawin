@@ -224,3 +224,22 @@ Aos 15 minutos nas quatro partidas pareadas, mortes de Lycan 61 → 69, Boitatá
 | Ankh, Vesper, Frank · Boitatá | sem medição | 17:58 / 14:48 |
 
 O trio perdeu as nove partidas concluídas. No limite de 25 min a base do trio tinha 1599 HP e a rival 18839. Quatro das seis partidas a 210 px ficaram entre 15 e 25 min. Com Lycan na cobertura, presença acumulada do trio junto à base aberta em jogador-segundos, azul / vermelho, contra Ankh 0 / 0 → 0 / 67 e contra Banshee 354 / 400 → 167 / 288. Nenhuma conclusão sobre desempenho humano.
+
+## v0.0.30 · Coordenação de cerco e defesa
+
+No Neon 3v3 local, abra Tab. Confira as ordens abaixo de cada bot aliado, sem revelar decisões do outro time. Ao perder as duas torres de uma rota, observe se a aproximação de um herói visível provoca uma resposta. Confira a troca de defensor após uma morte. Ao abrir uma rota, procure o aviso de cerco e veja se o reforço acompanha a equipe sem abandonar uma rota ameaçada antes do compromisso final.
+
+Repetir os primeiros dois comandos da seção v0.0.29, com e sem mirror. Repetir os lados azuis com sementes 813 e 914, respectivamente. No ensaio sem jogador, a ordem é apoio azul, apoio vermelho, topo azul, inferior vermelho, inferior azul e topo vermelho. O bot do topo azul assume a cobertura quando o primeiro assento é humano.
+
+Cada par da linha COORD está em ordem azul / vermelho. dupla_s soma segundos com dois ou mais aliados vivos na faixa de invasão de uma base aberta, independentemente do alvo. defesa_s soma segundos de ordem de defesa do núcleo e inclui o deslocamento até ele. trocas conta alterações de rota designada observadas em intervalos de um segundo, sem medir tempo de caminhada. São aproximações. O comando de regressão é godot --headless --fixed-fps 60 --script res://tests/bot_strategy.gd.
+
+| Rival e lado do trio | v0.0.29 | v0.0.30 | Cerco conjunto do trio na v0.0.30 | Trocas do trio |
+|---|---|---|---|---|
+| Ankh, Vesper, Frank · azul | 17:25 | 18:01 | 0 s | 46 |
+| Ankh, Vesper, Frank · vermelho | 19:47 | 16:44 | 0 s | 40 |
+| Banshee, Jack, Cerberus · azul | limite de 25 min | 19:23 | 144 s | 39 |
+| Banshee, Jack, Cerberus · vermelho | 17:12 | 20:21 | 146 s | 73 |
+
+Lycan cobre, Boitatá inicia no topo e Yeti na rota inferior. O trio perdeu os quatro jogos novos. Contra Banshee, o total de presença individual somada na área de invasão passou de 167 a 446 jogador-segundos no azul e de 288 a 531 no vermelho. Contra Ankh ainda não houve cerco simultâneo pelo trio. Não confundir o tempo de presença com dano efetivo nem a quantidade de trocas com tempo perdido. As repetições em azul com outras sementes reproduziram os tempos e resultados e não contam como formações independentes.
+
+Na comparação instrumental da v0.0.29 com a v0.0.30 no azul, tempo conjunto do trio contra Banshee 25 → 144 s e tempo sob ordem de defesa 499 → 222 s. Contra Ankh 0 → 0 s e 372 → 280 s, respectivamente. Os dois ensaios da v0.0.29 contra Banshee no azul saíram com código 2, sem vitória no limite.
