@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Serpent Swarm"
+cooldown = 6
+reach = 215
+damage = 23
+duration = 1
+speed = 390
+impulse = 0
+area_radius = 20
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Corrosive Shot"
+cooldown = 9
+reach = 205
+damage = 16
+duration = 2.5
+speed = 660
+impulse = 0
+area_radius = 65
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Petrifying Gaze"
+cooldown = 24
+reach = 196
+damage = 98
+duration = 1.6
+speed = 300
+impulse = 0
+area_radius = 196
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 370
+acceleration = 2700
+air_control = 0.84
+jump_speed = 885
+gravity = 1800
+
+[resource]
+script = ExtResource("hero")
+kit = 11
+passive = "Toxic Beauty"
+passive_bonus = 0.12
+passive_distance = 350
+max_hp = 265
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Medusa"
+color = Color(0.47,1,0.51,1)
+movement = SubResource("movement")
+attack_name = "Venom Arrow"
+damage = 23
+cooldown = 0.58
+reach = 217
+projectile_speed = 830

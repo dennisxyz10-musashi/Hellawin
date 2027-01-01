@@ -4,6 +4,10 @@ const Kit = HeroDefinition.Kit
 const SPRITES := {
 	Kit.BANSHEE: [preload("res://assets/art/banshee_run.png"), Vector2i(4, 2), Rect2(-35,-42,67,67), 1, 3],
 	Kit.CERBERUS: [preload("res://assets/art/cerberus_run.png"), Vector2i(4, 2), Rect2(-41,-26,78,63), 0, 3],
+	Kit.TAURUS: [preload("res://assets/art/taurus_run.png"), Vector2i(4,2), Rect2(-39,-49,78,82), 0, 3],
+	Kit.BOITATA: [preload("res://assets/art/boitata_run.png"), Vector2i(4,2), Rect2(-40,-36,80,68), 0, 3],
+	Kit.MEDUSA: [preload("res://assets/art/medusa_run.png"), Vector2i(4,2), Rect2(-36,-47,72,76), 0, 3],
+	Kit.YETI: [preload("res://assets/art/yeti_run.png"), Vector2i(4,2), Rect2(-39,-47,78,78), 0, 3],
 	Kit.JACK: [preload("res://assets/art/jack_run.png"), Vector2i(4, 2), Rect2(-41,-41,78,72), 0, 3],
 	Kit.LYCAN: [preload("res://assets/art/lycan_run.png"), Vector2i(4, 2), Rect2(-37, -46, 74, 74), 1, 0],
 	Kit.FRANK: [preload("res://assets/art/frank_run.png"), Vector2i(4, 2), Rect2(-41, -54, 82, 82), 1, 0],
@@ -216,7 +220,10 @@ func _draw() -> void:
 					draw_set_transform(Vector2.ZERO)
 		var modulate_tint := Color.WHITE.lerp(combat.definition.color.lightened(0.35), cast_anim / 0.28 * 0.55)
 		draw_set_transform(aim*lunge+Vector2(0,bob-2*release), lean, Vector2(sx, sy))
-		draw_texture_rect_region(sheet, cfg[2], region, modulate_tint)
+		var bounds: Rect2 = cfg[2]
+		if kit==Kit.BOITATA and skills.ultimate>0:
+			bounds = Rect2(-59,-76,118,118)
+		draw_texture_rect_region(sheet, bounds, region, modulate_tint)
 		draw_set_transform(Vector2.ZERO)
 		_impact()
 		if attack_anim>0:

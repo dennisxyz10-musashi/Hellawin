@@ -102,6 +102,9 @@ func receive_damage(amount: int, magic := false, pierce := 0.0) -> void:
 	shield -= absorbed
 	lost -= absorbed
 	hp = maxi(0, hp - lost)
+	if hp==0 and hero.kit>=Kit.TAURUS:
+		extra.myths.clear()
+		actor.flight = Vector2.ZERO
 	if lost <= 0:
 		return
 	DamageNumber.pop(actor.get_parent(), actor.global_position, lost, Color("ff6b7a"))
@@ -126,6 +129,7 @@ func equip(profile: HeroDefinition) -> void:
 	var fraction := float(hp) / maximum if hero and not training_mode else 1.0
 	generation += 1
 	pending_slot = -1
+	extra.myths.clear()
 	extra = Expansion.new()
 	actor.flight = Vector2.ZERO
 	hero = profile
@@ -243,7 +247,7 @@ func basic_impact() -> Callable:
 	var pierce := 0.0
 	if hero.kit==Kit.CERBERUS and extra.head==0:
 		power += hero.passive_bonus
-	if hero.kit in [Kit.SACI,Kit.JACK] and charge >= 1.0:
+	if hero.kit in [Kit.SACI,Kit.JACK,Kit.TAURUS] and charge >= 1.0:
 		power += hero.passive_bonus
 		pierce = inventory.value("double_gust")
 		charge = 0
@@ -258,6 +262,8 @@ func _control(duration: float, target) -> float:
 	var defense: float = target.get_node("Combat/Skills").inventory.value("unbound") if target.is_in_group("duelists") else 0.0
 	if target.is_in_group("duelists"):
 		var victim = target.get_node("Combat/Skills")
+		if victim.hero.kit==Kit.TAURUS and victim.ultimate>0:
+			defense = minf(0.9,defense+victim.hero.ultimate.bonus)
 		if victim.moon():
 			defense += victim.inventory.value("alpha")
 	return duration * (1.0+boost) * (1.0-defense)
@@ -313,6 +319,8 @@ func _hit(target, damage: int, owner_profile: HeroDefinition, token: int, specia
 			marked = null
 		else:
 			marked = weakref(target)
+	if not special and owner_profile.kit==Kit.MEDUSA and generation==token:
+		damage = roundi(damage*(1+hero.passive_bonus*extra.myths.stacks(target)))
 	var dealt: int = _deal(target,damage,special,null,token,pierce)
 	if dealt <= 0:
 		return
@@ -364,11 +372,45 @@ func _resolve_pending() -> void:
 		pending_slot = -1
 		cast(slot,pending_aim)
 
+func _visible_target(target: Node2D) -> bool:
+	var world = actor.get_parent()
+	if world.has_method("team_sees"):
+		return world.team_sees(world.progress.teams[actor],target.position)
+	return not world.has_method("sees") or world.sees(actor.position,target.position)
+
+func possession_candidate(aim: Vector2) -> Node2D:
+	var best: Node2D
+	var score := -INF
+	for target in _targets(global_position,hero.skill_b.reach):
+		if not target.has_method("can_possess") or not target.can_possess(actor) or not _visible_target(target):
+			continue
+		var offset: Vector2 = target.global_position-global_position
+		var alignment := aim.dot(offset.normalized())
+		if not best or alignment>score or (is_equal_approx(alignment,score) and offset.length_squared()<global_position.distance_squared_to(best.global_position)):
+			best = target
+			score = alignment
+	return best
+
+func _rift_point(aim: Vector2,skill: AbilityDefinition) -> Vector2:
+	var end := global_position+aim*skill.reach
+	var ray := PhysicsRayQueryParameters2D.create(global_position,end,1 | 8 | 32,[actor.get_rid()])
+	var hit := get_world_2d().direct_space_state.intersect_ray(ray)
+	if not hit.is_empty():
+		end = hit.position-aim*minf(2,global_position.distance_to(hit.position))
+	# A fenda para no primeiro inimigo visível na linha, de qualquer equipe.
+	var depth := global_position.distance_to(end)
+	for target in _targets(global_position,skill.reach):
+		var offset: Vector2 = target.global_position-global_position
+		var along := aim.dot(offset)
+		if along>=0 and along<depth and absf(aim.cross(offset))<=skill.area_radius*0.33 and _visible_target(target):
+			depth = along
+	return global_position+aim*depth
+
 func grip_candidate() -> Node2D:
 	var closest: Node2D
 	var best := INF
 	for target in _targets(global_position,hero.skill_b.reach+inventory.value("magnet")):
-		if target.has_method("is_structure") and target.is_structure():
+		if (target.has_method("is_structure") and target.is_structure()) or not _visible_target(target):
 			continue
 		var distance := global_position.distance_squared_to(target.global_position)
 		if distance < best:
@@ -404,13 +446,9 @@ func cast(slot: int, aim: Vector2) -> bool:
 			return false
 	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
 	if slot == 1 and hero.kit == Kit.PHANTOM:
-		var possessed := false
-		for target in _targets(global_position,skill.reach):
-			if target.has_method("possess") and target.possess(skill.duration,actor):
-				possessed = true
-				break
-		if not possessed:
-			feedback.emit("Possession exige uma tropa inimiga próxima")
+		var victim = possession_candidate(aim.normalized())
+		if not victim or not victim.possess(skill.duration,actor):
+			feedback.emit("Possession exige uma tropa inimiga visível e próxima")
 			return false
 	casted.emit()
 	hp -= cost
@@ -484,10 +522,7 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 					target.set_meta("armor_until",Engine.get_physics_frames()+roundi(inventory.secondary("heavy_impact")*Engine.physics_ticks_per_second))
 				_deal(target,roundi(skill.damage * power))
 		Kit.PHANTOM:
-			var end := global_position + aim * skill.reach
-			var ray := PhysicsRayQueryParameters2D.create(global_position,end,1 | 4 | 8 | 32,[actor.get_rid()])
-			var hit := get_world_2d().direct_space_state.intersect_ray(ray)
-			rift_center = end if hit.is_empty() else hit.position - aim*2
+			rift_center = _rift_point(aim,skill)
 			rift_time = skill.duration
 			rift_tick = 0
 		Kit.VESPER, Kit.SACI, Kit.ANKH:
@@ -509,12 +544,10 @@ func _first(skill: AbilityDefinition, aim: Vector2) -> void:
 func _second(skill: AbilityDefinition,grip: Node2D) -> void:
 	buff = skill.duration + inventory.value("turbo")
 	if hero.kit == Kit.ANKH:
-		shield = skill.damage
-		shield_time = skill.duration
+		_apply_blessing(skill)
 		for ally in get_tree().get_nodes_in_group("duelists"):
-			if ally != actor and ally.collision_layer == actor.collision_layer and global_position.distance_to(ally.position) <= skill.reach:
-				ally.get_node("Combat/Skills").shield = skill.damage
-				ally.get_node("Combat/Skills").shield_time = skill.duration
+			if ally != actor and ally.hp>0 and ally.collision_layer == actor.collision_layer and global_position.distance_to(ally.position) <= skill.reach:
+				ally.get_node("Combat/Skills")._apply_blessing(skill)
 	if hero.kit == Kit.LYCAN:
 		for target in _targets(global_position, skill.reach):
 			target.weakened = skill.duration
@@ -525,6 +558,13 @@ func _second(skill: AbilityDefinition,grip: Node2D) -> void:
 		grab_tick = 0.0
 		grab_power = _power()
 		feedback.emit("Magnetic Grip • choque!")
+
+func _apply_blessing(skill: AbilityDefinition) -> void:
+	# A bênção não substitui uma proteção mais forte nem acumula escudos.
+	if shield>skill.damage and shield_time>0:
+		return
+	shield_time = maxf(shield_time,skill.duration) if shield==skill.damage else skill.duration
+	shield = skill.damage
 
 func _tick_ultimate() -> void:
 	if hero.kit>=Kit.BANSHEE:
@@ -630,6 +670,8 @@ func _physics_process(delta: float) -> void:
 	if slow_time <= 0.0:
 		slow_amount = 0.0
 	actor.speed_factor = 1.0 - slow_amount
+	if hero.kit==Kit.TAURUS and actor.is_on_floor() and absf(actor.velocity.x)>10:
+		charge = minf(1,charge+absf(actor.velocity.x)*delta/hero.passive_distance)
 	if hero.kit in [Kit.SACI,Kit.JACK]:
 		var threshold: float = inventory.value("fast_breath") if inventory.value("fast_breath")>0 else hero.passive_distance
 		charge = minf(1, charge + previous.distance_to(global_position) / threshold)
@@ -719,8 +761,15 @@ func _draw() -> void:
 		draw_texture_rect_region(FRANK_VFX_ART, Rect2(-18, -46, 98, 86), freg, Color(1, 1, 1, 0.92))
 		draw_set_transform(Vector2.ZERO)
 	if rift_time > 0:
-		draw_circle(to_local(rift_center),hero.skill_a.area_radius,Color(hero.color,0.22))
-		draw_arc(to_local(rift_center),hero.skill_a.area_radius,0,TAU,42,hero.color,2)
+		var origin := to_local(rift_center)
+		var r := hero.skill_a.area_radius
+		var remaining := clampf(rift_time/hero.skill_a.duration,0,1)
+		draw_circle(origin,r,Color(hero.color,0.18))
+		draw_arc(origin,r,0,TAU,56,Color(hero.color,0.65),2,true)
+		draw_arc(origin,r-3,-PI/2,TAU*remaining-PI/2,56,Color("f1dfff"),2,true)
+		for i in 4:
+			var axis := Vector2.from_angle(i*PI/2)
+			draw_line(origin+axis*(r-8),origin+axis*r,hero.color,3,true)
 	if shield > 0:
 		var gold := Color("ffda81")
 		draw_circle(Vector2.ZERO,30,Color(gold,0.11))

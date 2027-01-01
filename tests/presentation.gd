@@ -22,6 +22,11 @@ func run() -> void:
 	current_scene.history.open()
 	check(current_scene.history.visible and not current_scene.menu.visible,"histórico disponível")
 	current_scene.history.close()
+	current_scene.egypt_button.pressed.emit()
+	check(current_scene.egypt.visible and not current_scene.menu.visible,"prévia do Egito")
+	current_scene.egypt.select(3)
+	check(current_scene.egypt.detail.text.contains("Esfinge"),"detalhe das bases")
+	current_scene.egypt.close()
 	check(current_scene.menu.visible,"volta do histórico")
 	music.reduced_motion = true
 	change_scene_to_file("res://scenes/ui/bots_select.tscn")
@@ -30,8 +35,8 @@ func run() -> void:
 	for button in current_scene.hero_buttons:
 		if button.icon:
 			icons[button.icon] = true
-	check(icons.size()==9,"nove retratos distintos")
-	for i in 9:
+	check(icons.size()==13,"treze retratos distintos")
+	for i in 13:
 		current_scene._select(i)
 		await process_frame
 		check(current_scene.info_body.size.y<=374 and current_scene.info_body.text.contains(current_scene.roster[i].ultimate.title),"guia de habilidades "+str(i))

@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Horn Charge"
+cooldown = 6
+reach = 178
+damage = 58
+duration = 0.72
+speed = 610
+impulse = 115
+area_radius = 48
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Gravity Cleave"
+cooldown = 9
+reach = 126
+damage = 50
+duration = 0.25
+speed = 450
+impulse = 58
+area_radius = 126
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Unstoppable Fury"
+cooldown = 22
+reach = 360
+damage = 125
+duration = 0.9
+speed = 400
+impulse = 130
+area_radius = 54
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 330
+acceleration = 2700
+air_control = 0.84
+jump_speed = 745
+gravity = 1800
+
+[resource]
+script = ExtResource("hero")
+kit = 9
+passive = "Momentum"
+passive_bonus = 0.55
+passive_distance = 350
+max_hp = 465
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Taurus"
+color = Color(1,0.54,0.25,1)
+movement = SubResource("movement")
+attack_name = "Labyrinth Axe"
+damage = 36
+cooldown = 0.79
+reach = 86
+projectile_speed = 0

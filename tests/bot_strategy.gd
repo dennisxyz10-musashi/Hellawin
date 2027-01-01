@@ -74,6 +74,23 @@ func run() -> void:
 	var inner = w.units.filter(func(u): return u.kind==w.Kind.TOWER and u.team==0 and not u.outer and u.lane==0)[0]
 	p.position = Vector2(740,696)
 	check(not b._valid(w,p,inner),"ignora torre selada")
+	var tower = w.units.filter(func(u): return u.kind==w.Kind.TOWER and u.team==0 and u.outer and u.lane==0)[0]
+	p.position = tower.position+Vector2(135,-24)
+	s.hp = roundi(p.max_hp*0.4)
+	b.reset()
+	b.target = tower
+	b.reaction = 1
+	tower.focus = p
+	tower.retaliation = 1
+	var disengage = b.think(w,p,0.01)
+	check(disengage.move_x>0 and disengage.attack,"sai atirando quando a torre foca o bot ferido")
+	tower.retaliation = 0
+	var escort = w.spawn(w.Kind.ZOMBIE,1,0,tower.position+Vector2(70,0))
+	var covered = b.think(w,p,0.01)
+	check(covered.move_x<=0 and covered.attack,"retoma cerco com cobertura de tropa")
+	escort.position.x = w.WIDTH/2
+	s.hp = s.maximum
+	p.position = Vector2(740,696)
 	for outer in [true,false]:
 		for u in w.units.duplicate():
 			if u.kind==w.Kind.TOWER and u.team==0 and u.lane==0 and u.outer==outer:

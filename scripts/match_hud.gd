@@ -188,7 +188,7 @@ func _draw() -> void:
 		passive += " · "+s.extra.ELEMENTS[s.extra.head]
 	elif s.hero.kit==HeroDefinition.Kit.BANSHEE:
 		passive += " · %d/%d"%[s.extra.resonance,s.hero.resonance_hits]
-	elif s.hero.kit in [HeroDefinition.Kit.FRANK,HeroDefinition.Kit.SACI,HeroDefinition.Kit.JACK]:
+	elif s.hero.kit in [HeroDefinition.Kit.FRANK,HeroDefinition.Kit.SACI,HeroDefinition.Kit.JACK,HeroDefinition.Kit.TAURUS]:
 		passive += " · %d%%"%floori(s.charge*100)
 		_bar(74,base+62,152,2,s.charge,UI.GOLD)
 		if s.charge>1:

@@ -37,3 +37,7 @@ Os 20 recursos levantados em [G03](gemini/PENDENCIAS_LICENCAS.md) seguem com com
 - Efeitos em assets/art/ — vesper_attack.png, vesper_e.png, vesper_q.png, vesper_ult.png, lycan_attack.png, lycan_q.png, lycan_ult.png, saci_vfx.png, frank_vfx.png e shop_aura.png.
 - Retratos em assets/art/portraits/ — ankh.png, banshee.png, cerberus.png, frank.png, jack.png, lycan.png, phantom.png, saci.png e vesper.png. Conferir a autorização dos originais e das variantes.
 - Ícone na raiz — icon.svg.
+
+## Protótipos da v0.0.23
+
+Gemini entregou as folhas de movimento e efeitos de taurus, boitata, medusa e yeti em assets/art/ (sufixos _run.png e _vfx.png), quatro retratos em assets/art/portraits/ e os efeitos _vfx.png de phantom, ankh, banshee, cerberus e jack. Registro de origem na fila do Gemini. Para mostrar a cabeça inteira de Boitatá, o jogo usa uma região da folha de movimento. O retrato original fica preservado. Estudo do Egito desenhado em scripts/pharaoh_preview.gd. Comprovação comercial pendente.

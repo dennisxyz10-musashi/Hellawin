@@ -11,7 +11,11 @@ const PORTRAITS := [
 	preload("res://assets/art/portraits/ankh.png"),
 	preload("res://assets/art/portraits/banshee.png"),
 	preload("res://assets/art/portraits/cerberus.png"),
-	preload("res://assets/art/portraits/jack.png")
+	preload("res://assets/art/portraits/jack.png"),
+	preload("res://assets/art/portraits/taurus.png"),
+	preload("res://data/heroes/boitata_face.tres"),
+	preload("res://assets/art/portraits/medusa.png"),
+	preload("res://assets/art/portraits/yeti.png")
 ]
 const INK := Color("100e20")
 const PALE := Color("eee9ff")

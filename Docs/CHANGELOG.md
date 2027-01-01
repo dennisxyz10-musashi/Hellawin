@@ -1,5 +1,16 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.23 experimental
+
+- Quatro heróis jogáveis com animações, retratos, efeitos e parâmetros editáveis. Taurus investe e atrai inimigos. Boitatá controla o terreno com fogo. Medusa envenena e petrifica. Yeti cria uma parede de gelo e uma tempestade.
+- A seleção agora reúne 13 heróis. Use a mesma versão em todos os participantes da sala privada.
+- Egito · Prévia no menu apresenta o estudo de Pharaoh.exe com obeliscos, ritual, Nilo e esfinges. Neon Graveyard segue como único mapa de partida.
+
+- Phantom abre Soul Rift no primeiro inimigo visível alinhado à mira, ignorando aliados nas duas equipes. O arco interno mostra quanto falta para a fenda fechar. Possession prioriza a tropa na direção escolhida.
+- A névoa impede que o E de Frank e o de Phantom selecionem alvos ocultos. Um aliado na mesma névoa pode revelar o alvo.
+- A bênção de Ankh preserva escudos mais fortes. O bot protege aliados feridos até durante o combate contra tropas. Phantom procura uma tropa para possuir enquanto luta contra heróis.
+- Bots feridos tentam escapar do foco de uma torre ainda resistente e continuam atacando enquanto estão ao alcance. Podem voltar ao cerco quando a onda aliada absorve os tiros.
+
 ## 01/01/2027 — v0.0.22 experimental
 
 - Ao recuar, Banshee empurra o perseguidor, Lycan reduz seu dano e Ankh pode usar o escudo. Os bots verificam alcance, silêncio, vida e recarga.

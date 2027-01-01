@@ -161,6 +161,10 @@ func run() -> void:
 	check(group[1].draft.hero_buttons[0].disabled,"herói do anfitrião indisponível")
 	group[1].draft.hero_buttons[8].pressed.emit()
 	await until(func(): return group.all(func(c): return c.draft.hero_buttons[8].disabled or c.hero_idx==8) and group[1].hero_idx==8,"Jack reservado em todas as telas")
+	for i in range(2,6):
+		var chosen := 7+i
+		group[i].draft.hero_buttons[chosen].pressed.emit()
+		await until(func(): return group[i].hero_idx==chosen and a.draft.hero_buttons[chosen].disabled,"reserva do kit "+str(chosen))
 	for client in group:
 		client.draft.confirm_btn.pressed.emit()
 	await until(func(): return not a.start.disabled,"seis confirmações")
@@ -175,6 +179,7 @@ func run() -> void:
 		roster[scene.skills.hero.kit]=true
 		check(scene.fighters.size()==6 and scene.local_slot==i and scene.hero==scene.fighters[i] and scene.progress.local_team==i%2,"equipe e câmera de J%d"%(i+1))
 	check(roster.size()==6,"seis heróis únicos")
+	check(roster.has_all([9,10,11,12]),"quatro novos heróis em rede")
 	var red_map: Minimap = group[1].duel.arena.get_node("Display/Minimap")
 	check(red_map.visible_markers().any(func(m): return m.kind==Minimap.SELF and m.team==1),"minimapa identifica jogador vermelho")
 	check(w.rules.tower_hp==roundi(standard_hp.x*w.rules.tower_hp_3v3) and w.rules.core_hp==roundi(standard_hp.y*w.rules.core_hp_3v3),"escala de vida exclusiva do 3v3")

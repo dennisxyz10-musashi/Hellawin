@@ -4,7 +4,7 @@ extends Node
 signal lobby_updated
 
 const DEFAULT_PORT := 7777
-const HERO_COUNT = HeroDefinition.Kit.JACK + 1
+const HERO_COUNT = HeroDefinition.Kit.YETI + 1
 const MAX_PLAYERS := 6
 
 var map_mode := false

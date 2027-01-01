@@ -171,7 +171,7 @@ func run() -> void:
 	await next_hero(300)
 	await next_hero(300)
 	await next_hero(300)
-	for i in 3:
+	while combat.definition.kit!=HeroDefinition.Kit.VESPER:
 		await next_hero(300)
 	skills.cooldowns.clear()
 	actor.position.x = 430

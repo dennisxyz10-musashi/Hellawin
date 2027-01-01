@@ -131,6 +131,13 @@ func _strategy(w,p) -> void:
 
 func think(w,p,delta: float) -> InputFrame:
 	var frame := _decide(w,p,delta)
+	if p.can_act() and not recalling and _valid(w,p,target) and w.is_fighter(target):
+		var threat = target.get_node("Combat/Skills")
+		if threat.hero.kit==HeroDefinition.Kit.MEDUSA and threat.ultimate>0 and threat.pulse<=threat.hero.ultimate.interval-w.danger_reaction and p.position.distance_to(target.position)<=threat.hero.ultimate.reach:
+			# Desvie o olhar durante o aviso, mesmo quando isso custar um ataque.
+			frame.aim = target.position.direction_to(p.position)
+			frame.attack = false
+			frame.skills = 0
 	if p.can_act() and p.rooted<=0 and p.is_on_floor() and w.open_core(1-team):
 		var escape := Tactics.evade(w,p,team)
 		if escape!=0:
@@ -200,10 +207,13 @@ func _decide(w,p,delta: float) -> InputFrame:
 		if not w.is_fighter(target) and target.kind==w.Kind.TOWER:
 			stop = minf(stop,target.reach*0.85)
 			f.attack = f.attack and w.tower_covers(target,p.position)
-			if target.hp>target.max_hp*0.25 and p.hp<p.max_hp*0.5 and not w.tower_covers(target,p.position):
-				# Aguarde a onda aliada antes de entrar ferido no alcance da torre.
+			if target.hp>target.max_hp*0.25 and p.hp<p.max_hp*w.tower_retreat_ratio:
+				# Quando a tropa cai, saia do alcance atirando e espere a próxima onda.
 				var cover = w.find_target(target)
-				if not cover or w.is_fighter(cover):
+				if cover==p:
+					f.move_x = -forward
+					return f
+				if not cover or (w.is_fighter(cover) and not w.tower_covers(target,p.position)):
 					return f
 		var dx := absf(offset.x)
 		var toward := signf(offset.x) if dx>1 else forward

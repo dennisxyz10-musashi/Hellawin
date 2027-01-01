@@ -119,3 +119,21 @@ A pedido do criador, devolvemos 25% da perda anterior de 75% na altura dos salto
 A tolerância input_grace de Skills aceita o comando dos últimos 100 ms antes de terminar a recarga. Fica apenas o último toque com a direção original. O jogo valida novamente o lançamento. Troca de herói, silêncio e incapacidade de agir cancelam a espera. O E de Frank precisa de um alvo válido antes de assumir o custo.
 
 Ajustes do bot_world no Inspetor incluem aim_prediction (0,75), danger_reaction (0,16 s) e skill_interval (0,55 s). Os bots consideram o kit, a visão e o alcance. Nenhum bônus de dano, vida ou recursos foi adicionado.
+
+## 01/01/2027 · v0.0.23 · Alvos e proteção
+
+Soul Rift usa a direção normalizada até o limite da habilidade ou a primeira barreira. O primeiro inimigo visível com centro a até 33% do raio da área em relação à linha de mira antecipa o ponto de impacto. A área continua causando dano periódico a quem entrar nela. A seleção de Possession usa o alinhamento com a mira e a distância para desempatar. Sem tropa válida, não há custo ou recarga. O agarrão de Frank mantém a preferência pelo alvo visível mais próximo.
+
+A bênção de Ankh preserva o valor e a duração de escudos superiores. Proteções iguais ficam com a maior duração. A bênção substitui proteções menores pelo valor e duração da habilidade.
+
+O parâmetro tower_retreat_ratio no Inspetor de bot_world começa em 0,50 da vida máxima. Contra uma torre acima de 25% de vida que esteja mirando o próprio bot, ele se afasta e pode continuar atirando dentro do alcance. A retirada geral por vida crítica continua usando retreat_ratio.
+
+## 01/01/2027 · Elenco experimental e Egito
+
+Os IDs 9 a 12 correspondem a Taurus, Boitatá, Medusa e Yeti. Os nove IDs anteriores permanecem iguais. Valores em data/heroes, editáveis pelo Inspetor. As animações e os efeitos usam o material fornecido pelo Gemini. Nenhum exclusivo novo foi ativado.
+
+- Taurus acumula Momentum correndo no chão. Q empurra e verifica barreira na direção do impacto. A ultimate resiste a controle durante a investida.
+- Boitatá acumula até três queimaduras. Wildfire cobre uma faixa e a forma colossal amplia a área ofensiva sem alterar a colisão de navegação.
+- Medusa acumula até três doses de veneno. Após o aviso de 0,5 s, o olhar verifica a direção da mira dos heróis. Virar para o outro lado evita o efeito.
+- Yeti usa Permafrost como passiva experimental de lentidão. A parede de gelo é temporária e sólida. O teste prático deve verificar se ela atrapalha aliados em passagens estreitas.
+- A prévia de Pharaoh.exe apresenta duas rotas, obeliscos, esfinges e ritual sob tempestade. Não executa a partida. O sorteio continua com Neon Graveyard.

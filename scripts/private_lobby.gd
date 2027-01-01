@@ -1,6 +1,6 @@
 extends Control
 
-const HEROES := ["Lycan", "Vesper", "Frank", "Saci", "Phantom", "Ankh", "Banshee", "Cerberus", "Jack"]
+const HEROES := ["Lycan", "Vesper", "Frank", "Saci", "Phantom", "Ankh", "Banshee", "Cerberus", "Jack", "Taurus", "Boitatá", "Medusa", "Yeti"]
 
 var session := NetSession.new()
 var local_token := ""

@@ -122,6 +122,16 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(VESPER_ATK_ART, Rect2(-32, -16, 42, 32), region)
 			draw_set_transform(Vector2.ZERO)
+		elif stats.kit == HeroDefinition.Kit.MEDUSA:
+			var wing := direction.orthogonal()*5
+			draw_line(-direction*30,Vector2.ZERO,Color("fcda87"),2,true)
+			draw_colored_polygon(PackedVector2Array([direction*7,-direction*6+wing,-direction*6-wing]),stats.color)
+			for i in 3:
+				draw_line(-direction*(17+i*4),-direction*(22+i*4)+wing,stats.color,2,true)
+		elif stats.kit == HeroDefinition.Kit.BOITATA:
+			for i in 6:
+				draw_circle(-direction*i*5,9-i,Color(stats.color,0.88-i*0.12))
+			draw_circle(Vector2.ZERO,5,Color("80ffe1"))
 		elif stats.kit == HeroDefinition.Kit.SACI:
 			var frame := int(effect_time * 1000.0 / 50) % 8
 			var cell := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)

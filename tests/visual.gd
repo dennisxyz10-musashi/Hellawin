@@ -19,6 +19,9 @@ func run() -> void:
 		root.add_child(level)
 		current_scene = level
 		await snap(scene.get_file())
+		if scene=="ui/bots_select":
+			level._select(12)
+			await snap("yeti_select")
 		if scene=="main":
 			var fighter = level.get_node("CombatTraining/Hero")
 			fighter.get_node("Combat")._select(2)
@@ -26,10 +29,22 @@ func run() -> void:
 			await physics_frame
 			fighter.get_node("Combat/Skills").cast(1,Vector2.RIGHT)
 			await snap("grip")
+			for kit in range(9,13):
+				fighter.get_node("Combat")._select(kit)
+				fighter.position = Vector2(520,506)
+				fighter.velocity = Vector2.ZERO
+				var test_skills = fighter.get_node("Combat/Skills")
+				test_skills.cast(0,Vector2.RIGHT)
+				test_skills.cast(1,Vector2.RIGHT)
+				test_skills.cast(2,Vector2.RIGHT)
+				await snap("kit_"+str(kit))
 		if scene=="ui/home":
 			for frame in 18:
 				await process_frame
 			await snap("home")
+			level.egypt.open(level.egypt_button)
+			await snap("egypt")
+			level.egypt.close()
 			level.history.open()
 			await snap("history")
 			level.history.close()
@@ -55,6 +70,10 @@ func run() -> void:
 			local_skills.shield = 90
 			local_skills.shield_time = 2
 			await snap("shield")
+			level.hero.get_node("Combat")._select(4)
+			local_skills.cast(0,Vector2.RIGHT)
+			await snap("phantom_rift")
+			level.hero.get_node("Combat")._select(0)
 			level.progress.xp[0] = level.progress.rules.xp_step*2
 			level.get_node("TalentMenu").open_menu()
 			await snap("talents")

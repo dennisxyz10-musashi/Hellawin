@@ -5,6 +5,8 @@ func _initialize() -> void:
 
 func run() -> void:
 	seed(312026)
+	if OS.get_cmdline_user_args().has("myths"):
+		root.get_node("Music").set_meta("bot_picks",[0,9,10,11,12,4])
 	if OS.get_cmdline_user_args().has("extra"):
 		root.get_node("Music").set_meta("bot_picks",[4,6,7,8,1,2])
 	var w = load("res://scenes/maps/bot_graveyard.tscn").instantiate()

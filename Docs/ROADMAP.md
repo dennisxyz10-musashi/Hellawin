@@ -11,7 +11,9 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [x] E4 · Progressão, talentos e itens universais
 - [ ] E5 · Interface e jogo local, falta partida com dois jogadores
 - [ ] E6 · Validação visual e Windows, falta teste com controle físico
-- [ ] M02 · Nove heróis, itens e testes 3v3
+- [ ] M02 · Treze heróis, itens e testes 3v3
+  - [x] M02-15 · Taurus, Boitatá, Medusa e Yeti no elenco experimental.
+  - [x] M02-14 · Alvos na névoa, proteção de aliados e decisões dos bots nas torres.
   - [x] M02-13 · Defesa dos bots na retirada, fila de habilidades e leitura de escudos, passivas e recargas.
   - [x] M02-07 · Banshee, Cerberus e Jack jogáveis na v0.0.11.
   - [x] M02-12 · Escolha de habilidades por situação, antecipação de mira e reação à marca da base. Comandos antecipados e altura de salto revisada.
@@ -42,11 +44,13 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
   - [x] M05-11 · Retorno à sala durante o duelo, ping no F3 e validação com duas instâncias no mesmo computador.
   - [x] M05-10 · Duas rodadas pela mesma conexão local em tests/lobby_pair.gd.
 - [ ] M06 · Balanceamento, segundo mapa e Steam Deck
+  - [x] M06-04 · Prévia interativa de Pharaoh.exe no menu.
+  - [ ] M06-05 · Arena egípcia jogável e testes de rotas.
 - [ ] M10 · Validação comercial e lançamento
 
 ## Situação em 31/12/2026
 
-v0.0.21 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O segundo mapa permanece adiado pelo criador. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.23 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, confira as equipes e confirme o sorteio. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. O menu Egito abre o esboço de Pharaoh.exe. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 

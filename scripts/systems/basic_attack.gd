@@ -36,6 +36,12 @@ func command(direction: Vector2, fire: bool, cycle: bool) -> void:
 	remaining = definition.cooldown / $Skills.attack_rate()
 	full_cycle = remaining
 	recovery.emit(remaining)
+	if definition.kit==HeroDefinition.Kit.TAURUS:
+		var hit = $Skills.basic_impact()
+		for t in $Skills._targets(global_position,definition.reach):
+			if aim.dot(global_position.direction_to(t.global_position))>=0.45:
+				hit.call(t)
+		return
 	var strike := preload("res://scripts/systems/strike.gd").new()
 	get_parent().get_parent().add_child(strike)
 	strike.launch(get_parent(), aim, definition, $Skills.basic_impact())

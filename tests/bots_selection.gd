@@ -4,7 +4,7 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	for hero_name in ["Jack", "Cerberus"]:
+	for hero_name in ["Jack", "Cerberus", "Taurus", "Boitatá", "Medusa", "Yeti"]:
 		var menu = load("res://scenes/ui/bots_select.tscn").instantiate()
 		root.add_child(menu)
 		current_scene = menu

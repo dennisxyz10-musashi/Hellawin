@@ -55,6 +55,13 @@ func run() -> void:
 		await tap(KEY_Q)
 		check(before > 0 and skills.cooldowns[skills.hero.skill_a] < before, "recarga " + test[0])
 		await tap(KEY_T)
+	for name in ["Taurus","Boitatá","Medusa","Yeti"]:
+		await place(535)
+		await tap(KEY_Q)
+		await frames(30)
+		check(skills.hero.hero_name==name and target.hp<400,"Q "+name)
+		check(skills.cooldowns.get(skills.hero.skill_a,0)>0,"recarga "+name)
+		await tap(KEY_T)
 	await tap(KEY_T)
 	await tap(KEY_T)
 	await place(430)

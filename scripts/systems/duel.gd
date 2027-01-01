@@ -103,6 +103,7 @@ func _floor(point: Vector2, size: Vector2, one_way := false) -> void:
 func _fighter(x: float, prefix: String, slot: int):
 	var body = preload("res://scenes/heroes/test_hero.tscn").instantiate()
 	body.set_script(preload("res://scripts/systems/duelist.gd"))
+	body.z_index = 2
 	body.position = Vector2(x,536)
 	body.collision_layer = 4
 	body.collision_mask = 1 | 4 | 64

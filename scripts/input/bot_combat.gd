@@ -41,8 +41,11 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 			continue
 		var value := 0
 		if i==1 and kit==Kit.PHANTOM:
-			if not hero_target and enemy.kind<=w.Kind.SKELETON and enemy.possession<=0 and distance<=spell.reach:
+			if s.possession_candidate(p.position.direction_to(enemy.position)):
 				value = 60
+		elif i==1 and kit==Kit.ANKH:
+			if _ally_hurt(w,p,spell.reach) or (hero_target and s.shield<=0 and s.hp<s.maximum*0.7):
+				value = 95
 		elif not hero_target:
 			continue
 		elif i==0:
@@ -61,9 +64,6 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 				Kit.VESPER:
 					if s.hp-s.health_cost(spell)>s.maximum*0.35 and distance<=s.hero.reach:
 						value = 78
-				Kit.ANKH:
-					if s.shield<=0 and (s.hp<s.maximum*0.7 or _ally_hurt(w,p,spell.reach)):
-						value = 95
 				Kit.LYCAN,Kit.BANSHEE:
 					if distance<=spell.reach:
 						value = 85 if s.hp<s.maximum*0.5 else 50
@@ -73,6 +73,9 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 				Kit.SACI,Kit.JACK:
 					if distance<s.hero.reach*0.8:
 						value = 45
+				Kit.TAURUS,Kit.BOITATA,Kit.MEDUSA,Kit.YETI:
+					if distance<=spell.reach:
+						value = 70 if kit==Kit.TAURUS else 55
 		else:
 			var reach := spell.reach
 			match kit:
@@ -99,7 +102,9 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 
 static func _ally_hurt(w,p,radius: float) -> bool:
 	for ally in w.fighters:
-		if ally!=p and w.living(ally) and w.progress.teams[ally]==w.progress.teams[p] and ally.hp<ally.max_hp*0.65 and p.position.distance_to(ally.position)<=radius:
+		if ally==p or not w.living(ally) or w.progress.teams[ally]!=w.progress.teams[p]:
+			continue
+		if ally.hp<ally.max_hp*0.65 and p.position.distance_to(ally.position)<=radius and ally.get_node("Combat/Skills").shield<=0:
 			return true
 	return false
 

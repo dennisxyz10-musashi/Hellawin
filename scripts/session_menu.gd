@@ -145,6 +145,10 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if scene.name=="Home":
+		if scene.egypt.visible:
+			scene.egypt.close()
+			get_viewport().set_input_as_handled()
+			return
 		if scene.history.visible:
 			scene.history.close()
 			get_viewport().set_input_as_handled()

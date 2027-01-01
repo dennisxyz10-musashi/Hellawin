@@ -54,7 +54,7 @@ func _process(delta: float) -> void:
 			state = "−%d HP"%skills.health_cost(skill)
 		labels.append("%s  %s · %s" % [["Q/LB", "E/RB", "Espaço/Y"][i], skill.title, state])
 	var passive := hero.passive
-	if hero.kit in [HeroDefinition.Kit.FRANK, HeroDefinition.Kit.SACI, HeroDefinition.Kit.JACK]:
+	if hero.kit in [HeroDefinition.Kit.FRANK, HeroDefinition.Kit.SACI, HeroDefinition.Kit.JACK, HeroDefinition.Kit.TAURUS]:
 		passive += " %d%%" % int(skills.charge * 100)
 	if hero.kit==HeroDefinition.Kit.CERBERUS:
 		passive += " • "+skills.extra.ELEMENTS[skills.extra.head]
@@ -90,6 +90,8 @@ func _health_changed(hp: int, maximum: int, lost: int) -> void:
 		combo_time = 3.0
 
 func _ready() -> void:
+	# Os efeitos ficam uma camada abaixo do herói e acima do cenário.
+	$Hero.z_index = 2
 	var panel := ColorRect.new()
 	panel.color = Color("0b0c23ce")
 	panel.size = Vector2(1152,172)

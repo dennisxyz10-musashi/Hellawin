@@ -128,3 +128,13 @@ As duas partidas ficaram na faixa de 15 a 25 minutos. Estes resultados não esti
 3. Com Saci, toque E nos últimos 100 ms de recarga. A habilidade deve sair uma vez após a recarga. Compare com um toque 200 ms antes do fim, que não deve disparar depois.
 4. Observe se os bots à distância antecipam saltos, se Phantom usa Possession em tropas e se os atacantes saem do círculo de impacto da base. Registre casos de desperdício de habilidade e se as esquivas parecem naturais.
 5. Em sala privada com versões iguais, compare o tempo do escudo, a recarga e o agarrão entre as telas. Repetir em dois PCs com teclado e controle.
+
+## 11. Elenco e combate da v0.0.23
+
+1. No treino, pressione T para avançar pelo elenco. Após Jack, teste os quatro novos heróis. Confira Q e E, depois Espaço no nível 12. Ao trocar de herói, a parede e as áreas anteriores devem sumir.
+2. Com Taurus, corra no chão e compare o ataque carregado. Use Q em direção a uma parede. Com Boitatá, mantenha o alvo no fogo e compare o alcance durante a forma colossal.
+3. Em duelo, use a ultimate da Medusa. Compare olhar diretamente e mirar no sentido oposto ao aviso. Com Yeti, registre se a parede bloqueia alguma saída após expirar.
+4. No 3v3, acompanhe a bênção de Ankh em um aliado ferido, a posse de tropas e o recuo sob tiros de torre. Registre versão, composição e duração.
+5. No menu inicial abra Egito · Prévia e selecione as quatro áreas. Confira a volta pelo botão e por Esc.
+
+Amostra de referência antes da inclusão dos quatro heróis na v0.0.23 com seis bots, elenco [0,1,2,3,4,5], seed 312026. Primeira torre em 3min33s, rota aberta em 5min44s, vitória azul em 18min13s. O ensaio curto posterior com [0,9,10,11,12,4] verificou as rotas e o combate dos cinco bots durante 60 s. Não há medição completa de duração com o novo elenco.

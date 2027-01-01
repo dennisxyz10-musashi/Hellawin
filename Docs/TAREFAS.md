@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.22** — Consulte MSG-063-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.23** — Consulte MSG-064-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe em prévia pelo menu.
 
 ## Como atualizar
 
@@ -67,7 +67,7 @@
 - [x] M05-04 · Gemini e Codex · `NetSession` (`scripts/systems/net_session.gd`) com `ENetMultiplayerPeer`, reserva sem repetição, confirmação de lobby (`set_ready`/`all_ready`), reconexão por `session_token` e filtro de snapshot `VIS-01` + `tests/net_session.gd`. MSG-010/MSG-015.
 - [x] M05-06 · Gemini e Codex · Tela experimental de sala privada (`scenes/ui/private_lobby.tscn` e `scripts/private_lobby.gd`) integrada ao `NetSession`. MSG-016.
 - [x] M05-07 · Gemini e Codex · RPCs de sincronização do lobby (`request_join`, `request_hero`, `request_lobby_ready`, `sync_lobby` e sinal `lobby_updated`) em `net_session.gd` e `private_lobby.gd`. MSG-017.
-- [ ] M06-01 · Pendente · Testar Steam Deck, balancear com jogadores e manter apenas Neon Graveyard até nova decisão.
+- [ ] M06-01 · Pendente · Testar Steam Deck e balancear com jogadores.
 - [x] M06-02 · Gemini · Recurso base de regras do segundo mapa candidato (`data/maps/pharaoh_exe.tres`). MSG-012.
 - [x] M06-03 · Gemini · Checklist técnico de preparação para Steam Deck em [STEAM_DECK.md](STEAM_DECK.md). MSG-013.
 - [ ] M10-01 · Pendente · Validar licenças, custos, público e qualidade com o criador antes da publicação.
@@ -110,7 +110,16 @@
 
 - [x] M02-13 · Codex · MSG-063 · Defesa na retirada, fila de habilidades, marcadores, efeitos e ensaio Solo.
 
+- [x] M02-14 · Codex · MSG-064 · Fenda, posse, agarrão, bênção e recuo sob fogo de torre.
+- [x] M02-15 · Codex · MSG-064 · Taurus, Boitatá, Medusa e Yeti jogáveis com perfis experimentais.
+- [x] M06-04 · Codex · MSG-064 · Prévia interativa do Egito no menu.
+- [ ] M06-05 · Pendente · Validar a proposta do Egito antes de construir a arena jogável e incluí-la no sorteio.
+
 ## Trabalho paralelo
 
-A [fila G01–G03](gemini/FILA.md) é a extensão desta lista e do diário para revisões do Gemini. Durante trabalho simultâneo, Gemini registra reservas e evidências nessa fila. Codex integra os resultados nos documentos centrais depois da entrega.
+A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para revisões paralelas. Gemini registra reservas e evidências nessa fila. Codex integra os resultados nos documentos centrais depois da entrega.
 - [x] G01–G03 · Gemini · MSG-063 · Revisões entregues. Conferir [itens](gemini/EXCLUSIVOS.md), [rede](gemini/REDE.md) e [licenças](gemini/PENDENCIAS_LICENCAS.md). Validações presenciais e comerciais permanecem abertas.
+- [ ] G04 · Gemini · Pendente · [Revisão das 39 habilidades](gemini/FILA.md) em Docs/gemini/HABILIDADES.md.
+- [ ] G05 · Gemini · Pendente · Revisão dos controles e dicas em Docs/gemini/CONTROLE.md.
+- [ ] G06 · Gemini · Pendente · Ficha de duração do 3v3 em Docs/gemini/RITMO_3V3.md.
+- [ ] G07 · Gemini · Pendente · Estudo de colisões e objetivos do Egito em Docs/gemini/EGITO.md.

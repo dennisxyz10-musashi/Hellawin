@@ -24,6 +24,8 @@ var textures: Array[Resource] = []
 var total := 0
 var pending := ""
 var history_button := Button.new()
+var egypt_button := Button.new()
+var egypt := preload("res://scripts/pharaoh_preview.gd").new()
 var history := preload("res://scripts/match_history.gd").new()
 var settings := Button.new()
 var music
@@ -75,6 +77,12 @@ func _ready() -> void:
 	menu.add_child(history_button)
 	add_child(history)
 	history_button.pressed.connect(history.open)
+	egypt_button.text = "Egito   ·   Prévia"
+	egypt_button.position = Vector2(797,565)
+	egypt_button.size = Vector2(235,40)
+	egypt_button.pressed.connect(egypt.open.bind(egypt_button))
+	menu.add_child(egypt_button)
+	add_child(egypt)
 	entries[0].grab_focus()
 	_highlight(0)
 	if not music.reduced_motion:
@@ -111,6 +119,7 @@ func _play(path: String) -> void:
 		button.disabled = true
 	settings.disabled = true
 	history_button.disabled = true
+	egypt_button.disabled = true
 	hint.text = "Preparando " + MODES[ORDER[row]][0] + "…"
 
 func _check_loading() -> void:
@@ -133,6 +142,7 @@ func _check_loading() -> void:
 		button.disabled = false
 	settings.disabled = false
 	history_button.disabled = false
+	egypt_button.disabled = false
 	entries[row].grab_focus()
 	hint.text = "Falha ao abrir o modo. Selecione para tentar de novo."
 

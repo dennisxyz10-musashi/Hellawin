@@ -55,13 +55,15 @@ func change_side(side: int) -> void:
 		remove_from_group("training_targets")
 	walk_speed = 0
 
+func can_possess(caster) -> bool:
+	return hp>0 and kind<=Kind.SKELETON and team!=world.progress.teams.get(caster,0) and possession<=0
+
 func possess(duration: float, caster = null) -> bool:
-	var side: int = world.progress.teams.get(caster,0)
-	if kind > Kind.SKELETON or team == side or possession>0:
+	if not can_possess(caster):
 		return false
 	native_team = team
 	possession = duration
-	change_side(side)
+	change_side(world.progress.teams.get(caster,0))
 	return true
 
 func interrupt_spell(duration: float) -> void:

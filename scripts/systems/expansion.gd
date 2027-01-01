@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Kit = HeroDefinition.Kit
+var myths := preload("res://scripts/systems/myths.gd").new()
 const Bomb = preload("res://scripts/systems/pumpkin.gd")
 const ELEMENTS = ["Fogo","Gelo","Raio"]
 const COLORS = [Color("ff853e"),Color("59ddff"),Color("dc85ff")]
@@ -62,6 +63,8 @@ func _element(s,target,element: int,spec: AbilityDefinition,basic := false) -> v
 					lightning_haste = 3.0
 
 func basic_hit(s,target) -> void:
+	if s.hero.kit>=Kit.TAURUS:
+		myths.basic(s,target)
 	if s.hero.kit==Kit.BANSHEE:
 		resonance = mini(s.hero.resonance_hits,resonance+1)
 	elif s.hero.kit==Kit.CERBERUS:
@@ -97,6 +100,9 @@ func cast(s,slot: int,aim: Vector2) -> void:
 	facing = aim
 	flash = 0.32
 	effect_slot = slot
+	if s.hero.kit>=Kit.TAURUS:
+		myths.cast(s,slot,aim)
+		return
 	match s.hero.kit:
 		Kit.BANSHEE:
 			if slot==2:
@@ -139,6 +145,8 @@ func cast(s,slot: int,aim: Vector2) -> void:
 				s.actor.flight = Vector2(signf(aim.x) if absf(aim.x)>0.05 else 1.0,0)
 
 func step(s,delta: float) -> void:
+	if s.hero.kit>=Kit.TAURUS:
+		myths.step(s,delta)
 	flash = maxf(0,flash-delta)
 	lightning_haste = maxf(0.0, lightning_haste - delta)
 	if s.hero.kit!=Kit.JACK:
@@ -157,6 +165,9 @@ func step(s,delta: float) -> void:
 		s.actor.velocity = Vector2.ZERO
 
 func pulse(s) -> void:
+	if s.hero.kit>=Kit.TAURUS:
+		myths.pulse(s)
+		return
 	var spec: AbilityDefinition = s.hero.ultimate
 	if s.hero.kit==Kit.JACK:
 		bomb(s,Bomb.Mode.HAVOC,Vector2.DOWN*spec.reach)
@@ -170,6 +181,11 @@ func pulse(s) -> void:
 			_interrupt(target,s._control(spec.bonus,target),false)
 
 func paint(s) -> void:
+	if flash>0:
+		preload("res://scripts/cast_art.gd").paint(s,s.hero.kit,facing,1-flash/0.32)
+	if s.hero.kit>=Kit.TAURUS:
+		myths.paint(s)
+		return
 	if s.hero.kit==Kit.CERBERUS:
 		for i in 3:
 			s.draw_circle(Vector2((i-1)*11,-49),5 if i==head else 2,COLORS[i])

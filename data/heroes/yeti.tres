@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Bola de Neve"
+cooldown = 6
+reach = 215
+damage = 45
+duration = 1
+speed = 355
+impulse = 0
+area_radius = 36
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Parede de Gelo"
+cooldown = 11
+reach = 128
+damage = 22
+duration = 2.6
+speed = 300
+impulse = 0
+area_radius = 28
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Tempestade Glacial"
+cooldown = 22
+reach = 145
+damage = 24
+duration = 4
+speed = 350
+impulse = 0
+area_radius = 145
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 340
+acceleration = 2700
+air_control = 0.84
+jump_speed = 800
+gravity = 1800
+
+[resource]
+script = ExtResource("hero")
+kit = 12
+passive = "Permafrost"
+passive_bonus = 0.22
+passive_distance = 350
+max_hp = 435
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Yeti"
+color = Color(0.39,0.86,1,1)
+movement = SubResource("movement")
+attack_name = "Punhos Frios"
+damage = 34
+cooldown = 0.72
+reach = 78
+projectile_speed = 0

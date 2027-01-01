@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="HeroDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/hero_definition.gd" id="hero"]
+[ext_resource type="Script" path="res://scripts/systems/movement_profile.gd" id="motion"]
+[ext_resource type="Script" path="res://scripts/systems/ability_definition.gd" id="ability"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("ability")
+title = "Wildfire"
+cooldown = 7
+reach = 210
+damage = 14
+duration = 3
+speed = 450
+impulse = 0
+area_radius = 44
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("ability")
+title = "Blazing Coil"
+cooldown = 8
+reach = 165
+damage = 61
+duration = 0.4
+speed = 475
+impulse = 0
+area_radius = 50
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("ability")
+title = "Eternal Inferno"
+cooldown = 24
+reach = 110
+damage = 20
+duration = 5
+speed = 350
+impulse = 0
+area_radius = 110
+bonus = 0.35
+interval = 0.5
+
+[sub_resource type="Resource" id="movement"]
+script = ExtResource("motion")
+speed = 388
+acceleration = 2700
+air_control = 0.84
+jump_speed = 890
+gravity = 1800
+
+[resource]
+script = ExtResource("hero")
+kit = 10
+passive = "Eternal Embers"
+passive_bonus = 0.2
+passive_distance = 350
+max_hp = 290
+skill_a = SubResource("s0")
+skill_b = SubResource("s1")
+ultimate = SubResource("s2")
+hero_name = "Boitatá"
+color = Color(1,0.42,0.12,1)
+movement = SubResource("movement")
+attack_name = "Ember Breath"
+damage = 21
+cooldown = 0.45
+reach = 170
+projectile_speed = 630

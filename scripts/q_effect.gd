@@ -24,6 +24,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var t := age / 0.48
+	preload("res://scripts/cast_art.gd").paint(self,profile.kit,direction,t)
 	var tint := Color(profile.color, 1.0 - t)
 	if get_node("/root/Music").reduced_motion:
 		draw_arc(Vector2.ZERO,30,direction.angle()-0.7,direction.angle()+0.7,20,tint,2,true)

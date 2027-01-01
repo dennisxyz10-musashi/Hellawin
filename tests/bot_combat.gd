@@ -114,4 +114,57 @@ func run() -> void:
 	var copy = remote.get_node("Combat/Skills")
 	check(copy.shield_time==1.7 and copy.pending_slot==1 and copy.grab_time==0.4,"réplica recebe tempos e habilidade pendente")
 	check(remote.rooted==0.3 and remote.get_node("Combat").full_cycle==0.52,"réplica recebe controle e ciclo de ataque")
+	creep.position = Vector2(2100,696)
+	test_support(w)
 	quit(int(failed))
+
+func test_support(w) -> void:
+	var blue = w.fighters[0]
+	var red = w.fighters[1]
+	var ally = w.fighters[2]
+	var skills = blue.get_node("Combat/Skills")
+	var partner = ally.get_node("Combat/Skills")
+	blue.position = Vector2(1510,696)
+	red.position = Vector2(1610,696)
+	ally.position = Vector2(1540,696)
+	blue.get_node("Combat")._select(4)
+	red.get_node("Combat")._select(4)
+	var other = red.get_node("Combat/Skills")
+	check(skills.cast(0,Vector2.RIGHT) and skills.rift_center.is_equal_approx(red.position),"fenda azul atravessa aliado e alcança vermelho")
+	check(other.cast(0,Vector2.LEFT) and other.rift_center.is_equal_approx(ally.position),"fenda vermelha encontra primeiro azul")
+	red.position = Vector2(1420,696)
+	var reach: float = skills.hero.skill_a.reach
+	check(skills._rift_point(Vector2.LEFT,skills.hero.skill_a).is_equal_approx(blue.position+Vector2.LEFT*reach),"fenda segue até o limite sem revelar o adversário escondido")
+	blue.get_node("Combat")._select(2)
+	check(not skills.grip_candidate(),"agarrão respeita a névoa")
+	ally.position.x = 1380
+	check(skills.grip_candidate()==red,"visão compartilhada libera agarrão")
+	ally.position.x = 1540
+	blue.get_node("Combat")._select(4)
+	var hidden = w.spawn(w.Kind.ZOMBIE,1,0,Vector2(1410,696))
+	check(not skills.cast(1,Vector2.LEFT) and skills.cooldowns.get(skills.hero.skill_b,0)==0,"posse sem tropa visível preserva recarga")
+	var right = w.spawn(w.Kind.ZOMBIE,1,0,Vector2(1610,696))
+	var left = w.spawn(w.Kind.SKELETON,1,0,Vector2(1460,696))
+	check(skills.possession_candidate(Vector2.LEFT)==left and skills.possession_candidate(Vector2.RIGHT)==right,"mira escolhe entre tropas visíveis")
+	var nearer = w.spawn(w.Kind.ZOMBIE,1,0,Vector2(1580,696))
+	right.position.y = blue.position.y
+	nearer.position.y = blue.position.y
+	check(skills.possession_candidate(Vector2.RIGHT)==nearer,"empate na direção favorece a tropa mais próxima")
+	red.position.x = 1650
+	check(Tactics.choose(w,blue,red,true)==1,"Phantom busca uma tropa enquanto Q recarrega")
+	check(skills.cast(1,Vector2.LEFT) and left.team==0 and right.team==1 and hidden.team==1,"posse muda só a tropa escolhida")
+	blue.get_node("Combat")._select(5)
+	partner.hp = roundi(partner.maximum*0.4)
+	skills.shield = 120
+	skills.shield_time = 2
+	check(Tactics.choose(w,blue,right,false)==1,"Ankh protege aliado ferido contra tropas")
+	check(skills.cast(1,Vector2.RIGHT) and partner.shield==skills.hero.skill_b.damage,"bênção protege o aliado")
+	check(skills.shield==120 and skills.shield_time==2,"bênção preserva proteção superior sem estendê-la")
+	skills.cooldowns.clear()
+	check(Tactics.choose(w,blue,right,false)==-1,"Ankh economiza a bênção se o aliado já tem escudo")
+	partner.shield_time = 7
+	partner._apply_blessing(skills.hero.skill_b)
+	check(partner.shield==skills.hero.skill_b.damage and partner.shield_time==7,"bênçãos iguais não somam nem encurtam a proteção")
+	partner.shield = 1
+	partner._apply_blessing(skills.hero.skill_b)
+	check(partner.shield==skills.hero.skill_b.damage and partner.shield_time==skills.hero.skill_b.duration,"escudo menor é substituído sem transferir duração")

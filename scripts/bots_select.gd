@@ -10,17 +10,25 @@ const HERO_PATHS := [
 	"res://data/heroes/banshee.tres",
 	"res://data/heroes/cerberus.tres",
 	"res://data/heroes/jack.tres",
+	"res://data/heroes/taurus.tres",
+	"res://data/heroes/boitata.tres",
+	"res://data/heroes/medusa.tres",
+	"res://data/heroes/yeti.tres",
 ]
 const GUIDE := [
 	["Atravesse inimigos causando dano.","Enfraqueça inimigos próximos.","Ganhe resistência, dreno e velocidade de ataque. Acelere seus aliados."],
 	["Perfure inimigos em linha reta.","Sacrifique vida para aumentar o dano.","Drene a vida de inimigos próximos."],
 	["Lance os inimigos ao ar.","Agarre e eletrocute o alvo mais próximo.","Soque o chão e imobilize inimigos na direção da mira."],
 	["Lance e atordoe o alvo.","Use o vento para se deslocar.","Arraste inimigos com um furacão."],
-	["Abra uma fenda na direção da mira.","Tome o controle de uma tropa inimiga.","Silencie inimigos ao seu redor."],
+	["Abra uma fenda no primeiro inimigo visível na mira.","Mire em uma tropa inimiga para controlá-la.","Silencie inimigos ao seu redor."],
 	["Imobilize o alvo e reduza sua cura.","Proteja aliados próximos com escudos.","Atordoe e cause dano em área."],
 	["Silencie em cone e interrompa ataques especiais.","Empurre os inimigos ao redor.","Cause dano e silêncio em pulsos."],
 	["Ataque com o elemento ativo.","Alterne entre as três cabeças.","Combine os três elementos em cone."],
-	["Lance três bombas em sequência.","Deixe minas no caminho.","Solte bombas abaixo de você."]
+	["Lance três bombas em sequência.","Deixe minas no caminho.","Solte bombas abaixo de você."],
+	["Empurre e atordoe contra paredes.","Puxe inimigos com o machado.","Avance resistindo a controle."],
+	["Incendeie uma faixa de chão.","Avance queimando por contato.","Cresça e queime inimigos ao redor."],
+	["Lance três serpentes perseguidoras.","Crie uma zona de veneno e lentidão.","Petrifique quem olhar para você após o aviso."],
+	["Lance uma bola de neve crescente.","Erga uma parede temporária.","Crie uma nevasca que causa dano e lentidão."],
 ]
 const MAPS := [
 	["Neon Graveyard", "Duas rotas, névoa nas pontes, Blood Moon e Coveiro.", "res://scenes/maps/neon_graveyard.tscn"],
@@ -83,7 +91,7 @@ func _build_ui() -> void:
 	add_child(grid_title)
 
 	var grid := GridContainer.new()
-	grid.columns = 3
+	grid.columns = 4
 	grid.position = Vector2(66, 122)
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 10)
@@ -92,9 +100,9 @@ func _build_ui() -> void:
 	for i in roster.size():
 		var h := roster[i]
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(104, 108)
+		btn.custom_minimum_size = Vector2(76, 86)
 		btn.text = h.hero_name
-		btn.add_theme_font_size_override("font_size", 15)
+		btn.add_theme_font_size_override("font_size", 13)
 		btn.pressed.connect(_choose.bind(i))
 		if not online:
 			btn.focus_entered.connect(_select.bind(i))
@@ -102,7 +110,7 @@ func _build_ui() -> void:
 		btn.expand_icon = true
 		btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-		btn.add_theme_constant_override("icon_max_width",74)
+		btn.add_theme_constant_override("icon_max_width",52)
 		grid.add_child(btn)
 		hero_buttons.append(btn)
 

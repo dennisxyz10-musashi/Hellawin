@@ -7,10 +7,14 @@ static func capture(actor) -> Array:
 	var cooldowns := PackedFloat32Array()
 	for slot in s.slots:
 		cooldowns.append(s.cooldowns.get(slot,0.0))
-	return [actor.position,actor.velocity,c.aim,c.remaining,s.hp,s.ultimate,s.buff,s.center,s.shield,actor.is_on_floor(),actor.get_node("Visual").cast_anim,s.extra.head,s.extra.resonance,s.extra.flash,s.extra.effect_slot,s.extra.facing,
+	var state := [actor.position,actor.velocity,c.aim,c.remaining,s.hp,s.ultimate,s.buff,s.center,s.shield,actor.is_on_floor(),actor.get_node("Visual").cast_anim,s.extra.head,s.extra.resonance,s.extra.flash,s.extra.effect_slot,s.extra.facing,
 		s.rift_time,s.rift_center,s.rushing,s.charge,s.rush_direction,cooldowns,
 		visual.attack_anim,visual.phase,actor.stun,actor.snare,actor.ticks,s.silence,s.slow_time,s.effect_time,visual.scale.x,
 		s.shield_time,s.pending_slot,s.grab_time,actor.rooted,c.full_cycle]
+	var m = s.extra.myths
+	if m.zone_left>0 or not m.shots.is_empty():
+		state.append_array([m.zone,m.zone_start,m.zone_left,m.shots.duplicate(true)])
+	return state
 
 static func apply(actor,data: Array) -> void:
 	var c = actor.get_node("Combat")
@@ -55,5 +59,13 @@ static func apply(actor,data: Array) -> void:
 		s.grab_time = data[33]
 		actor.rooted = data[34]
 		c.full_cycle = data[35]
+	if data.size()>=40:
+		s.extra.myths.zone = data[36]
+		s.extra.myths.zone_start = data[37]
+		s.extra.myths.zone_left = data[38]
+		s.extra.myths.shots = data[39]
+	else:
+		s.extra.myths.shots.clear()
+		s.extra.myths.zone_left = 0
 	c.queue_redraw()
 	s.queue_redraw()
