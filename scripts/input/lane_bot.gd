@@ -4,6 +4,7 @@ var slot_id: int
 var fallback := false
 var recalling := false
 var defending := false
+var pushing := false
 var shop_done := false
 var team: int
 var lane: int
@@ -26,6 +27,7 @@ func reset() -> void:
 	recalling = false
 	shop_done = false
 	defending = false
+	pushing = false
 	reaction = 0
 	cast_delay = 2.0
 
@@ -57,7 +59,7 @@ func _pick(w,p) -> Node2D:
 			if melee and d<280:
 				value -= 65
 		elif u.kind==w.Kind.CORE:
-			value -= 360
+			value -= 600 if pushing else 360
 		elif u.kind==w.Kind.TOWER:
 			if u.hp*4<u.max_hp:
 				value -= 150
@@ -115,6 +117,17 @@ func _strategy(w,p) -> void:
 			lane = int(under_attack[1]>under_attack[0])
 		elif w.towers(1-team,0)!=w.towers(1-team,1):
 			lane = int(w.towers(1-team,1)<w.towers(1-team,0))
+	# Reagrupar ao sair da base evita virar no meio de um salto.
+	var rival := 1-team
+	var can_push: bool = w.elapsed>=w.siege_start and w.open_core(rival) and not defending
+	if not can_push:
+		pushing = false
+	elif x<930 and absf(p.position.y-w.MIDDLE)<100:
+		pushing = rotates or w.elapsed>=w.siege_commit or w.towers(rival,lane)==0
+		if pushing and w.towers(rival,lane)>0:
+			lane = 1-lane
+	elif w.towers(rival,lane)==0 and x>1700:
+		pushing = true
 	if w.at_base(p):
 		if not shop_done:
 			_shop(w,p)
@@ -123,7 +136,10 @@ func _strategy(w,p) -> void:
 		recalling = false
 		return
 	shop_done = false
-	if p.hp<p.max_hp*w.retreat_ratio and not defending:
+	var attacking_core: bool = pushing and is_instance_valid(target) and not w.is_fighter(target) and target.kind==w.Kind.CORE
+	if attacking_core and (target.hp<target.max_hp*0.2 or w.elapsed>=w.siege_commit):
+		fallback = false
+	elif p.hp<p.max_hp*w.retreat_ratio and not defending:
 		fallback = true
 	elif p.hp>=p.max_hp*0.65:
 		fallback = false
@@ -193,7 +209,9 @@ func _decide(w,p,delta: float) -> InputFrame:
 		if home_x>820:
 			f.move_x = -forward
 			return f
-	if _valid(w,p,target):
+	# Uma vez na passagem, desça ou suba antes de perseguir outra onda.
+	var at_entry: bool = pushing and not defending and w._mirror(team,p.position.x)>w.WIDTH-1000 and absf(p.position.y-w.MIDDLE)>145
+	if not at_entry and _valid(w,p,target):
 		var offset: Vector2 = target.position-p.position
 		var combat = p.get_node("Combat")
 		var reach := Strike.basic_reach(p,combat.definition)
@@ -217,7 +235,9 @@ func _decide(w,p,delta: float) -> InputFrame:
 					return f
 		var dx := absf(offset.x)
 		var toward := signf(offset.x) if dx>1 else forward
-		if ranged and not structure and f.attack:
+		if pushing and not structure and w._mirror(team,p.position.x)>w.WIDTH-1450 and not defending:
+			f.move_x = forward
+		elif ranged and not structure and f.attack:
 			# Faixa neutra evita trocas constantes de direção entre disparos.
 			var distance := offset.length()
 			if distance<stop-reach*0.12:

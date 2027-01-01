@@ -36,6 +36,7 @@ func run() -> void:
 	core.take_damage(99999)
 	await frames(5)
 	check(world.finished and world.winner==0,"vitória")
+	check(world.get_node("Display/Summary/MatchSummary").egyptian,"resultado identifica o Egito")
 	check(MatchTelemetry.capture(world).mode=="Solo • Egito","histórico separado")
 	root.get_node("SessionMenu")._select("Menu inicial")
 	await frames(10)

@@ -21,6 +21,9 @@ func run() -> void:
 	world.last_hits = 18
 	world.jungle_kills = 3
 	var rec := MatchTelemetry.capture(world)
+	check(rec.siege_s==-1.0,"sem cerco antes da abertura")
+	world.opened_at = 65.4
+	check(is_equal_approx(MatchTelemetry.capture(world).siege_s,60.0),"mede tempo após abertura")
 	check(rec.hero == "Lycan", "captura nome do heroi")
 	check(is_equal_approx(rec.elapsed_s, 125.4) and rec.deaths == 2, "captura tempo e mortes")
 	check(rec.towers_blue == 4 and rec.towers_red == 4, "captura contagem de torres")

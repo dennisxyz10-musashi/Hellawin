@@ -147,3 +147,9 @@ Usar somente recursos de origem confirmada na nova apresentação. Preservar spr
 - O Solo β reaproveita as colisões e as duas rotas de Neon Graveyard. O desenho das plataformas é derivado das formas físicas. Geometria própria e rotação online dependem de validação futura.
 - As regras vêm de data/maps/pharaoh_exe.tres. O ritual reutiliza o ciclo de bônus mágico existente com aviso de 5 s, intervalo de 85 s, duração de 18 s e bônus de 30%. A tempestade é visual. A visão restrita permanece nas passagens.
 - Arte provisória desenhada na Godot e texturas já licenciadas. Nenhum sprite de herói alterado. A nova imagem da prévia local do Gemini permanece separada.
+
+## 01/01/2027 · v0.0.27 · Cerco experimental do 3v3 com bots
+
+- Na rota aberta, a partir de 13 min o reforço prioriza o ataque ao chefe. A partir de 17 min os demais bots podem convergir ao sair da base. O responsável pela defesa responde à ameaça local. O atacante próximo da vitória pode manter o ataque mesmo com pouca vida. A esquiva do golpe do chefe continua valendo.
+- siege_start e siege_commit ficam no Inspetor de BotGraveyard em segundos. Sem alteração dos atributos de heróis, torres ou chefes, de recompensas ou da regra de vitória. O relógio muda decisões de IA, sem provocar dano automático.
+- No histórico, siege_s mede o intervalo desde a abertura pela equipe local. Usar -1 quando a rota nunca abriu. Registros antigos permanecem legíveis.

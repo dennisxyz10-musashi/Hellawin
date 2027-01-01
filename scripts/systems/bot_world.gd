@@ -8,7 +8,16 @@ const Brain = preload("res://scripts/input/lane_bot.gd")
 @export_range(0,1,0.05) var aim_prediction := 0.75
 @export_range(0,0.5,0.01) var danger_reaction := 0.16
 @export_range(0.2,1,0.05) var skill_interval := 0.55
+@export_range(0,1500,15,"suffix:s") var siege_start := 780.0
+@export_range(0,1500,15,"suffix:s") var siege_commit := 1020.0
 var brains := {}
+
+func siege_route(team: int) -> int:
+	for slot in brains:
+		var bot = brains[slot]
+		if bot.team==team and bot.pushing and not bot.fallback and living(fighters[slot]) and towers(1-team,bot.lane)==0:
+			return bot.lane
+	return -1
 
 func _enter_tree() -> void:
 	var picks: Array = get_node("/root/Music").get_meta("bot_picks",[0,1,2,3,4,5])

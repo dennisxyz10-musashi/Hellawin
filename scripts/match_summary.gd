@@ -1,6 +1,7 @@
 extends Control
 
 const UI = preload("res://scripts/interface_style.gd")
+var egyptian := false
 var title := ""
 var hero_name := ""
 var duration := ""
@@ -13,6 +14,7 @@ var art := preload("res://assets/art/neon_graveyard.png")
 func setup(w,skills,clock: Callable) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2(860,310)
+	egyptian = w.egyptian
 	var team: int = w.progress.local_team
 	var won: bool = w.winner==team
 	tint = UI.GOLD if won else Color("ff8399")
@@ -21,7 +23,7 @@ func setup(w,skills,clock: Callable) -> void:
 	portrait = UI.PORTRAITS[skills.hero.kit]
 	duration = clock.call(w.elapsed)
 	stats = [
-		["Torres destruídas","%d / 4"%(4-w.towers(1-team))],
+		["Obeliscos destruídos" if egyptian else "Torres destruídas","%d / 4"%(4-w.towers(1-team))],
 		["Sua rota aberta",clock.call(w.opened_at) if w.opened_at>=0 else "—"],
 		["Tropas",str(w.last_hits)],["Neutros",str(w.jungle_kills)],["Mortes",str(w.deaths)]
 	]
@@ -32,10 +34,18 @@ func _text(x: int,y: int,width: int,caption: String,px: int,color: Color,align :
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),caption,align,width,px,color)
 
 func _draw() -> void:
-	draw_texture_rect_region(art,Rect2(12,12,836,117),Rect2(0,0,art.get_width(),art.get_height()*0.245),Color("746282"))
+	if egyptian:
+		draw_rect(Rect2(12,12,836,117),Color("422344"))
+		for i in 8:
+			var peak := Vector2(110+i*92,20+absf(3.5-i)*14)
+			for side in [-1,1]:
+				draw_colored_polygon(PackedVector2Array([peak,Vector2(peak.x,129),Vector2(peak.x+side*76,129)]),Color("a26547") if side==-1 else Color("6b414d"))
+		draw_texture_rect(preload("res://assets/shared/vfx/textures/magic_01.png"),Rect2(374,14,112,112),false,Color("ffda8066"))
+	else:
+		draw_texture_rect_region(art,Rect2(12,12,836,117),Rect2(0,0,art.get_width(),art.get_height()*0.245),Color("746282"))
 	draw_rect(Rect2(12,12,836,117),Color("0e0a225a"))
 	draw_line(Vector2(12,129),Vector2(848,129),tint,2)
-	_text(0,43,860,"N E O N    G R A V E Y A R D",13,UI.PALE)
+	_text(0,43,860,"P H A R A O H . E X E" if egyptian else "N E O N    G R A V E Y A R D",13,UI.PALE)
 	_text(0,98,860,title,44,tint)
 	_text(685,66,145,"DURAÇÃO",12,UI.PALE)
 	_text(685,96,145,duration,24,Color.WHITE)

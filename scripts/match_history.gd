@@ -76,4 +76,10 @@ func _draw() -> void:
 		draw_string(font,Vector2(76,y+24),"VITÓRIA" if tint==UI.CYAN else "DERROTA",0,-1,15,tint)
 		draw_string(font,Vector2(76,y+45),str(row.get("mode","")),0,-1,13,UI.PALE)
 		draw_string(font,Vector2(196,y+24),Logbook.format_summary(row),0,696,15,UI.PALE)
-		draw_string(font,Vector2(196,y+45),str(row.get("date",""))+"     •     Equipe "+("azul" if int(row.get("team",0))==0 else "vermelha"),0,-1,13,Color("beaeda"))
+		var details := str(row.get("date",""))+"     •     Equipe "+("azul" if int(row.get("team",0))==0 else "vermelha")
+		var siege: Variant = row.get("siege_s",-1)
+		if (siege is float or siege is int) and siege>=0:
+			details += "     •     Após abrir rota   %02d:%02d"%[floori(siege/60.0),int(siege)%60]
+		if row.has("version"):
+			details += "     •     v"+str(row.version)
+		draw_string(font,Vector2(196,y+45),details,0,690,13,Color("beaeda"))

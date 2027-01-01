@@ -1,5 +1,12 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.27 experimental
+
+- Os bots se reagrupam para atacar o chefe pela rota aberta. A defesa da própria base tem prioridade para o bot que faz a cobertura. Um aviso mostra ao jogador a rota dos aliados em cerco.
+- As novas entradas no histórico mostram a versão do jogo e o tempo entre abrir a rota inimiga e encerrar a partida. Registros antigos continuam disponíveis.
+- A tela de resultado de Pharaoh.exe usa o nome do mapa, os obeliscos e as pirâmides.
+- O ensaio de duração aceita seed=N e mede presença, recuos e mortes na área do chefe.
+
 ## 01/01/2027 — v0.0.26 experimental
 
 - Cadeado no minimapa enquanto a base está selada. Um anel dourado destaca a base vulnerável. A ultimate exibe o cadeado antes do nível 12.

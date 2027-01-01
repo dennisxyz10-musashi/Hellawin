@@ -96,14 +96,42 @@ func run() -> void:
 			if u.kind==w.Kind.TOWER and u.team==0 and u.lane==0 and u.outer==outer:
 				u.take_damage(99999,true,0,p)
 	await physics_frame
+	var wing = w.brains[3]
+	var partner = w.fighters[3]
+	w._home(3)
+	wing.lane = 1
+	w.elapsed = w.siege_start-1
+	wing._strategy(w,partner)
+	check(not wing.pushing and wing.lane==1,"preserva a divisão inicial das rotas")
+	w.elapsed = w.siege_commit+1
+	wing._strategy(w,partner)
+	check(wing.pushing and wing.lane==0,"reforço usa a rota aberta ao sair da base")
+	check(w.siege_route(1)==0 and w.siege_route(0)==-1,"anuncia só o cerco dos aliados")
+	partner.position = Vector2(755,696)
+	wing.target = w.spawn(w.Kind.ZOMBIE,0,0,Vector2(785,720))
+	wing.reaction = 1
+	var passage = wing.think(w,partner,0.01)
+	check(not passage.attack and passage.move_x==0,"não persegue tropa na passagem de cerco")
+	wing.reset()
+	check(not wing.pushing,"morte limpa a ordem de cerco")
+	w._home(3)
 	p.position = Vector2(610,1156)
 	w.hero.position = Vector2(550,1156)
 	var chosen = b._pick(w,p)
 	check(chosen!=null and not w.is_fighter(chosen) and chosen.kind==w.Kind.CORE,"prioriza objetivo vulnerável")
+	b.target = chosen
+	b.pushing = true
+	s.hp = roundi(p.max_hp*0.16)
+	b._strategy(w,p)
+	check(not b.fallback and not b.recalling,"atacante comprometido mantém pressão no núcleo")
+	s.hp = s.maximum
 	var blue = w.brains[2]
 	w.fighters[2].position = w.SPAWN
 	blue.think(w,w.fighters[2],0.3)
-	check(blue.defending,"aliado protege o Guardião exposto")
+	check(blue.defending and not blue.pushing,"aliado protege o Guardião exposto")
+	var other = w.brains[4]
+	other._strategy(w,w.fighters[4])
+	check(not other.pushing and w.siege_route(0)==-1,"não manda atacar uma base selada")
 	p.position = Vector2(1500,696)
 	blue.think(w,w.fighters[2],0.3)
 	check(not blue.defending,"libera defesa quando acaba ameaça")

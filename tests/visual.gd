@@ -26,6 +26,14 @@ func run() -> void:
 			level.hero.position = Vector2(1672,1296)
 			level.blood_moon_timer = 0.01
 			await snap("ritual")
+			for outer in [true,false]:
+				for unit in level.units.duplicate():
+					if unit.kind==level.Kind.TOWER and unit.outer==outer and unit.lane==0 and unit.team==1:
+						unit.take_damage(99999)
+			for unit in level.units.duplicate():
+				if unit.kind==level.Kind.CORE and unit.team==1:
+					unit.take_damage(99999)
+			await snap("egypt_result")
 		if scene=="ui/bots_select":
 			level._select(12)
 			await snap("yeti_select")

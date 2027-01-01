@@ -1,4 +1,4 @@
-HELLAWIN 0.0.26
+HELLAWIN 0.0.27
 Godot Engine 4.8 - https://godotengine.org/license
 Kenney - Particle Pack (CC0 1.0) https://kenney.nl/assets/particle-pack
 Lucide - https://lucide.dev/license - stroke adapted to white

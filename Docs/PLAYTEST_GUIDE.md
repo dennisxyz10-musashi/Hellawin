@@ -110,7 +110,7 @@ Com a nova IA, só a última combinação manteve as duas partidas entre 15 e 25
 2. Entre na névoa da ponte. O time adversário pode consultar os equipamentos e talentos, mas a posição deve sumir se nenhum adversário estiver na mesma névoa.
 3. Use G para os talentos. Em rede a partida continua e a escolha exige estar na base. Use F para a loja e Esc para fechar o painel.
 4. Confira a mira, os contadores dos efeitos e o salto ao pressionar até 100 ms antes do pouso. Teste controle e teclado.
-5. Termine a partida, volte ao menu e abra Histórico. Compare duração, vitória e herói com o resumo. O histórico guarda até 50 resultados de Neon Graveyard localmente.
+5. Termine a partida, volte ao menu e abra Histórico. Compare duração, vitória e herói com o resumo. O histórico guarda até 50 resultados locais.
 
 ## 10. Testes de combate da v0.0.21
 
@@ -137,7 +137,7 @@ As duas partidas ficaram na faixa de 15 a 25 minutos. Estes resultados não esti
 4. No 3v3, acompanhe a bênção de Ankh em um aliado ferido, a posse de tropas e o recuo sob tiros de torre. Registre versão, composição e duração.
 5. No menu inicial abra Egito · Prévia e selecione as quatro áreas. Confira a volta pelo botão e por Esc.
 
-Amostra de referência antes da inclusão dos quatro heróis na v0.0.23 com seis bots, elenco [0,1,2,3,4,5], seed 312026. Primeira torre em 3min33s, rota aberta em 5min44s, vitória azul em 18min13s. O ensaio curto posterior com [0,9,10,11,12,4] verificou as rotas e o combate dos cinco bots durante 60 s. Não há medição completa de duração com o novo elenco.
+Amostra de referência antes da inclusão dos quatro heróis na v0.0.23 com seis bots, elenco [0,1,2,3,4,5], seed 312026. Primeira torre em 3min33s, rota aberta em 5min44s, vitória azul em 18min13s. O ensaio curto posterior com [0,9,10,11,12,4] verificou as rotas e o combate dos cinco bots durante 60 s. Os ensaios posteriores estão na seção de comparação de cerco.
 
 ## Pharaoh.exe · Solo β
 
@@ -161,3 +161,27 @@ Rodar cada combinação uma vez na mesma revisão. O teste não muda os recursos
 CERCO informa os valores por base, azul primeiro. Divida as janelas com perda de vida pelas janelas de exposição para estimar frequência de pressão. Uma janela de um segundo pode conter mais de um golpe e inclui ataques de tropas. Não equivale a tempo de ataque contínuo. MEDICAO registra a primeira torre, a abertura de rota, a duração e o vencedor. Resultado -1 significa que nenhuma equipe venceu antes da interrupção.
 
 Observe também os cadeados no minimapa. A destruição da segunda torre da mesma rota troca o cadeado da base por um alvo com anel dourado. A visão de inimigos continua sujeita à névoa.
+
+## v0.0.27 · Protocolo de duração
+
+Rode os comandos na pasta que contém project.godot. O sexto bot assume o lugar do jogador só no teste e a partida termina pela destruição do núcleo. A simulação mantém a física a 60 Hz. O limite de 25 min é apenas do teste. O jogo não declara vitória por tempo.
+
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- myths swap
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- seed=1717
+    godot --headless --fixed-fps 10 --script res://tests/bot_duration.gd -- extra seed=832
+
+O código 0 indica vitória entre 15 e 25 minutos, 2 indica ausência de resultado válido e 3 indica vitória fora da meta. A linha INVASAO conta, a cada segundo após a abertura, quantos atacantes estão nos 1040 pixels finais do lado rival. Recuos são amostras de atacantes vivos em retirada. Mortes nessa região são estimadas pela posição observada e pelo aumento no contador. Não são contagens exatas de decisões da IA.
+
+Na partida com uma pessoa, abra Histórico após o resultado. Registre o tempo total, o intervalo após abrir a rota e a versão. O intervalo inclui mortes e deslocamentos. Não representa tempo de dano contínuo. Uma equipe derrotada pode não ter aberto a rota, situação em que o intervalo é omitido.
+
+### Resultados em 01/01/2027
+
+| Cenário | Semente | Primeira torre | Primeira abertura | Vitória | Vencedor | Dano na base derrotada / janelas expostas |
+| --- | ---: | ---: | ---: | ---: | --- | ---: |
+| myths | 312026 | 05:11 | 08:19 | 24:35 | Azul | 247 / 977 |
+| myths swap | 312026 | 05:23 | 07:26 | 23:55 | Vermelho | 292 / 990 |
+| padrão | 1717 | 03:33 | 05:44 | 17:09 | Azul | 156 / 686 |
+| extra | 832 | 04:04 | 09:28 | 17:39 | Vermelho | 157 / 493 |
+
+Média de 20min49,5s. Nas duas primeiras formações, frente à v0.0.25, a frequência de perda de vida da base derrotada passou de 19,4% a 25,3% e de 21,5% a 29,5%. Antes, ambas ficaram sem vencedor aos 25 min. Os registros de invasão do time vencedor foram respectivamente 614, 735, 445 e 328 jogador-segundos, dos quais 29, 48, 37 e 29 em recuo, com 65, 61, 32 e 30 mortes observadas na região. Lycan, Boitatá e Yeti venceram nos dois lados. Quatro ensaios com três elencos não garantem duração em todas as composições.

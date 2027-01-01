@@ -5,7 +5,12 @@ func _initialize() -> void:
 	run.call_deferred()
 
 func run() -> void:
-	seed(312026)
+	var trial_seed := 312026
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("seed=") and arg.trim_prefix("seed=").is_valid_int():
+			trial_seed = int(arg.trim_prefix("seed="))
+	seed(trial_seed)
+	print("SEMENTE ",trial_seed)
 	var extra := OS.get_cmdline_user_args().has("extra")
 	var picks := [4,6,7,8,1,2] if extra else [0,1,2,3,4,5]
 	if OS.get_cmdline_user_args().has("myths"):
@@ -35,6 +40,10 @@ func run() -> void:
 	w.brains[0] = w.Brain.new(0)
 	var first := -1
 	var breach := -1
+	var approaches := [0,0]
+	var retreats := [0,0]
+	var deaths := [0,0]
+	var last_dead := [0,0,0,0,0,0]
 	var siege := [0,0]
 	var exposed := [0,0]
 	var cores := [null,null]
@@ -47,6 +56,16 @@ func run() -> void:
 			await physics_frame
 			if w.finished:
 				break
+		for i in w.fighters.size():
+			var team: int = i%2
+			var hero = w.fighters[i]
+			if w.open_core(1-team) and w._mirror(team,hero.position.x)>w.WIDTH-1040:
+				if w.living(hero):
+					approaches[team] += 1
+					if w.brains[i].fallback:
+						retreats[team] += 1
+				deaths[team] += w.seats[i].deaths-last_dead[i]
+			last_dead[i] = w.seats[i].deaths
 		for side in 2:
 			var life: int = cores[side].hp if is_instance_valid(cores[side]) else 0
 			if w.open_core(side):
@@ -62,9 +81,19 @@ func run() -> void:
 			print("t=",roundi(w.elapsed)," torres=",w.tower_count," bases=",w.units.filter(func(u): return u.kind==w.Kind.CORE).map(func(u): return [u.team,u.hp])," mortes=",w.seats.map(func(s): return s.deaths))
 		if w.finished:
 			break
+	print("INVASAO equipes [azul, vermelha] jogador-segundos=",approaches," em recuo=",retreats," mortes observadas=",deaths)
 	print("CERCO bases [azul, vermelha] janelas de 1s expostas=",exposed," com dano=",siege," vida=",previous)
 	print("MEDICAO elenco=",picks," primeira=",first," abertura=",breach," segundos=",roundi(w.elapsed)," vencedor=",w.winner)
 	var valid: bool = w.finished and w.winner in [0,1] and breach>=first and first>0
+	var w_duration: float = w.elapsed
 	w.queue_free()
 	await process_frame
-	quit(0 if valid else 2)
+	if not valid:
+		print("SEM RESULTADO VÁLIDO até 25 minutos")
+		quit(2)
+	elif w_duration<900.0 or w_duration>1500.0:
+		print("FORA DA META de 15 a 25 minutos")
+		quit(3)
+	else:
+		print("OK vitória na faixa de 15 a 25 minutos")
+		quit(0)

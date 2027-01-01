@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.26** — Consulte MSG-067-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
+**Retomada da v0.0.27** — Consulte MSG-068-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -130,4 +130,6 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [x] M06-06 · Codex · MSG-066 · pharaoh_solo, world_unit e testes · Protótipo Solo em Pharaoh.exe, atalhos de menu, objetivo e testes.
 - [x] M04-13 · Codex · MSG-067 · Minimap, match_hud, bot_combat e testes de defesa e esquiva.
 - [x] M03-26 · Codex · MSG-067 · tests/bot_duration.gd · Comparar nova composição e lados invertidos, medir janelas de dano ao núcleo após abertura.
-- [ ] M03-27 · Repetir com a esquiva nova, outras sementes e elencos. Medir aproximação, retirada e morte dos atacantes antes de alterar atributos.
+- [x] M03-28 · Codex MSG-068 · match_summary, match_telemetry, match_history e testes. Identificar mapa e tempo de cerco.
+- [x] M03-27 · Codex MSG-068 · 4/4 entre 15 e 25 min · lane_bot, bot_world, bot_duration e bot_strategy. Repetir com a esquiva nova, outras sementes e elencos. Medir aproximação, retirada e morte dos atacantes antes de alterar atributos.
+- [ ] M03-29 · Avaliar outras composições e confrontos contra Lycan, Boitatá e Yeti. Comparar com histórico de partidas humanas em M03-01.

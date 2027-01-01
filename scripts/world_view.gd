@@ -60,6 +60,10 @@ func _process(delta: float) -> void:
 		$Hint.text = "Rota aberta! Derrote o Coveiro na base vermelha. Proteção das torres restantes: +%d%%" % roundi((world.core_factor(1)-1)*100)
 		if team==1:
 			$Hint.text = "Rota aberta! Derrote o Guardião na base azul."
+		elif world.has_method("siege_route"):
+			var route: int = world.siege_route(team)
+			if route>=0:
+				$Hint.text = "Aliados em cerco   •   Rota %s   •   Ataque o Coveiro pela passagem central"%("superior" if route==0 else "inferior")
 	if absf(world.hero.position.x - world.WIDTH/2) < 380 and absf(world.hero.position.y-1296)<105:
 		$Hint.text = "Caverna   •   %d XP e %d Gold por criatura   •   Retorno em %d s" % [
 			progress.rules.neutral_xp,progress.rules.neutral_gold,world.rules.neutral_return]

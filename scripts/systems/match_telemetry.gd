@@ -30,6 +30,8 @@ static func capture(world) -> Dictionary:
 		hero_name = world.hero.get_node("Combat").definition.hero_name
 	return {
 		"elapsed_s": snappedf(world.elapsed, 0.1),
+		"version": ProjectSettings.get_setting("application/config/version"),
+		"siege_s": snappedf(world.elapsed-world.opened_at,0.1) if world.opened_at>=0 and world.opened_at<=world.elapsed else -1.0,
 		"winner": world.winner,
 		"team": world.progress.local_team,
 		"mode": "Sala privada" if world.online_match else (BOT_MODE if world.has_method("trade") else ("Solo • Egito" if world.egyptian else "Solo")),
