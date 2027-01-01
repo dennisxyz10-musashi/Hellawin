@@ -69,12 +69,12 @@ func _process(delta: float) -> void:
 	for x in world.PASSAGES:
 		if absf(world.hero.position.x - x) < 76:
 			$Hint.text = "Passagem   •   Segure W / ↑ para subir     •     S / ↓ para descer"
-	if timer > 0:
-		$Hint.text = message
 	if world.at_base():
-		$Hint.text = "Base protegida    •    F / View   Loja    •    Siga até as torres para mudar de rota"
-	elif world.recall > 0:
+		$Hint.text = "Base protegida    •    F / View   Loja    •    Tab   Builds    •    G   Talentos"
+	if world.recall > 0:
 		$Hint.text = "Retornando à base em %.1f s    •    Mantenha F / View pressionado" % (world.rules.recall_seconds-world.recall)
+	elif timer > 0:
+		$Hint.text = message
 	$Result.text = ""
 	if world.respawn > 0:
 		$Result.text = "Retorno à base em %d" % ceili(world.respawn)

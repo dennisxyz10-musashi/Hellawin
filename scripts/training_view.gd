@@ -44,6 +44,14 @@ func _process(delta: float) -> void:
 			state = "nível 12"
 		elif skills.hp <= skills.health_cost(skill):
 			state = "vida insuficiente"
+		elif skills.silence>0:
+			state = "silêncio"
+		elif skills.pending_slot==i:
+			state = "na fila"
+		elif wait>0 and wait<=skills.input_grace:
+			state = "antecipe"
+		elif wait<=0 and skills.health_cost(skill)>0:
+			state = "−%d HP"%skills.health_cost(skill)
 		labels.append("%s  %s · %s" % [["Q/LB", "E/RB", "Espaço/Y"][i], skill.title, state])
 	var passive := hero.passive
 	if hero.kit in [HeroDefinition.Kit.FRANK, HeroDefinition.Kit.SACI, HeroDefinition.Kit.JACK]:

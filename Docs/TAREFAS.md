@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.21** — Consulte MSG-061-Codex. Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
+**Retomada da v0.0.22** — Consulte MSG-063-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Segundo mapa adiado pelo criador.
 
 ## Como atualizar
 
@@ -106,3 +106,11 @@
 - [x] M04-10 · Codex · MSG-060 · Mira, custo e indicadores em basic_attack, strike, skills, training_view, damage_number e match_hud.
 - [x] M03-12 · Codex · MSG-060 · Tab para builds em tempo real, talentos em G, rede e validação da névoa.
 - [x] M02-12 · Codex · Decisões dos nove kits, mira, esquiva da base, salto a 43,75%, tolerância de recarga e arremesso do Frank. MSG-061.
+- [x] M03-13 · Codex · MSG-062 · Duração média e proporção na meta no Histórico do 3v3 com bots.
+
+- [x] M02-13 · Codex · MSG-063 · Defesa na retirada, fila de habilidades, marcadores, efeitos e ensaio Solo.
+
+## Trabalho paralelo
+
+A [fila G01–G03](gemini/FILA.md) é a extensão desta lista e do diário para revisões do Gemini. Durante trabalho simultâneo, Gemini registra reservas e evidências nessa fila. Codex integra os resultados nos documentos centrais depois da entrega.
+- [x] G01–G03 · Gemini · MSG-063 · Revisões entregues. Conferir [itens](gemini/EXCLUSIVOS.md), [rede](gemini/REDE.md) e [licenças](gemini/PENDENCIAS_LICENCAS.md). Validações presenciais e comerciais permanecem abertas.

@@ -54,6 +54,11 @@ func run() -> void:
 	combat._select(5)
 	s.hp = roundi(s.maximum*0.5)
 	check(Tactics.choose(w,p,enemy,true)==1,"Ankh prioriza proteção")
+	enemy.position.x = 1660
+	check(Tactics.retreat_skill(p,enemy)==1,"Ankh protege a retirada sob ameaça")
+	s.shield = 20
+	check(Tactics.retreat_skill(p,enemy)==-1,"Ankh preserva o escudo ativo")
+	enemy.position.x = 1520
 	s.hp = s.maximum
 	combat._select(6)
 	check(Tactics.choose(w,p,enemy,true)==0,"Banshee reserva o empurrão")
@@ -61,6 +66,19 @@ func run() -> void:
 	check(Tactics.choose(w,p,enemy,true)==0,"ultimate curta fora do alcance")
 	enemy.position.x = 1640
 	check(Tactics.choose(w,p,enemy,true)==2,"Banshee usa ultimate perto do alvo")
+	check(Tactics.retreat_skill(p,enemy)==-1,"preserva o empurrão além do alcance")
+	enemy.position.x = 1660
+	s.hp = roundi(s.maximum*0.15)
+	b.fallback = true
+	b.reaction = 1
+	b.cast_delay = 0
+	response = b.think(w,p,0.01)
+	check(response.has_skill(1) and not response.attack and response.move_x>0,"Banshee afasta o perseguidor sem parar a retirada")
+	response.apply_combat(combat)
+	check(enemy.pull_time>0 and enemy.goal.x<enemy.position.x,"empurrão afasta o perseguidor")
+	check(Tactics.retreat_skill(p,enemy)==-1,"respeita a recarga da defesa")
+	s.hp = s.maximum
+	b.reset()
 	combat._select(7)
 	enemy.position.x = 1520
 	check(Tactics.choose(w,p,enemy,true)==2,"Cerberus combina as cabeças")
@@ -70,6 +88,11 @@ func run() -> void:
 	check(Tactics.choose(w,p,enemy,true)==0,"Saci não desperdiça furacão longe do alvo")
 	combat._select(0)
 	check(Tactics.choose(w,p,enemy,true)==-1,"Lycan preserva investida fora do alcance")
+	enemy.position.x = 1680
+	check(Tactics.retreat_skill(p,enemy)==1,"Lycan enfraquece perseguidor próximo")
+	s.silence = 1
+	check(Tactics.retreat_skill(p,enemy)==-1,"retirada respeita silêncio")
+	s.silence = 0
 	var boss = w.units.filter(func(u): return u.kind==w.Kind.CORE and u.team==0)[0]
 	boss.marked = p.position-Vector2(40,0)
 	boss.warning = w.rules.warning_time

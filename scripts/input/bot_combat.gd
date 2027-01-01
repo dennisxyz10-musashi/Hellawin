@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Kit = HeroDefinition.Kit
+const Strike = preload("res://scripts/systems/strike.gd")
 
 # Limita a antecipação a alvos já visíveis. Não prevê mudanças de direção.
 static func aim(offset: Vector2, velocity: Vector2, speed: float, prediction: float) -> Vector2:
@@ -8,6 +9,21 @@ static func aim(offset: Vector2, velocity: Vector2, speed: float, prediction: fl
 		return offset.normalized()
 	var lead := velocity*minf(0.28,offset.length()/speed)*prediction
 	return (offset+lead.limit_length(65)).normalized()
+
+static func retreat_skill(p,enemy) -> int:
+	var s = p.get_node("Combat/Skills")
+	var spell: AbilityDefinition = s.hero.skill_b
+	if s.silence>0 or s.cooldowns.get(spell,0)>0 or s.hp<=s.health_cost(spell):
+		return -1
+	var distance: float = p.position.distance_to(enemy.position)
+	match s.hero.kit:
+		Kit.ANKH:
+			if s.shield<=0 and distance<=Strike.basic_reach(enemy,enemy.get_node("Combat").definition):
+				return 1
+		Kit.BANSHEE,Kit.LYCAN:
+			if distance<=spell.reach:
+				return 1
+	return -1
 
 static func choose(w,p,enemy,hero_target: bool) -> int:
 	var s = p.get_node("Combat/Skills")

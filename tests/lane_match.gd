@@ -15,6 +15,7 @@ func run() -> void:
 	world.rules.core_hp = roundi(world.rules.core_hp*factor)
 	print("HP x",factor)
 	root.add_child(world)
+	world.get_node("Display").process_mode = Node.PROCESS_MODE_DISABLED
 	current_scene = world
 	var hero = world.hero
 	var combat = hero.get_node("Combat")
@@ -53,10 +54,16 @@ func run() -> void:
 				target = unit
 		var jump: bool = hero.position.x>=720 and hero.position.x<825 and hero.position.y>900
 		var down: bool = world.open_core(1) and hero.position.x>=2540 and hero.position.x<2650 and hero.position.y<800
-		var walk := 0.0 if jump or down or best<255 else 1.0
+		var reach := preload("res://scripts/systems/strike.gd").basic_reach(hero,combat.definition)
+		var walk := 0.0 if jump or down or best<reach*0.88 else 1.0
+		if target and target.kind==world.Kind.TOWER and not world.can_attack(target,hero):
+			walk = 1.0
+		if world.open_core(1) and hero.position.y<800 and not down:
+			walk = signf(world.PASSAGES[-1]-hero.position.x)
 		if hero.position.x>=720 and hero.position.x<825 and hero.position.y>700:
 			walk = 0
-		hero.step_movement(1.0/60,walk,jump,down,false)
+		# Segure até o fim da subida, inclusive depois de sair da faixa de início.
+		hero.step_movement(1.0/60,walk,jump,down,jump or hero.lift_top!=INF)
 		if target and best<600:
 			var aim: Vector2 = hero.position.direction_to(target.position)
 			combat.command(aim,true,false)

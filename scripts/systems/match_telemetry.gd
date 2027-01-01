@@ -2,6 +2,27 @@ class_name MatchTelemetry
 extends RefCounted
 
 const HISTORY_PATH := "user://match_history.json"
+const BOT_MODE := "3v3 • Bots"
+
+static func duration_summary(records: Array) -> String:
+	var count := 0
+	var in_range := 0
+	var total := 0.0
+	for row in records:
+		if row.get("mode") != BOT_MODE or row.get("finished") != true:
+			continue
+		var seconds: Variant = row.get("elapsed_s")
+		if not (seconds is int or seconds is float) or not is_finite(seconds) or seconds <= 0:
+			continue
+		count += 1
+		total += seconds
+		if seconds >= 900 and seconds <= 1500:
+			in_range += 1
+	if count == 0:
+		return "Conclua um 3v3 com bots para ver a duração média."
+	var average := roundi(total / count)
+	return "3v3 com bots    •    Média %02d:%02d    •    Entre 15 e 25 min   %d/%d" % [
+		floori(average / 60.0), average % 60, in_range, count]
 
 static func capture(world) -> Dictionary:
 	var hero_name := ""
@@ -11,7 +32,7 @@ static func capture(world) -> Dictionary:
 		"elapsed_s": snappedf(world.elapsed, 0.1),
 		"winner": world.winner,
 		"team": world.progress.local_team,
-		"mode": "Sala privada" if world.online_match else ("3v3 • Bots" if world.has_method("trade") else "Solo"),
+		"mode": "Sala privada" if world.online_match else (BOT_MODE if world.has_method("trade") else "Solo"),
 		"kit": world.hero.get_node("Combat").definition.kit,
 		"date": Time.get_date_string_from_system(),
 		"finished": world.finished,

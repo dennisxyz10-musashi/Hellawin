@@ -29,3 +29,11 @@ Documento de controle para a etapa **M10** (validação comercial antes da publi
 - [ ] Conferir licença da fonte tipográfica final (atualmente usando fonte padrão da Godot).
 - [ ] Validar registro/disponibilidade da marca **HELLAWIN**.
 - [ ] Estimar custos operacionais (servidores, taxa de publicação Steam, suporte) antes de abrir vendas.
+
+## Complemento de inventário da v0.0.22
+
+Os 20 recursos levantados em [G03](gemini/PENDENCIAS_LICENCAS.md) seguem com comprovação comercial pendente. O inventário registra os arquivos e não concede licença.
+
+- Efeitos em assets/art/ — vesper_attack.png, vesper_e.png, vesper_q.png, vesper_ult.png, lycan_attack.png, lycan_q.png, lycan_ult.png, saci_vfx.png, frank_vfx.png e shop_aura.png.
+- Retratos em assets/art/portraits/ — ankh.png, banshee.png, cerberus.png, frank.png, jack.png, lycan.png, phantom.png, saci.png e vesper.png. Conferir a autorização dos originais e das variantes.
+- Ícone na raiz — icon.svg.

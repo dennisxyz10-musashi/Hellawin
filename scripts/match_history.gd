@@ -58,7 +58,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_set_transform(size*0.5-Vector2(451,252))
 	draw_string(font,Vector2(0,30),"Histórico de partidas",0,-1,30,UI.GOLD)
-	draw_string(font,Vector2(0,61),"NEON GRAVEYARD    /    Últimas 50 partidas neste computador",0,-1,14,UI.CYAN)
+	draw_string(font,Vector2(0,61),"Últimas 50 partidas locais    /    "+Logbook.duration_summary(records),0,902,14,UI.CYAN)
 	if records.is_empty():
 		draw_string(font,Vector2(0,254),"Conclua uma partida em Neon Graveyard para ver seu primeiro resultado.",1,902,18,UI.PALE)
 	for i in 6:

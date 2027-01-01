@@ -91,7 +91,11 @@ func _skill(i: int,x: float,y: float) -> void:
 	var stunned: bool = w.hero.get("stun")!=null and w.hero.stun>0
 	var ready_now: bool = not stunned and wait<=0 and not locked and s.hp>s.health_cost(spell) and s.silence<=0 and not invalid_floor
 	var ink := tint if ready_now else Color("afa5c3")
-	var fill := 1.0-wait/maxf(0.001,cooldown_totals[i])
+	var fill := clampf(1.0-wait/maxf(0.001,cooldown_totals[i]),0,1)
+	var queued: bool = s.pending_slot==i
+	var window: bool = wait>0 and wait<=s.input_grace and not locked and not stunned and s.silence<=0 and s.hp>s.health_cost(spell)
+	if queued or window:
+		ink = UI.GOLD
 	var glow: float = 0.0 if music.reduced_motion else ready_glow[i]
 	draw_rect(Rect2(x,y,148,55),Color("19162c"))
 	if not locked:
@@ -100,7 +104,7 @@ func _skill(i: int,x: float,y: float) -> void:
 			draw_line(Vector2(x,y),Vector2(x+148,y),tint,2)
 		elif wait>0:
 			draw_line(Vector2(x+148*fill,y+1),Vector2(x+148*fill,y+51),Color(tint,0.35),1)
-	draw_rect(Rect2(x,y,148,55),Color(ink,0.48),false,1)
+	draw_rect(Rect2(x,y,148,55),Color(ink,1.0 if queued or window else 0.48),false,2 if queued else 1)
 	if not locked:
 		_bar(x,y+52,148,3,fill,tint)
 	var key: String = ["Q · LB","E · RB","ESPAÇO · Y"][i]
@@ -119,11 +123,25 @@ func _skill(i: int,x: float,y: float) -> void:
 			var active: float = s.ultimate if i==2 else (s.buff if i==1 else 0.0)
 			if active>0:
 				state = "%.1f s"%active
-	if s.pending_slot==i:
+	if window:
+		state = "Antecipe"
+	if queued:
 		state = "Na fila"
 		ink = UI.GOLD
+	if w.respawn>0:
+		state = "Aguarde"
+	elif ready_now and s.health_cost(spell)>0:
+		state = "−%d HP"%s.health_cost(spell)
+		ink = Color("ffb3bf")
 	_text(x+85,y+18,state,ink,12,55,HORIZONTAL_ALIGNMENT_RIGHT)
-	_text(x+9,y+40,spell.title,UI.PALE if ready_now else ink,15,131)
+	var center := Vector2(x+132,y+35)
+	draw_arc(center,9,0,TAU,32,Color(tint,0.2),3,true)
+	var progress_ratio := clampf((level-1)/11.0,0,1) if locked else fill
+	if progress_ratio>0:
+		draw_arc(center,9,-PI/2,TAU*progress_ratio-PI/2,32,tint,2,true)
+	if ready_now:
+		draw_colored_polygon(PackedVector2Array([center+Vector2.UP*6,center+Vector2.RIGHT*4,center+Vector2.DOWN*6,center+Vector2.LEFT*4]),tint)
+	_text(x+9,y+40,spell.title,UI.PALE if ready_now else ink,15,109)
 
 func _draw() -> void:
 	if level==0 or not s.hero:
@@ -168,6 +186,13 @@ func _draw() -> void:
 	var passive: String = s.hero.passive
 	if s.hero.kit==HeroDefinition.Kit.CERBERUS:
 		passive += " · "+s.extra.ELEMENTS[s.extra.head]
+	elif s.hero.kit==HeroDefinition.Kit.BANSHEE:
+		passive += " · %d/%d"%[s.extra.resonance,s.hero.resonance_hits]
+	elif s.hero.kit in [HeroDefinition.Kit.FRANK,HeroDefinition.Kit.SACI,HeroDefinition.Kit.JACK]:
+		passive += " · %d%%"%floori(s.charge*100)
+		_bar(74,base+62,152,2,s.charge,UI.GOLD)
+		if s.charge>1:
+			draw_rect(Rect2(74,base+62,152*(s.charge-1),2),UI.CYAN)
 	_text(74,base+58,passive,Color("d4cce6"),12,152)
 	_text(229,base+58,"T  Trocar" if not w.has_method("trade") else "Talentos %d/4"%progress.talents.size(),UI.GOLD,12,72,HORIZONTAL_ALIGNMENT_RIGHT)
 	for i in 3:
@@ -192,7 +217,7 @@ func _draw() -> void:
 			_text(rect.position.x,base+49,"+",Color("79708b"),17,33,HORIZONTAL_ALIGNMENT_CENTER)
 	var combat = s.get_parent()
 	var left: float = combat.remaining
-	_text(x+233,base+45,"Ataque  "+("%.1f s"%left if left>0 else "pronto"),UI.PALE,13,116)
+	_text(x+233,base+45,"Ataque  "+("%.1f s"%(ceilf(left*10)/10) if left>0 else "pronto"),UI.PALE,13,116)
 	_bar(x+233,base+52,108,4,1.0-left/maxf(0.001,attack_duration),tint)
 	if w.finished or w.overview:
 		return

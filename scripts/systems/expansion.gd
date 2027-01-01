@@ -185,7 +185,13 @@ func paint(s) -> void:
 	var spec: AbilityDefinition = s.slots[effect_slot]
 	var t := 1.0-flash/0.32
 	if effect_slot==1 and s.hero.kit==Kit.BANSHEE:
-		s.draw_arc(Vector2.ZERO,spec.reach*t,0,TAU,48,Color(0.6,1,1,1-t),5)
+		var reduced: bool = s.get_node("/root/Music").reduced_motion
+		var radius := spec.reach*(1.0 if reduced else 1.0-pow(1.0-t,3.0))
+		s.draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(0.45,0.3,1,0.45*(1-t)),8,true)
+		s.draw_arc(Vector2.ZERO,radius,0,TAU,64,Color(0.6,1,1,1-t),2,true)
+		for i in 8:
+			var angle := i*TAU/8
+			s.draw_arc(Vector2.ZERO,radius*0.8,angle,angle+0.5,8,Color(0.8,1,1,1-t),2,true)
 	elif effect_slot!=1:
 		var half := deg_to_rad(spec.cone_degrees*0.5)
 		for i in 3:

@@ -51,6 +51,10 @@ func run() -> void:
 			level.get_node("Hero/Combat/Skills").cast(1,Vector2.RIGHT)
 			level.get_node("Hero/Combat").command(Vector2.RIGHT,true,false)
 			await snap("battle")
+			var local_skills = level.hero.get_node("Combat/Skills")
+			local_skills.shield = 90
+			local_skills.shield_time = 2
+			await snap("shield")
 			level.progress.xp[0] = level.progress.rules.xp_step*2
 			level.get_node("TalentMenu").open_menu()
 			await snap("talents")

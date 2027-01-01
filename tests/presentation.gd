@@ -40,6 +40,16 @@ func run() -> void:
 	for i in 4:
 		await process_frame
 	var hud = current_scene.find_child("CombatHUD",true,false)
+	var plate = current_scene.hero.get_node("Nameplate")
+	check(plate.local_player and not current_scene.fighters[1].get_node("Nameplate").local_player,"marcador exclusivo do jogador local")
+	var skills = current_scene.hero.get_node("Combat/Skills")
+	skills.shield = 40
+	skills.shield_time = 1
+	await process_frame
+	check(is_equal_approx(plate.protection,40.0/skills.maximum),"escudo proporcional à vida máxima")
+	skills.shield = 0
+	await process_frame
+	check(plate.protection==0,"indicador desaparece ao perder o escudo")
 	check(hud != null and hud.level==1,"HUD no início")
 	var progress = current_scene.get_node("Progression")
 	progress.xp[progress.local_team] = progress.rules.xp_step

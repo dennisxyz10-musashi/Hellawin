@@ -155,6 +155,20 @@ func _decide(w,p,delta: float) -> InputFrame:
 	if fallback:
 		if not recalling and not w.at_base(p):
 			f.move_x = -forward
+			# Proteja a retirada mesmo quando uma tropa for o alvo principal.
+			if cast_delay<=0:
+				cast_delay = 0.10
+				for enemy in w.fighters:
+					if not _valid(w,p,enemy):
+						continue
+					var defensive := Tactics.retreat_skill(p,enemy)
+					if defensive>=0:
+						f.aim = p.position.direction_to(enemy.position)
+						if f.aim.is_zero_approx():
+							f.aim = Vector2(forward,0)
+						f.set_skill(defensive,true)
+						cast_delay = w.skill_interval
+						break
 		return f
 	if defending and not w.at_base(p):
 		var home_x: float = w._mirror(team,p.position.x)

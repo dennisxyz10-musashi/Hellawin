@@ -38,5 +38,14 @@ func run() -> void:
 	check(loaded.size()==50 and loaded.front().elapsed_s==1 and loaded.back().elapsed_s==50,"mantém os 50 resultados mais recentes")
 	check(loaded.back().mode=="Solo" and loaded.back().team==0 and loaded.back().kit==0,"modo, equipe e retrato")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_path))
+	var sample := []
+	for seconds in [900, 1500.0, 899.9, 1500.1, 0, -1, INF, null, "900"]:
+		sample.append({"finished":true,"mode":MatchTelemetry.BOT_MODE,"elapsed_s":seconds})
+	sample.append({"finished":false,"mode":MatchTelemetry.BOT_MODE,"elapsed_s":600})
+	sample.append({"finished":true,"mode":"Sala privada","elapsed_s":1000})
+	sample.append({"finished":true,"mode":"Solo","elapsed_s":1200})
+	var summary := MatchTelemetry.duration_summary(sample)
+	check(summary.contains("20:00") and summary.ends_with("2/4"),"média do 3v3 e limites inclusivos sem misturar modos")
+	check(MatchTelemetry.duration_summary([{},rec]).contains("Conclua"),"sem amostra válida não exibe média")
 
 	quit(1 if failed else 0)

@@ -1,5 +1,14 @@
 # HELLAWIN | Histórico de alterações
 
+## 01/01/2027 — v0.0.22 experimental
+
+- Ao recuar, Banshee empurra o perseguidor, Lycan reduz seu dano e Ankh pode usar o escudo. Os bots verificam alcance, silêncio, vida e recarga.
+- Um comando rejeitado preserva a habilidade antecipada. A interface indica a janela de antecipação, a fila, o custo em vida e a carga das passivas.
+- Nome e marcador dourados identificam o jogador no mapa. As barras mostram a proteção adicional. Escudos e o pulso da Banshee ganharam novos efeitos.
+- Gancho Eletromagnético descreve os 90 px adicionais do agarrão de Frank. Preço e efeito preservados.
+
+- O Histórico mostra a duração média do 3v3 com bots e quantas partidas concluídas ficaram entre 15 e 25 minutos nos últimos 50 registros deste computador. Os dados anteriores continuam disponíveis e podem incluir versões diferentes.
+
 ## 31/12/2026 — v0.0.21 experimental
 
 - Neon Graveyard recupera 25% da altura perdida no ajuste anterior. O salto curto passa de 25% para 43,75% do original. Segurar continua acionando a subida entre rotas.

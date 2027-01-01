@@ -339,7 +339,6 @@ func health_cost(skill: AbilityDefinition) -> int:
 # Apenas o último toque perto do fim da recarga fica pendente.
 # O próprio cast revalida custo, alvo e restrições quando a habilidade fica pronta.
 func request_cast(slot: int, aim: Vector2) -> void:
-	pending_slot = -1
 	if slot<0 or slot>=slots.size() or aim.is_zero_approx():
 		return
 	var left: float = cooldowns.get(slots[slot],0.0)
@@ -347,7 +346,9 @@ func request_cast(slot: int, aim: Vector2) -> void:
 		pending_slot = slot
 		pending_aim = aim
 		return
-	cast(slot,aim)
+	# Uma tentativa rejeitada não deve apagar outro comando já antecipado.
+	if cast(slot,aim):
+		pending_slot = -1
 
 func _resolve_pending() -> void:
 	if pending_slot<0:
@@ -721,7 +722,14 @@ func _draw() -> void:
 		draw_circle(to_local(rift_center),hero.skill_a.area_radius,Color(hero.color,0.22))
 		draw_arc(to_local(rift_center),hero.skill_a.area_radius,0,TAU,42,hero.color,2)
 	if shield > 0:
-		draw_circle(Vector2.ZERO,30,Color(1,0.8,0.25,0.3))
+		var gold := Color("ffda81")
+		draw_circle(Vector2.ZERO,30,Color(gold,0.11))
+		draw_arc(Vector2.ZERO,29,0,TAU,48,Color(gold,0.26),5,true)
+		for i in 6:
+			var angle := i*TAU/6
+			draw_arc(Vector2.ZERO,30,angle+0.06,angle+TAU/6-0.06,10,gold,1.6,true)
+			draw_circle(Vector2.RIGHT.rotated(angle)*30,1.5,Color.WHITE)
+		draw_arc(Vector2.ZERO,25,-2.65,-1.85,12,Color.WHITE,2,true)
 	if buff > 0 or rushing > 0:
 		draw_arc(Vector2.ZERO, 32, 0, TAU, 40, hero.color, 2)
 	if buff > 0 and hero.kit == Kit.SACI:

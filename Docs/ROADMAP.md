@@ -12,6 +12,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 - [ ] E5 · Interface e jogo local, falta partida com dois jogadores
 - [ ] E6 · Validação visual e Windows, falta teste com controle físico
 - [ ] M02 · Nove heróis, itens e testes 3v3
+  - [x] M02-13 · Defesa dos bots na retirada, fila de habilidades e leitura de escudos, passivas e recargas.
   - [x] M02-07 · Banshee, Cerberus e Jack jogáveis na v0.0.11.
   - [x] M02-12 · Escolha de habilidades por situação, antecipação de mira e reação à marca da base. Comandos antecipados e altura de salto revisada.
   - [x] M02-11 · Escolha de alvos, defesa da base, recuo, compras e talentos dos bots.
@@ -19,6 +20,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
   - [x] M02-09 · Seleção dos seis participantes e revisão dos testes na v0.0.12.
 - [ ] M03 · Objetivos e acabamento de Neon Graveyard
   - [x] M03-12 · Equipamentos e talentos ao vivo em Tab nas duas equipes de Neon Graveyard.
+  - [x] M03-13 · Duração média e contagem na faixa de 15 a 25 minutos no Histórico do 3v3 com bots.
   - [x] M03-11 · Histórico das últimas 50 partidas locais e escolha de talentos validada pela sala.
   - [x] M03-10 · Seis simulações de duração com a nova IA, seção 9 do guia de testes.
   - [x] M03-09 · Combate dos bots por alcance e miniaturas no minimapa.

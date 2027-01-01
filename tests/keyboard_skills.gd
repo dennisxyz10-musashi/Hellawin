@@ -150,6 +150,12 @@ func run() -> void:
 	await frames(10)
 	check(skills.pending_slot==-1 and skills.cooldowns[e]==0,"silêncio cancela a fila")
 	skills.silence = 0
+	skills.cooldowns[skills.hero.skill_a] = 1.0
+	skills.cooldowns[e] = 0.09
+	skills.request_cast(1,Vector2.RIGHT)
+	await tap(KEY_Q)
+	await frames(6)
+	check(skills.cooldowns[e]>1 and skills.pending_slot==-1,"Q indisponível preserva o E antecipado")
 	skills.cooldowns[e] = 0.09
 	skills.request_cast(1,Vector2.RIGHT)
 	combat._select(0)
