@@ -276,7 +276,7 @@ func _restore(picks: Array,guest: int,match_id: int,blue: Array,red: Array,statu
 	if duel or guest != multiplayer.get_unique_id():
 		return
 	_begin(picks,guest,match_id)
-	duel.display(match_id,blue,red,status,shots)
+	duel._apply_display(match_id,blue,red,status,shots)
 
 func _recover_guest() -> void:
 	if duel.arena.over:

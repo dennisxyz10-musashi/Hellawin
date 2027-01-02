@@ -1,7 +1,7 @@
 extends "res://scripts/systems/training_target.gd"
 
 enum Kind { ZOMBIE, SKELETON, NEUTRAL, TOWER, CORE }
-const ART = preload("res://assets/art/graveyard_units.png")
+const Art = preload("res://scripts/unit_art.gd")
 const FRAMES = [
 	Rect2(58,28,353,358), Rect2(450,28,359,358), Rect2(928,40,239,345),
 	Rect2(87,455,251,348), Rect2(500,500,236,267), Rect2(920,490,245,280),
@@ -17,6 +17,8 @@ var reach: float
 var wait := 0.0
 var flash := 0.0
 var beam := Vector2.ZERO
+const SLAM_TIME := 0.34
+var slam_left := 0.0
 var warning := 0.0
 var marked := Vector2.ZERO
 var attacks := 0
@@ -73,6 +75,8 @@ func interrupt_spell(duration: float) -> void:
 
 func configure(map, type: Kind, side: int, route: int, point: Vector2) -> void:
 	world = map
+	if not world.egyptian:
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	kind = type
 	team = side
 	lane = route
@@ -176,6 +180,7 @@ func _physics_process(delta: float) -> void:
 			change_side(native_team)
 	if hp <= 0:
 		return
+	slam_left = maxf(0,slam_left-delta)
 	flash -= delta
 	retaliation -= delta
 	wait -= delta
@@ -183,6 +188,7 @@ func _physics_process(delta: float) -> void:
 	if warning > 0:
 		warning -= delta
 		if warning <= 0:
+			slam_left = SLAM_TIME
 			world.slam(self, marked)
 		return
 	if stun > 0:
@@ -208,7 +214,7 @@ func _physics_process(delta: float) -> void:
 		warning = world.rules.warning_time
 		wait += warning
 		return
-	flash = 0.14
+	flash = 0.22 if kind < Kind.TOWER else 0.2
 	beam = enemy.position
 	var dmg := outgoing(power)
 	if kind == Kind.TOWER and enemy.get("kind") != null and enemy.kind <= Kind.SKELETON:
@@ -244,16 +250,25 @@ func _draw() -> void:
 	elif absf(velocity.x)>1:
 		bob = -absf(sin(position.x/14))*3
 	var flip := team==1 and kind < Kind.TOWER
-	var fade := clampf(flash/0.14,0,1)
+	if kind<Kind.TOWER and flash>0 and absf(beam.x-position.x)>3:
+		flip = beam.x<position.x
+	var flash_max := 0.22 if kind < Kind.TOWER else 0.2
+	var fade := clampf(flash/flash_max,0,1)
 	var motion := 0.0 if music.reduced_motion else 1.0
 	var recoil := sin(fade*PI)*motion
 	var angle := 0.0
 	var shift := Vector2.ZERO
 	var breath := 0.0
+	var atk_sx := 1.0
+	var atk_sy := 1.0
 	var clock: float = world.elapsed
 	if kind<Kind.TOWER:
-		angle = (0.055*sin(position.x*0.114) if absf(velocity.x)>1 else 0.0)+recoil*0.14
-		shift.x = (1 if flip else -1)*recoil*5
+		var dir_sign := -1.0 if flip else 1.0
+		angle = (0.055*sin(position.x*0.114) if absf(velocity.x)>1 else 0.0) + dir_sign * recoil * 0.28
+		shift.x = dir_sign * recoil * 11.0
+		shift.y = -recoil * 4.5
+		atk_sx = 1.0 + recoil * 0.14
+		atk_sy = 1.0 - recoil * 0.08
 		breath = 0.025*sin(clock*3.8+position.x*0.15)
 	elif kind==Kind.CORE:
 		breath = 0.014*sin(clock*2.4)
@@ -263,15 +278,37 @@ func _draw() -> void:
 	else:
 		shift.x = (1 if team==1 else -1)*recoil*5
 		shift.y = 2*recoil
+	if kind==Kind.NEUTRAL:
+		var phase := clock*4+home.x*0.04
+		if frame==8:
+			atk_sx += 0.05*sin(phase)*motion
+			atk_sy -= 0.06*sin(phase)*motion
+		elif frame==6:
+			angle += sin(phase)*0.035
+	if motion==0:
+		bob = -12 if frame==7 else 0
 	var foot := Vector2(0,size.y/2)
 	draw_set_transform(foot,0,Vector2(1,0.22))
 	draw_circle(Vector2.ZERO,width*0.33,Color("120c2190"))
-	draw_set_transform(foot+shift*motion,angle*motion,Vector2(-1 if flip else 1,1+breath*motion))
+	if kind<=Kind.SKELETON:
+		draw_arc(Vector2.ZERO,width*0.36,0.15,PI-0.15,16,Color(tint,0.78),3,true)
+		draw_set_transform(Vector2.ZERO)
+		if motion>0 and music.detail==2 and absf(velocity.x)>4:
+			var stride := fposmod(position.x*signf(velocity.x)/43.0,1.0)
+			var dust := foot-Vector2(signf(velocity.x)*(12+16*stride),3+stride*6)
+			FX.stamp(self,Art.Ink.SMOKE,dust,7+6*stride,Color(tint,0.42*(1-stride)))
+	draw_set_transform(foot+shift*motion,angle*motion,Vector2((-1 if flip else 1)*atk_sx,atk_sy+breath*motion))
 	var flash_color := Color.WHITE.lerp(Color(1.8,1.25,1.1),motion*impact_time/0.14)
 	if world.egyptian:
 		preload("res://scripts/egypt_art.gd").unit(self,width,height,bob,tint*flash_color)
 	else:
-		draw_texture_rect_region(ART,Rect2(-width/2,-height+bob,width,height),FRAMES[frame],flash_color)
+		Art.body(self,frame,width,height,bob,flash_color,clock)
+		if kind<=Kind.SKELETON:
+			var wind := sin(clock*9+position.x*0.12)*motion
+			var neck := Vector2(0,-height*0.6)
+			var tip := neck+Vector2(-21,wind*3+4)
+			draw_colored_polygon(PackedVector2Array([neck,neck+Vector2(-8,-2),tip,tip+Vector2(6,2),tip+Vector2(1,6),neck+Vector2(0,3)]),tint)
+			draw_line(neck,neck+Vector2(-10,-1),tint.lightened(0.5),1.4,true)
 	draw_set_transform(Vector2.ZERO)
 	if kind >= Kind.TOWER:
 		var title := "T1" if outer else ("T2+" if empowered else "T2 • SELADA")
@@ -284,6 +321,20 @@ func _draw() -> void:
 			draw_line(Vector2(-span, size.y/2-3), Vector2(span, size.y/2-3), Color(tint,0.68), 3)
 			for edge in [-span,span]:
 				draw_line(Vector2(edge, size.y/2-14), Vector2(edge, size.y/2), tint, 3)
+			if team!=world.progress.local_team and world.hero.visible and not world.overview:
+				var offset: Vector2 = world.hero.position-position
+				if offset.length()<reach+100 and lane==int(world.hero.position.y>1100):
+					var axis := offset.angle()
+					var threat := Color("ff996c") if offset.length()<=reach else Color("ffe3ab")
+					draw_arc(Vector2.ZERO,reach,axis-0.26,axis+0.26,24,Color(dark,0.65),4,true)
+					draw_arc(Vector2.ZERO,reach,axis-0.26,axis+0.26,24,threat,1.6,true)
+					for mark in range(-2,3):
+						var ray := Vector2.from_angle(axis+mark*0.10)
+						var p := ray*reach
+						if world.egyptian:
+							draw_arc(p,5 if mark==0 else 3,0,TAU,4,threat,2,true)
+						else:
+							draw_line(p-ray*4,p+ray*(9 if mark==0 else 4),threat,2,true)
 		draw_string_outline(ThemeDB.fallback_font,Vector2(-148,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,296,16,5,dark)
 		draw_string(ThemeDB.fallback_font,Vector2(-148,-size.y/2-30),title,HORIZONTAL_ALIGNMENT_CENTER,296,16,tint)
 	elif stun > 0 or snare > 0:
@@ -292,30 +343,29 @@ func _draw() -> void:
 	draw_rect(bar, dark)
 	bar.size.x *= float(hp) / max_hp
 	draw_rect(bar, tint)
-	if flash > 0:
-		var point := to_local(beam)
-		var origin := Vector2((1 if team==0 else -1)*47,-size.y*0.29) if kind==Kind.TOWER else Vector2.ZERO
-		if world.egyptian and kind>=Kind.TOWER:
-			origin = Vector2(0,size.y/2-height*0.7)
-		draw_line(origin,point,Color(tint,0.27*fade),10,true)
-		draw_line(origin,point,Color(tint,fade),4,true)
-		draw_line(origin,point,Color(Color.WHITE,fade),1.5,true)
-		if motion>0:
-			if kind==Kind.TOWER and music.detail>0:
-				FX.stamp(self,FX.flash,origin,46,Color(tint,fade))
-				if music.detail==2:
-					FX.stamp(self,FX.spark,point,32,Color(tint,fade),(point-origin).angle())
-			draw_circle(point,fade*8,Color(tint,fade))
-			for i in 5:
-				var dir := Vector2.from_angle(TAU*i/5)
-				draw_line(point+dir*(1-fade)*18,point+dir*(1-fade)*32,Color(tint,fade),2)
-		if kind == Kind.TOWER and world.rules.tower_splash_radius > 0.0:
-			draw_arc(to_local(beam), world.rules.tower_splash_radius, 0, TAU, 24, Color(tint, 0.45), 2)
+	if flash > 0 and beam != position:
+		Art.attack(self,frame,to_local(beam),fade)
+	if slam_left>0:
+		Art.slam(self,to_local(marked),world.SLAM_RADIUS,1.0-slam_left/SLAM_TIME)
 	if warning > 0:
 		var fraction := 1.0-clampf(warning/maxf(world.rules.warning_time,0.01),0,1)
 		if music.detail>0:
 			FX.stamp(self,FX.seal,to_local(marked),world.SLAM_RADIUS,Color(1,0.38,0.12,0.48))
-		draw_circle(to_local(marked),world.SLAM_RADIUS,Color(1,0.15,0,0.18))
-		draw_circle(to_local(marked),world.SLAM_RADIUS*fraction,Color(1,0.34,0.12,0.33))
+		var center := to_local(marked)
+		if music.detail>0 and not music.reduced_motion:
+			var charge: float = world.SLAM_RADIUS*(1.0-fraction)
+			for i in 4:
+				var a := i*PI/2+fraction*0.85
+				draw_arc(center,charge+2,a,a+0.86,16,Color("ffe19c",0.55+fraction*0.4),2.5,true)
+				var tip := center+Vector2.from_angle(a)*charge
+				draw_circle(tip,2.5,Color("ffe4a1"))
+		for i in 8:
+			var axis := Vector2.from_angle(i*PI/4)
+			var tip: Vector2 = center+axis*(world.SLAM_RADIUS-9)
+			var wing := axis.orthogonal()*5
+			draw_polyline(PackedVector2Array([tip+axis*8+wing,tip,tip+axis*8-wing]),Color("ffe6a2"),2,true)
+		draw_circle(center,world.SLAM_RADIUS,Color(1,0.15,0,0.18))
+		if not music.reduced_motion:
+			draw_circle(center,world.SLAM_RADIUS*fraction,Color(1,0.34,0.12,0.27))
 		draw_arc(to_local(marked),world.SLAM_RADIUS-6,-PI/2,-PI/2+fraction*TAU,48,Color.WHITE,3)
 		draw_arc(to_local(marked), world.SLAM_RADIUS, 0, TAU, 48, Color.ORANGE, 4)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Slash"
+primary_color = Color(1, 0.545, 0.239, 1)
+secondary_color = Color(0.573, 1, 0.976, 1)
+intensity = 1.2
+duration = 0.35
+speed = 240.0
+particle_amount = 16
+loop = false

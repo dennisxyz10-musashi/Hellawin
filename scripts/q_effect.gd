@@ -5,6 +5,7 @@ var profile: HeroDefinition
 var direction: Vector2
 var age := 0.0
 var trail := Vector2.ZERO
+var trail_complete := false
 
 func start(body: Node2D, hero: HeroDefinition, aim: Vector2) -> void:
 	actor = body
@@ -18,8 +19,11 @@ func _process(delta: float) -> void:
 	if age >= 0.48:
 		queue_free()
 		return
-	if age <= profile.skill_a.duration and is_instance_valid(actor):
+	if is_instance_valid(actor) and age <= profile.skill_a.duration and not trail_complete:
 		trail = to_local(actor.global_position)
+		if profile.kit==HeroDefinition.Kit.LYCAN:
+			trail = trail.limit_length(profile.skill_a.reach)
+			trail_complete = actor.get_node("Combat/Skills").rushing<=0
 	queue_redraw()
 
 func _draw() -> void:
@@ -29,19 +33,42 @@ func _draw() -> void:
 	if get_node("/root/Music").reduced_motion:
 		draw_arc(Vector2.ZERO,30,direction.angle()-0.7,direction.angle()+0.7,20,tint,2,true)
 		return
+	var ink = preload("res://scripts/battle_ink.gd")
+	if get_node("/root/Music").detail>0:
+		if profile.kit==HeroDefinition.Kit.FRANK:
+			ink.FX.stamp(self,ink.RING,Vector2.ZERO,profile.skill_a.reach,tint,t)
+		elif profile.kit==HeroDefinition.Kit.LYCAN and trail.length()>4:
+			ink.FX.stamp(self,ink.FX.flash,trail,24,tint)
+		elif profile.kit in [HeroDefinition.Kit.ANKH,HeroDefinition.Kit.PHANTOM]:
+			ink.FX.stamp(self,ink.SIGIL,direction*30,36+t*16,tint,t*PI)
 	match profile.kit:
 		HeroDefinition.Kit.FRANK:
 			var r := profile.skill_a.reach
 			draw_circle(Vector2.ZERO, r, Color(tint, tint.a * 0.14))
 			draw_arc(Vector2.ZERO, r, 0, TAU, 64, tint, 3)
-			for i in 12:
-				var v := Vector2.from_angle(i * TAU / 12)
-				draw_polyline(PackedVector2Array([v * 18, v * r * 0.6, v.rotated(0.22) * r * 0.48,
-					v * r * minf(1, 0.65 + t)]), tint, 4)
+			var front := r*(1.0-pow(1.0-t,4))
+			draw_arc(Vector2.ZERO,front,0,TAU,56,Color("bcffec",tint.a),2,true)
+			for i in 9:
+				var v := Vector2.from_angle(i*TAU/9)
+				var bolt := PackedVector2Array()
+				for j in 7:
+					var u := j/6.0
+					var bend := sin(i*9+j*7+floor(t*8))*sin(u*PI)*r*0.105
+					bolt.append(v*lerpf(front*0.16,front,u)+v.orthogonal()*bend)
+				draw_polyline(bolt,Color(tint,0.42*tint.a),5,true)
+				draw_polyline(bolt,Color("e5fff2",tint.a),1.5,true)
 		HeroDefinition.Kit.LYCAN:
-			for i in [-1, 0, 1]:
-				var shift: Vector2 = direction.orthogonal() * (i * 13)
-				draw_line(shift - direction * 25, trail + shift + direction * 25, tint, 6)
+			if trail.length()<3:
+				return
+			for i in [-1,0,1]:
+				var edge := PackedVector2Array()
+				for j in 12:
+					var u := j/11.0
+					var spread: float = i*(5+11*sin(u*PI))
+					var p := trail*u+direction.orthogonal()*(spread+4*sin(u*TAU))
+					edge.append(p)
+				draw_polyline(edge,Color(tint,0.46*tint.a),6,true)
+				draw_polyline(edge,Color("ffe7cd",tint.a),1.8,true)
 		HeroDefinition.Kit.PHANTOM:
 			for i in 3:
 				var radius := 10.0+fposmod(t+i/3.0,1.0)*31

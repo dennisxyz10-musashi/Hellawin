@@ -121,7 +121,8 @@ func _physics_process(delta: float) -> void:
 	command.jump = false
 	command.down = false
 	if Engine.get_physics_frames()%2==0:
-		display.rpc_id(remote_id,round_id,_state(arena.blue),_state(actor),arena.get_node("Canvas/Status").text,_shots())
+		var raw := var_to_bytes([_state(arena.blue),_state(actor),arena.get_node("Canvas/Status").text,_shots()])
+		display.rpc_id(remote_id,round_id,raw.size(),raw.compress(FileAccess.COMPRESSION_FASTLZ))
 
 @rpc("any_peer","reliable")
 func send_controls(match_id: int, tick: int, axis: float, jump: bool, held: bool, down: bool, aim: Vector2, attack: bool, skills: int) -> void:
@@ -154,7 +155,14 @@ func _state(actor) -> Array:
 	return Snapshot.capture(actor)
 
 @rpc("authority","unreliable_ordered")
-func display(match_id: int,blue: Array,red: Array,status: String,shots: Array) -> void:
+func display(match_id: int, size: int, packed: PackedByteArray) -> void:
+	if not arena or arena.over or match_id!=round_id or size<=0 or size>65536 or packed.size()>65536:
+		return
+	var state = bytes_to_var(packed.decompress(size,FileAccess.COMPRESSION_FASTLZ))
+	if state is Array and state.size()==4 and state[0] is Array and state[1] is Array and state[2] is String and state[3] is Array:
+		_apply_display(match_id,state[0],state[1],state[2],state[3])
+
+func _apply_display(match_id: int,blue: Array,red: Array,status: String,shots: Array) -> void:
 	if not arena or arena.over or match_id != round_id:
 		return
 	effects.sync(arena,shots)
@@ -168,7 +176,7 @@ func result(match_id: int,blue: Array,red: Array,status: String) -> void:
 	if not arena or arena.over or match_id != round_id:
 		return
 	# O último quadro normal pode se perder. O placar leva também o estado final.
-	display(match_id,blue,red,status,[])
+	_apply_display(match_id,blue,red,status,[])
 	arena.over = true
 	arena.get_node("Canvas/Status").text = status
 	arena.get_node("Canvas/Help").text = "Voltando à sala…"

@@ -1,5 +1,47 @@
 # HELLAWIN | Histórico de alterações
 
+## v0.0.32
+
+- Correção da descrição da Esfinge, compactação dos estados do duelo privado e restauração do primeiro estado na reconexão. Usar a mesma versão nos dois lados.
+
+- Mira mantém a direção ao cruzar o centro do herói e sinaliza ataque antecipado. Barras sobre os heróis destacam dano recente e pouca vida. Pousos variam conforme o herói e o terreno.
+- Marcas de alcance nas torres e aviso no HUD. Contadores de retorno das criaturas no Neon e no minimapa das partidas locais.
+
+- O ataque básico aceita um toque nos últimos 75 ms da recarga. O HUD diferencia renascimento de retorno voluntário à base.
+- Lanternas e partículas nas pontes do Neon, raios de sol no Egito e cores da névoa separadas dos sinais de cura. Contorno e sombra dos heróis, frenagem, rastros em voo e transformação gradual de Boitatá.
+
+- Pharaoh.exe mostra selos de defesa, acessos abertos e tempo de retorno dos escaravelhos. O HUD indica o bônus de magia e a duração do evento.
+- Descida antecipada em até 90 ms, apoio dos pés ao atacar, transição no ápice do salto e efeitos distintos nas ultimates de Yeti e Boitatá.
+- Bots podem priorizar inimigos que miram em aliados feridos. A intenção aparece no Tab. Números de dano distribuídos em cinco posições.
+
+- Pharaoh.exe ganhou sinais de preparação do Ritual Solar, plataformas aladas e três variantes visuais de escaravelho na selva.
+- Descidas consideram emendas de plataformas atravessáveis. O retorno à base limpa o estado de passagem. A corrida e o início do golpe acompanham o deslocamento e a direção do disparo.
+- Bots priorizam inimigos visíveis sob pressão de aliados próximos. Heróis de ataque à distância podem disparar em recuo fora da cobertura de torres inimigas.
+
+- Pharaoh.exe Solo incorpora recortes da arte de apresentação, torres de Anúbis, sinais de passagem e trajetos da selva no minimapa. A área da Esfinge tem piso atravessável contínuo e dois vãos na galeria acima.
+- Tolerância de 75 ms para salto após sair da borda andando, aceleração 25% maior ao inverter o sentido no chão e animações de corrida e aterrissagem graduais.
+
+- Ankh pode proteger aliados mesmo sem selecionar um inimigo. Bots consideram o próximo movimento ao evitar o golpe da base.
+- HUD com escudo ao lado da vida, direção de saída do golpe da base e aviso da mira contra Medusa. Escudos, torres e impactos do guardião receberam efeitos adicionais.
+
+- Bots priorizam finalizações, mantêm o foco em alcance e antecipam deslocamentos. Defesa de rota sem cobertura antes do cerco decisivo. Reação à Medusa fora do alvo principal.
+- Marca do E de Frank e Phantom no HUD de partidas locais. Indicação de comando na fila e correção de confirmação prematura da possessão. Novos efeitos de Lycan, Frank, Banshee e Cerberus.
+
+- Ataques distintos para Banshee, Phantom, Ankh, Cerberus e Jack. Fragmentos na onda do Frank e atração do Taurus. Temporizadores para minas, áreas e olhar da Medusa.
+- Consultar bônus e revenda passando o mouse sobre o inventário. Dicas acima dos estados e indicação do último segundo. Dados visuais extras das abóboras na rede.
+
+- Saci ganhou um disparo espiral, tornado vertical, vento nos pés e furacão ampliado. Taurus e Yeti receberam cortes animados. Boitatá e Medusa ganharam rastros e o Q de Yeti ganhou facetas de gelo.
+- O HUD mostra o nível de cada equipe, progresso de XP, torres por rota e duração ativa separada da recarga. Passe o mouse nas habilidades para consultar custo e impedimentos.
+- O relatório de duração passa a distinguir mudanças de rota na mesma vida e após renascimento.
+
+## 01/01/2027 — v0.0.31 experimental local
+
+- Marcas douradas na mira após dano visível, números com contraste maior e indicação do alcance do golpe do Taurus.
+- Golpes, magias e ultimates com efeitos por elemento, faixa real do Q do Cerberus, aviso de petrificação, gelo facetado e onda sísmica do Frank.
+- Tropas com faixas de equipe, disparos sincronizados ao contato, asas do morcego animadas e ataques diferentes para os três monstros da jungle.
+- Torres com disparos a partir do canhão e núcleo com sinalização da área e rachaduras após o impacto.
+- Sprites dos heróis preservados. Use a mesma versão em todos os computadores para sincronizar os efeitos.
+
 ## 01/01/2027 — v0.0.30 experimental
 
 - No 3v3 local, o apoio considera quais aliados já cobrem as rotas e dá mais peso à presença de heróis rivais.

@@ -7,8 +7,14 @@ const Strike = preload("res://scripts/systems/strike.gd")
 static func aim(offset: Vector2, velocity: Vector2, speed: float, prediction: float) -> Vector2:
 	if speed<=0 or prediction<=0:
 		return offset.normalized()
-	var lead := velocity*minf(0.28,offset.length()/speed)*prediction
-	return (offset+lead.limit_length(65)).normalized()
+	# Duas aproximações do tempo de voo para alvos que avançam ou recuam.
+	var intercept := offset
+	for pass_index in 2:
+		var seconds := minf(0.28,intercept.length()/speed)
+		intercept = offset+(velocity*seconds*prediction).limit_length(65)
+	if intercept.dot(offset)<=0:
+		return offset.normalized()
+	return intercept.normalized()
 
 static func retreat_skill(p,enemy) -> int:
 	var s = p.get_node("Combat/Skills")
@@ -44,7 +50,7 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 			if s.possession_candidate(p.position.direction_to(enemy.position)):
 				value = 60
 		elif i==1 and kit==Kit.ANKH:
-			if _ally_hurt(w,p,spell.reach) or (hero_target and s.shield<=0 and s.hp<s.maximum*0.7):
+			if needs_blessing(w,p,spell.reach) or (hero_target and s.shield<=0 and s.hp<s.maximum*0.7):
 				value = 95
 		elif not hero_target:
 			continue
@@ -89,6 +95,11 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 					reach = spell.effective_reach()
 				Kit.CERBERUS:
 					reach = spell.effective_reach()
+				Kit.MEDUSA:
+					# O olhar não petrifica quem já está de costas.
+					var facing: Vector2 = enemy.get_node("Combat").aim
+					if facing.dot(enemy.position.direction_to(p.position))<=0:
+						continue
 				Kit.LYCAN:
 					reach = s.hero.reach
 				Kit.SACI:
@@ -104,25 +115,37 @@ static func choose(w,p,enemy,hero_target: bool) -> int:
 			best = i
 	return best
 
-static func _ally_hurt(w,p,radius: float) -> bool:
+static func needs_blessing(w,p,radius: float) -> bool:
+	var team: int = w.progress.teams[p]
 	for ally in w.fighters:
-		if ally==p or not w.living(ally) or w.progress.teams[ally]!=w.progress.teams[p]:
+		if not w.living(ally) or w.progress.teams[ally]!=team or w.at_base(ally):
 			continue
-		if ally.hp<ally.max_hp*0.65 and p.position.distance_to(ally.position)<=radius and ally.get_node("Combat/Skills").shield<=0:
+		if p.position.distance_squared_to(ally.position)>radius*radius:
+			continue
+		var skills = ally.get_node("Combat/Skills")
+		if skills.shield>0 and skills.shield_time>w.danger_reaction:
+			continue
+		if ally!=p and ally.hp<ally.max_hp*w.ally_shield_threshold:
 			return true
+		for core in w.units:
+			if core.kind!=w.Kind.CORE or core.team==team or core.warning<=0:
+				continue
+			if core.warning>w.rules.warning_time-w.danger_reaction or not w.team_sees(team,core.marked):
+				continue
+			if ally.position.distance_to(core.marked)<=w.SLAM_RADIUS:
+				return true
 	return false
 
-static func evade(w,p,team: int) -> float:
+static func evade(w,p,team: int,move := 0.0) -> float:
 	for u in w.units:
 		if u.kind!=w.Kind.CORE or u.team==team or u.warning<=0:
 			continue
 		if u.warning>w.rules.warning_time-w.danger_reaction or not w.team_sees(team,u.marked):
 			continue
 		if p.position.distance_to(u.marked)<w.SLAM_RADIUS+12:
-			# Se a saída termina dentro da barreira protegida, fuja para o campo.
-			var free_edge: float = w.SAFE_GATE+5+p.get_node("CollisionShape2D").shape.size.x*0.5
-			if w._mirror(u.team,u.marked.x)-w.SLAM_RADIUS<=free_edge:
-				return 1.0 if u.team==0 else -1.0
-			var side := signf(p.position.x-u.marked.x)
-			return side if side!=0 else (-1.0 if team==0 else 1.0)
+			return w.slam_exit(u,p)
+		# Não retorne ao círculo durante os últimos instantes do aviso.
+		var next: Vector2 = p.position+Vector2(move*w.slam_buffer,0)
+		if next.distance_to(u.marked)<=w.SLAM_RADIUS+8:
+			return w.slam_exit(u,p)
 	return 0.0

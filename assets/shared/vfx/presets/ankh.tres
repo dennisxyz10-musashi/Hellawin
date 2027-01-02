@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"MagicCircle"
+primary_color = Color(1, 0.8, 0.31, 1)
+secondary_color = Color(0.322, 0.941, 0.91, 1)
+intensity = 1.2
+duration = 0.65
+speed = 120.0
+particle_amount = 12
+loop = false

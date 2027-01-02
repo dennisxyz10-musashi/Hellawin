@@ -182,7 +182,7 @@ func pulse(s) -> void:
 
 func paint(s) -> void:
 	if flash>0:
-		preload("res://scripts/cast_art.gd").paint(s,s.hero.kit,facing,1-flash/0.32)
+		preload("res://scripts/cast_art.gd").paint(s,s.hero.kit,facing,1-flash/0.32,effect_slot)
 	if s.hero.kit>=Kit.TAURUS:
 		myths.paint(s)
 		return
@@ -208,10 +208,40 @@ func paint(s) -> void:
 		for i in 8:
 			var angle := i*TAU/8
 			s.draw_arc(Vector2.ZERO,radius*0.8,angle,angle+0.5,8,Color(0.8,1,1,1-t),2,true)
+	elif effect_slot==0 and s.hero.kit==Kit.CERBERUS and head!=2:
+		# Fogo e gelo acertam uma faixa reta, apenas raio usa cone.
+		var end := facing*minf(spec.effective_reach(),150)
+		for side in [-1,1]:
+			var edge: Vector2 = facing.orthogonal()*side*34
+			s.draw_line(edge,end+edge,Color(COLORS[head],1-t),2,true)
+		if s.fx_settings.detail>0 and not s.fx_settings.reduced_motion:
+			var ink = preload("res://scripts/battle_ink.gd")
+			for i in 6:
+				ink.FX.stamp(s,ink.FLAME if head==0 else ink.STAR,end*(i+t)/6,27,Color(COLORS[head],1-t),facing.angle()+PI/2)
 	elif effect_slot!=1:
 		var half := deg_to_rad(spec.cone_degrees*0.5)
 		for i in 3:
 			var tint: Color = s.hero.color
 			if s.hero.kit==Kit.CERBERUS:
 				tint = COLORS[i if effect_slot==2 else head]
-			s.draw_arc(Vector2.ZERO,spec.reach*t*(1-i*0.17),facing.angle()-half,facing.angle()+half,20,Color(tint,1-t),6)
+			var reach := spec.effective_reach()
+			var rich: bool = s.fx_settings.detail>0 and not s.fx_settings.reduced_motion
+			var radius := reach*(1-i*0.17)*(1-pow(1-t,2) if rich else 1.0)
+			if rich and s.hero.kit==Kit.CERBERUS and (head==2 or effect_slot==2):
+				var axis := facing.rotated((i-1)*half*0.65)
+				var bolt := PackedVector2Array()
+				for j in 9:
+					var u := j/8.0
+					var offset := sin(i*5+j*11+floor(t*6))*sin(u*PI)*9
+					bolt.append(axis*radius*u+axis.orthogonal()*offset)
+				s.draw_polyline(bolt,Color(tint,0.68*(1-t)),5,true)
+				s.draw_polyline(bolt,Color(Color.WHITE,1-t),1.6,true)
+			elif rich and s.hero.kit==Kit.BANSHEE:
+				var sound := PackedVector2Array()
+				for j in 33:
+					var u := j/32.0
+					var ripple := sin(u*TAU*6-t*12)*sin(PI*u)*minf(6,radius*0.1)
+					sound.append(facing.rotated(lerpf(-half,half,u))*(radius+ripple))
+				s.draw_polyline(sound,Color(tint,0.4*(1-t)),6,true)
+				s.draw_polyline(sound,Color("bafffc",1-t),1.6,true)
+			s.draw_arc(Vector2.ZERO,radius,facing.angle()-half,facing.angle()+half,24,Color(tint,1-t),1.5,true)

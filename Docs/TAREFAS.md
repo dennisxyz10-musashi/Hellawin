@@ -2,7 +2,7 @@
 
 [Roadmap](ROADMAP.md) · [Diário e mensagens](PASSAGEM.md) · [Histórico](CHANGELOG.md)
 
-**Retomada da v0.0.30** — Consulte MSG-072-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
+**Retomada da v0.0.32** — Consulte MSG-083-Codex e a [fila exclusiva do Gemini](gemini/FILA.md). Prioridades E5-02, E6-02, M02-02, M03-01 e M05-01. Testar dois computadores e partidas com pessoas. Pharaoh.exe experimental em Solo pelo menu.
 
 ## Como atualizar
 
@@ -115,6 +115,15 @@
 - [x] M02-14 · Codex · MSG-064 · Fenda, posse, agarrão, bênção e recuo sob fogo de torre.
 - [x] M02-15 · Codex · MSG-064 · Taurus, Boitatá, Medusa e Yeti jogáveis com perfis experimentais.
 - [x] M06-04 · Codex · MSG-064 · Prévia interativa do Egito no menu.
+- [ ] M06-09 · Codex MSG-080 · Selos, acessos, relógios de acampamento e minimapa do Egito. Conferir queda da segunda torre por rota e reaparecimento.
+- [ ] M02-18 · Codex MSG-080 · Tolerância de descida antes do pouso. Conferir salto, queda, atordoamento e entradas de controle.
+- [ ] M04-22 · Codex MSG-080 · Recuperação do golpe, efeitos de gelo e fogo, números de dano e barra de evento. Aguardar revisão visual.
+- [ ] M03-41 · Codex MSG-080 · Prioridade de proteção a aliados ameaçados. Avaliar trocas de alvo e sobrevivência no 3v3.
+- [ ] M06-08 · Codex MSG-079 · Ritual Solar, plataformas aladas e três variações de escaravelhos em Solo. Pendente conferir contraste e custo.
+- [ ] M02-17 · Codex MSG-079 · Descida em emendas, retorno à base e animações de corrida e golpe. Pendente conferir teclado, controle e rede.
+- [ ] M03-40 · Codex MSG-079 · Foco compartilhado e disparo ao recuar. Medir sobrevivência, mortes sob torre e duração.
+- [ ] M06-07 · Codex MSG-078 · Arte integrada, passagens da Esfinge, torres, sinalização e minimapa. Aguardar avaliação Solo nos dois lados.
+- [ ] M02-16 · Codex MSG-078 · Tolerância na borda, resposta ao inverter direção e transições de corrida e queda. Aguardar rodada de movimento e rede.
 - [ ] M06-05 · Pendente · Validar o Solo experimental do Egito com jogadores antes de incluí-lo no sorteio.
 
 ## Trabalho paralelo
@@ -139,6 +148,21 @@ A [fila do Gemini](gemini/FILA.md) é a extensão desta lista e do diário para 
 - [x] M03-33 · Codex MSG-070 · scripts/systems/world.gd, scripts/world_view.gd e tests/passages.gd · Travessia da jungle no Neon.
 - [x] M03-34 · Codex MSG-071 · Recuperar última escalação e calcular vitórias, derrotas e duração por trio.
 - [x] M03-35 · Codex MSG-072 · Medição de presença simultânea, defesa, mudanças de rota e duração. Sementes adicionais repetiram resultados.
-- [ ] M03-37 · Separar troca após morte de indecisão na mesma vida. Medir tempo em trânsito, cobertura da primeira torre contra Ankh e testar com pessoas (M03-01).
+- [ ] M03-39 · Codex MSG-077 · Apoio do Ankh sem alvo e esquiva no cerco implementados. Medir cobertura, reentrada na área e duração das partidas.
+- [ ] M04-21 · Codex MSG-077 · Leitura de escudo, alerta de saída e da Medusa, impactos de estruturas. Conferir com movimento reduzido e em rede.
+- [ ] M03-38 · Codex MSG-076 · Foco, antecipação, cobertura de rota e reação à Medusa implementados. Comparar com M03-37, inclusive duração e defesa em cerco.
+- [ ] M04-20 · Codex MSG-076 · Prévia local do E de Frank e Phantom, fila e efeitos de Q no código. Pendente conferir visibilidade, precisão e legibilidade.
+- [ ] M03-37 · Codex MSG-074 · Medição preparada em bot_duration, sem execução. Separar troca após morte de indecisão na mesma vida. Medir tempo em trânsito, cobertura da primeira torre contra Ankh e testar com pessoas (M03-01).
 - [x] M03-36 · Codex MSG-072 · lane_bot, bot_world, bot_strategy, bot_duration · cobertura e coordenação do cerco.
 - [x] M04-14 · Codex MSG-072 · scripts/build_board.gd e bot_world · Ordens dos aliados no Tab.
+- [x] M04-15 · Codex MSG-073 · Efeitos de combate, tropas, jungle, estruturas, confirmação de dano e galeria de testes.
+- [ ] M04-19 · Codex MSG-075 · Ataques, indicadores de área, inventário e tempos do HUD implementados. Aguardar avaliação visual geral e com movimento reduzido.
+- [ ] M05-15 · Codex MSG-075 · Sincronização visual das abóboras e direção da machadada. Conferir no convidado com a mesma versão e com névoa de guerra.
+- [ ] M04-16 · Validar legibilidade em 3v3 com jogadores e HUD em desenvolvimento. Conferir efeitos simultâneos no Steam Deck e em duas máquinas.
+- [ ] M04-17 · Codex MSG-074 · Código pronto para validação futura · Animações de ataque e vento do Saci, novos heróis e licença REEBOO.
+- [ ] M04-18 · Codex MSG-074 · Código pronto para validação futura · refinamento do HUD em match_hud e validação de ability_icons.
+- [ ] M04-23 · Codex MSG-081 · hero_visual, bridge_mist, egypt_sky, match_hud, world_view e input/combat_input. Conferir ataques antecipados, contraste, retorno e renascimento após liberação dos testes.
+- [x] M04-25 · Rodada automatizada local da v0.0.32, incluindo reconexão e galeria. Manter verificações manuais em aberto.
+- [ ] M04-24 · Codex MSG-082 · Mira, pousos, torres, relógios da selva e placas de vida implementados. Pendente validar nas duas arenas, em rede e com movimento reduzido.
+
+- [ ] M04-26 · Repetir o 3v3 myths com times invertidos e comparar cercos. Sem vencedor aos 25 min na MSG-083.

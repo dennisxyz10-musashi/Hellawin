@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"ProjectileTrail"
+primary_color = Color(0.259, 0.961, 0.553, 1)
+secondary_color = Color(0.831, 1, 0.42, 1)
+intensity = 1.1
+duration = 0.45
+speed = 270.0
+particle_amount = 14
+loop = false

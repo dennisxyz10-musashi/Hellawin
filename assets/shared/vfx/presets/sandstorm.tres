@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Smoke"
+primary_color = Color(0.941, 0.722, 0.408, 1)
+secondary_color = Color(0.282, 0.898, 0.847, 1)
+intensity = 1.4
+duration = 1.10
+speed = 160.0
+particle_amount = 24
+loop = true

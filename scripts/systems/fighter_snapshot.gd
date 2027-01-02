@@ -14,6 +14,7 @@ static func capture(actor) -> Array:
 	var m = s.extra.myths
 	if m.zone_left>0 or not m.shots.is_empty():
 		state.append_array([m.zone,m.zone_start,m.zone_left,m.shots.duplicate(true)])
+	state.append(c.hit_time)
 	return state
 
 static func apply(actor,data: Array) -> void:
@@ -22,6 +23,9 @@ static func apply(actor,data: Array) -> void:
 	actor.position = data[0]
 	actor.velocity = data[1]
 	c.aim = data[2]
+	# A direção do arco é a do início do ataque, mesmo se a mira virar.
+	if data[3] > c.remaining and s.hero and s.hero.kit == HeroDefinition.Kit.TAURUS:
+		c.sweep_dir = c.aim
 	c.remaining = data[3]
 	if data[4]<s.hp:
 		actor.get_node("Visual").hit = 0.16
@@ -44,7 +48,10 @@ static func apply(actor,data: Array) -> void:
 	s.rush_direction = data[20]
 	for j in s.slots.size():
 		s.cooldowns[s.slots[j]] = data[21][j]
-	actor.get_node("Visual").attack_anim = data[22]
+	var visual = actor.get_node("Visual")
+	if data[22]>visual.attack_anim and not c.aim.is_zero_approx():
+		visual.swing_aim = c.aim.normalized()
+	visual.attack_anim = data[22]
 	actor.get_node("Visual").phase = data[23]
 	actor.stun = data[24]
 	actor.snare = data[25]
@@ -67,5 +74,6 @@ static func apply(actor,data: Array) -> void:
 	else:
 		s.extra.myths.shots.clear()
 		s.extra.myths.zone_left = 0
+	c.hit_time = data.back() if data.size() in [37,41] else 0.0
 	c.queue_redraw()
 	s.queue_redraw()

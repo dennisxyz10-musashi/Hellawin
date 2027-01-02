@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Destruction"
+primary_color = Color(1, 0.604, 0.267, 1)
+secondary_color = Color(0.651, 0.42, 1, 1)
+intensity = 1.6
+duration = 0.85
+speed = 320.0
+particle_amount = 28
+loop = false

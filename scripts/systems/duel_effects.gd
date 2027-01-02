@@ -9,8 +9,8 @@ const Flash = preload("res://scripts/q_effect.gd")
 const Number = preload("res://scripts/systems/damage_number.gd")
 const TYPES = [Strike, Pumpkin, Wave, Flash, Number]
 const FIELDS = [
-	["direction","speed","distance_left","end","pierces","tornado","effect_time"],
-	["mode","age","radius","burst"],
+	["direction","speed","distance_left","end","pierces","tornado","effect_time","fade_left"],
+	["mode","age","radius","burst","seconds","origin","travel","height"],
 	["side","traveled","age","tail","stopped"],
 	["direction","age","trail"],
 	["text","tint","life","max_life"]
@@ -53,7 +53,10 @@ func sync(arena: Node, effects: Array) -> void:
 	for row in effects:
 		var id: int = row[0]
 		var kind: int = row[1]
-		if kind < 0 or kind >= TYPES.size() or row.size()!=5+FIELDS[kind].size():
+		if kind < 0 or kind >= TYPES.size():
+			continue
+		var legacy_bomb: bool = TYPES[kind] == Pumpkin and row.size() == 9
+		if not legacy_bomb and row.size()!=5+FIELDS[kind].size():
 			continue
 		var node = copies.get(id)
 		if not node:
@@ -67,7 +70,7 @@ func sync(arena: Node, effects: Array) -> void:
 		live[id] = node
 		node.position = row[2]
 		node.z_index = row[3]
-		for i in FIELDS[kind].size():
+		for i in range(row.size()-5):
 			node.set(FIELDS[kind][i],row[5+i])
 		node.queue_redraw()
 	for id in copies:

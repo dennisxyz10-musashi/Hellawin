@@ -174,9 +174,7 @@ func _home(i: int) -> void:
 	p.snare = 0
 	s._end_rush()
 	s.previous = p.position
-	if is_instance_valid(p.ignored_floor):
-		p.remove_collision_exception_with(p.ignored_floor)
-	p.ignored_floor = null
+	p.reset_passage()
 	seats[i].returning = 0.0
 
 func step_player(i: int, frame: InputFrame, held: bool, delta: float) -> void:
@@ -289,6 +287,8 @@ func snapshot(slot: int) -> Dictionary:
 		if i%2!=team and (not living(p) or not team_sees(team,p.position)):
 			continue
 		var state := Snapshot.capture(p)
+		if i!=slot:
+			state[-1] = 0.0 # A confirmação de dano pertence apenas ao autor.
 		if not team_sees(team,state[7]):
 			state[7] = Vector2.ZERO
 		if not team_sees(team,state[17]):
@@ -300,10 +300,12 @@ func snapshot(slot: int) -> Dictionary:
 		if u.team!=team and not team_sees(team,u.position):
 			continue
 		var beam: Vector2 = u.beam if u.flash>0 and team_sees(team,u.beam) else u.position
-		var mark: Vector2 = u.marked if u.warning>0 and team_sees(team,u.marked) else Vector2.ZERO
+		# O mesmo campo transporta o aviso positivo ou a reverberação negativa.
+		var phase: float = u.warning if u.warning>0 else -u.slam_left
+		var mark: Vector2 = u.marked if phase!=0 and team_sees(team,u.marked) else Vector2.ZERO
 		rows.append_array(PackedFloat32Array([u.network_id,u.kind,u.team,u.lane,u.position.x,u.position.y,
 			u.velocity.x,u.hp,u.max_hp,int(u.outer),int(u.empowered),u.flash,beam.x,beam.y,
-			u.warning if mark!=Vector2.ZERO else 0,mark.x,mark.y,u.stun,u.snare,JUNGLE.find(u.home)]))
+			phase if mark!=Vector2.ZERO else 0,mark.x,mark.y,u.stun,u.snare,JUNGLE.find(u.home)]))
 	var coins := []
 	for drop in progress.drops:
 		if team_sees(team,drop.point):
@@ -346,7 +348,8 @@ func _sync_units(rows: PackedFloat32Array) -> void:
 		u.empowered = rows[j+10]>0
 		u.flash = rows[j+11]
 		u.beam = Vector2(rows[j+12],rows[j+13])
-		u.warning = rows[j+14]
+		u.warning = maxf(0,rows[j+14])
+		u.slam_left = maxf(0,-rows[j+14])
 		u.marked = Vector2(rows[j+15],rows[j+16])
 		u.stun = rows[j+17]
 		u.snare = rows[j+18]

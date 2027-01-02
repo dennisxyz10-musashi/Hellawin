@@ -9,7 +9,6 @@ const VESPER_E_ART = preload("res://assets/art/vesper_e.png")
 const VESPER_ULT_ART = preload("res://assets/art/vesper_ult.png")
 const LYCAN_Q_ART = preload("res://assets/art/lycan_q.png")
 const LYCAN_ULT_ART = preload("res://assets/art/lycan_ult.png")
-const SACI_VFX_ART = preload("res://assets/art/saci_vfx.png")
 const FRANK_VFX_ART = preload("res://assets/art/frank_vfx.png")
 const SHOP_AURA_ART = preload("res://assets/art/shop_aura.png")
 var extra := Expansion.new()
@@ -57,7 +56,13 @@ const EQUIPMENT = preload("res://data/rules/equipment.tres")
 var progress
 var lifesteal := 0.0
 
+@onready var current_wind := preload("res://scripts/attack_layer.gd").new()
+const Layer = preload("res://scripts/attack_layer.gd")
+@onready var accent := Layer.new()
+
 func _ready() -> void:
+	add_child(accent)
+	add_child(current_wind)
 	z_index = -1
 	add_to_group("hero_skills")
 
@@ -68,7 +73,14 @@ func health_limit() -> int:
 	var growth: float = progress.growth() if progress else 1.0
 	return roundi(hero.max_hp * (growth + inventory.value("titan_heart") + inventory.value("chassis")))
 var maximum := 1
-var shield := 0
+var shield_event := -1.0
+var shield_break := false
+var shield := 0:
+	set(value):
+		if value!=shield:
+			shield_event = effect_time
+			shield_break = value==0
+		shield = value
 var shield_time := 0.0
 var silence := 0.0
 var curse := 0.0
@@ -137,6 +149,7 @@ func equip(profile: HeroDefinition) -> void:
 	hero = profile
 	inventory.active_hero = hero.hero_name
 	shield = 0
+	shield_event = -1.0
 	marked = null
 	rift_time = 0
 	silence = 0
@@ -299,6 +312,13 @@ func _deal(target, amount: int, magic := true, ult: AbilityDefinition = null, to
 	else:
 		dealt = target.take_damage(damage)
 	if dealt > 0 and (token == -1 or generation == token):
+		var arena = actor.get_parent()
+		var seen: bool = target.is_visible_in_tree()
+		if arena.has_method("team_sees") and actor.is_in_group("map_fighters"):
+			seen = arena.team_sees(progress.teams[actor],target.position)
+		if seen:
+			get_parent().hit_time = get_parent().HIT_TIME
+			get_parent().queue_redraw()
 		var drain: float = inventory.value("soul_eater" if magic else "bloodfang")
 		if target.ticks>0:
 			drain += inventory.value("bloody_fangs")
@@ -352,7 +372,7 @@ func request_cast(slot: int, aim: Vector2) -> void:
 	if slot<0 or slot>=slots.size() or aim.is_zero_approx():
 		return
 	var left: float = cooldowns.get(slots[slot],0.0)
-	if left>0 and left<=input_grace and hp>0 and silence<=0:
+	if left>0 and left<=input_grace and hp>health_cost(slots[slot]) and silence<=0 and (slot!=2 or current_level()>=12):
 		pending_slot = slot
 		pending_aim = aim
 		return
@@ -446,12 +466,12 @@ func cast(slot: int, aim: Vector2) -> bool:
 		if not grip:
 			feedback.emit("Magnetic Grip • aproxime-se de um inimigo")
 			return false
-	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
 	if slot == 1 and hero.kit == Kit.PHANTOM:
 		var victim = possession_candidate(aim.normalized())
 		if not victim or not victim.possess(skill.duration,actor):
 			feedback.emit("Possession exige uma tropa inimiga visível e próxima")
 			return false
+	feedback.emit(["Q / LB", "E / RB", "Espaço / Y"][slot] + "   •   " + skill.title)
 	casted.emit()
 	hp -= cost
 	var discount: float = progress.talent(2) if progress else 0.0
@@ -698,7 +718,36 @@ func _physics_process(delta: float) -> void:
 	previous = global_position
 	queue_redraw()
 
+const Ink = preload("res://scripts/battle_ink.gd")
+
 func _draw() -> void:
+	accent.hide()
+	current_wind.hide()
+	if hero and fx_settings.detail>0 and not fx_settings.reduced_motion:
+		if ultimate>0:
+			var origin := to_local(center) if hero.kit==Kit.SACI else Vector2.ZERO
+			var extent := hero.ultimate.reach
+			if hero.kit==Kit.VESPER:
+				extent += inventory.value("night_swarm")
+			elif hero.kit in [Kit.LYCAN,Kit.JACK,Kit.TAURUS]:
+				extent = 46.0
+			if hero.kit not in [Kit.SACI,Kit.YETI,Kit.BOITATA]:
+				Ink.field(self,origin,extent,hero.kit,hero.color,effect_time,fx_settings.detail)
+		if buff>0 and hero.kit==Kit.LYCAN:
+			var age := hero.skill_b.duration+inventory.value("turbo")-buff
+			if age>=0 and age<0.4:
+				var reach := hero.skill_b.reach
+				for i in 2:
+					var f := clampf(age*3-i*0.22,0,1)
+					draw_arc(Vector2.ZERO,reach*f,0,TAU,48,Color(hero.color,1-f),3,true)
+		if grab_time>0 and is_instance_valid(grab_target):
+			var target := to_local(grab_target.global_position)
+			var bolt := PackedVector2Array()
+			for j in 9:
+				var offset := sin(j*5+effect_time*65)*sin(PI*j/8)*7
+				bolt.append(target*j/8+target.normalized().orthogonal()*offset)
+			draw_polyline(bolt,Color(hero.color,0.55),6,true)
+			draw_polyline(bolt,Color.WHITE,1.6,true)
 	var t := effect_time
 	var aura_colors := [Color("ffbe4f"), Color("67d4ff"), Color("ff6b8a")]
 	for i in 3:
@@ -742,19 +791,11 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
 			draw_texture_rect_region(LYCAN_ULT_ART, Rect2(-72, -82, 144, 144), lreg, Color(1, 1, 1, 0.92))
 			draw_set_transform(Vector2.ZERO)
-	if hero and hero.kit == Kit.SACI:
-		var sf := int(t * 15.0) % 8
-		var sc := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
-		var sreg := Rect2(Vector2((sf % 4) * sc.x, (sf / 4) * sc.y), sc)
-		if buff > 0.0:
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
-			draw_texture_rect_region(SACI_VFX_ART, Rect2(-60, -54, 120, 108), sreg, Color(1, 1, 1, 0.88))
-			draw_set_transform(Vector2.ZERO)
-		if ultimate > 0.0:
-			var sr: float = maxf(hero.ultimate.reach, 46.0) * 1.4
-			draw_set_transform(to_local(center), 0.0, Vector2(signf(hurricane_dir.x) if absf(hurricane_dir.x) > 0.1 else 1.0, 1.0))
-			draw_texture_rect_region(SACI_VFX_ART, Rect2(-sr, -sr, sr * 2.0, sr * 2.0), sreg, Color(1, 1, 1, 0.9))
-			draw_set_transform(Vector2.ZERO)
+	if hero and hero.kit == Kit.SACI and fx_settings.detail > 0 and not fx_settings.reduced_motion:
+		if buff > 0:
+			current_wind.paint(Layer.VORTEX,Vector2(0,16),Vector2(104,42),0,t,Color("77ffda"),Color("357aff"))
+		if ultimate > 0:
+			accent.paint(Layer.WIND,to_local(center)+Vector2(0,-24),Vector2(116,134),0,t,Color("58f7ec"),Color("5d42ff"))
 	if hero and hero.kit == Kit.FRANK and is_instance_valid(grab_target) and grab_time > 0.0:
 		var ff := int(t * 16.0) % 8
 		var fc := FRANK_VFX_ART.get_size() / Vector2(4.0, 2.0)
@@ -777,6 +818,16 @@ func _draw() -> void:
 		for i in 4:
 			var axis := Vector2.from_angle(i*PI/2)
 			draw_line(origin+axis*(r-8),origin+axis*r,hero.color,3,true)
+	var wave_age := (effect_time-shield_event)/0.28
+	if shield_event>=0 and wave_age>=0 and wave_age<1 and hp>0 and fx_settings.detail>0 and not fx_settings.reduced_motion:
+		var wave_radius := 30+wave_age*18 if shield_break else 30+14*pow(1-wave_age,2)
+		for i in 6:
+			var arc := i*TAU/6+wave_age*0.25
+			var gap := 0.08+wave_age*0.34 if shield_break else 0.1
+			draw_arc(Vector2.ZERO,wave_radius,arc+gap,arc+TAU/6-gap,9,Color("ffeabb",1-wave_age),2.5,true)
+			if shield_break and fx_settings.detail==2:
+				var dir := Vector2.from_angle(arc)
+				draw_line(dir*wave_radius,dir*(wave_radius+6),Color("ffbf54",1-wave_age),2,true)
 	if shield > 0:
 		var gold := Color("ffda81")
 		draw_circle(Vector2.ZERO,30,Color(gold,0.11))
@@ -790,8 +841,6 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO,25,-2.65,-1.85,12,Color.WHITE,2,true)
 	if buff > 0 or rushing > 0:
 		draw_arc(Vector2.ZERO, 32, 0, TAU, 40, hero.color, 2)
-	if buff > 0 and hero.kit == Kit.SACI:
-		_wind(Vector2.ZERO, 34, buff)
 	if hero.kit>=Kit.BANSHEE:
 		extra.paint(self)
 		return
@@ -801,15 +850,10 @@ func _draw() -> void:
 	var radius := 40.0 if hero.kit == Kit.LYCAN else hero.ultimate.reach+inventory.value("night_swarm")
 	draw_circle(offset, radius, Color(hero.color, 0.09))
 	draw_arc(offset, radius, 0, TAU, 80, hero.color, 2)
-	if hero.kit == Kit.SACI:
-		_wind(offset, radius * 0.55, ultimate)
-	elif hero.kit == Kit.VESPER:
-		for i in 12:
-			var p := Vector2.from_angle(i * TAU / 12 + ultimate * 3) * radius * (0.45 + (i % 3) * 0.2)
-			draw_polyline(PackedVector2Array([p + Vector2(-9,-5), p, p + Vector2(9,-5)]), hero.color, 3)
-
-func _wind(origin: Vector2, radius: float, time: float) -> void:
-	for i in 6:
-		var angle := time * 9 + i
-		var p := origin + Vector2(0, (2 - i) * radius * 0.32)
-		draw_arc(p, radius * (0.45 + i * 0.1), angle, angle + 4.6, 32, hero.color, 2)
+	if hero.kit == Kit.VESPER:
+		if fx_settings.reduced_motion or fx_settings.detail==0:
+			return
+		for i in 8:
+			var p := Vector2.from_angle(i * TAU / 8 + ultimate * 3) * radius * (0.45 + (i % 3) * 0.2)
+			var flap := sin(t*20+i)*6
+			draw_colored_polygon(PackedVector2Array([p+Vector2(-9,flap-3),p+Vector2(0,-2),p+Vector2(9,flap-3),p+Vector2(4,3),p+Vector2(0,6),p+Vector2(-4,3)]),hero.color)

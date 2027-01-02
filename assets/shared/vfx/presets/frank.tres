@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Lightning"
+primary_color = Color(0.42, 0.929, 0.549, 1)
+secondary_color = Color(0.651, 1, 0.949, 1)
+intensity = 1.3
+duration = 0.40
+speed = 260.0
+particle_amount = 18
+loop = false

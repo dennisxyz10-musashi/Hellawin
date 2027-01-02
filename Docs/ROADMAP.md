@@ -2,6 +2,30 @@
 
 ## Progresso compartilhado
 
+- [x] M04-25 · Regressão automatizada local da v0.0.32. Ver MSG-083 para limites e próximos testes.
+
+- [ ] M04-24 · Precisão da mira, efeitos de salto, leitura de alcance das torres, placas de vida e selva do Neon. Código local aguardando validação.
+
+- [ ] M04-23 · Ataque antecipado, animação e contraste dos heróis, atmosfera dos mapas e painel de renascimento implementados localmente. Validação pendente.
+
+- [ ] M06-09, M02-18, M04-22 e M03-41 · Leitura de objetivos no Egito, descida, animações e proteção de aliados. Implementação local aguardando validação.
+
+- [ ] M06-08, M02-17 e M03-40 · Identidade visual do Egito, travessias, animações e coordenação ofensiva dos bots. Código local aguardando validação.
+
+- [ ] M06-07 e M02-16 · Revisão de Pharaoh.exe e da movimentação dos heróis. Implementada localmente, validação suspensa.
+
+- [ ] M03-39 e M04-21 · Apoio defensivo, esquiva, avisos e efeitos de cerco em desenvolvimento local. Aguardar rodada geral.
+
+- [ ] M03-38 e M04-20 · IA, comandos antecipados, marcação de alvos e efeitos de habilidades. Implementação local aguardando rodada geral.
+
+- [ ] M04-19 e M05-15 · Segunda rodada de efeitos, indicadores e informações de itens no código local. Conferir leitura com efeitos simultâneos e sincronização na próxima rodada autorizada.
+
+- [ ] M04-17 e M04-18 · Integrados no código os novos efeitos e o HUD. Validar na rodada geral com M04-16.
+- [ ] M03-37 · Instrumentação de rotas pronta para coleta. Comparar contra Ankh nos dois lados antes de ajustar a IA.
+
+- [x] M04-15 · Animações de combate, sinais de perigo e confirmação de dano. Versão local.
+- [ ] M04-16 · Validar a leitura dos efeitos em combates simultâneos com jogadores.
+
 - [x] M04-14 · Tab exibe em tempo real a tarefa de cada bot aliado.
 - [x] M03-36 · Substituição do defensor, avaliação da cobertura e agrupamento na rota de cerco.
 
@@ -70,7 +94,7 @@ Abra a [lista de tarefas](TAREFAS.md) para ver o responsável, os testes e o pon
 
 ## Situação em 31/12/2026
 
-v0.0.30 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, escolha os cinco bots ou mantenha o sorteio e confirme. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. Pharaoh.exe · Solo β abre o protótipo jogável. Egito · Prévia mantém o esboço. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
+v0.0.31 experimental. O commit 889765f preserva a v0.0.9 validada. O modo 3v3 contra bots usa Neon Graveyard. Escolha um retrato, escolha os cinco bots ou mantenha o sorteio e confirme. Reiniciar mantém os seis heróis. O modo [Sala privada](NET_PLAN.md) permite duelo e Neon Graveyard em rede local. Pharaoh.exe · Solo β abre o protótipo jogável. Egito · Prévia mantém o esboço. Apenas Neon Graveyard participa do sorteio. Continuam pendentes os testes presenciais, balanceamento com jogadores, arte final e Steam Deck.
 
 ## Neon Graveyard v0.0.10
 

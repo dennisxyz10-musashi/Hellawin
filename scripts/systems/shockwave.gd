@@ -74,21 +74,63 @@ func _physics_process(delta: float) -> void:
 					target.restrain(control.call(skill.duration,target), skill.snare_radius)
 	stopped = stopped or traveled >= skill.effective_reach()
 
+const Ink = preload("res://scripts/battle_ink.gd")
+
 func _draw() -> void:
-	var green := Color(0.35, 1, 0.58, tail / 0.25)
-	draw_set_transform(Vector2.ZERO, 0, Vector2(side, 1))
-	if age < WINDUP + 0.22:
-		var y := -100.0 * (1.0 - minf(age / WINDUP, 1.0))
-		draw_rect(Rect2(6, y - 54, 46, 46), Color(0.13, 0.47, 0.32))
+	var settings = get_node("/root/Music")
+	var rich: bool = settings.detail>0 and not settings.reduced_motion
+	var green := Color(0.35,1,0.58,clampf(tail/0.25,0,1))
+	if rich and age>=WINDUP:
+		Ink.FX.stamp(self,Ink.FX.flash,Vector2(side*traveled,-13),52,green)
+		Ink.FX.stamp(self,Ink.SMOKE,Vector2(side*maxf(0,traveled-42),-18),58,green,age)
+	draw_set_transform(Vector2.ZERO,0,Vector2(side,1))
+	if age<WINDUP+0.18:
+		var y := -94.0*(1.0-pow(minf(age/WINDUP,1),2)) if rich else 0.0
+		var cuff := Rect2(8,y-66,42,32)
+		var thumb := PackedVector2Array([Vector2(38,y-45),Vector2(58,y-41),Vector2(63,y-24),Vector2(49,y-23),Vector2(41,y-32)])
+		draw_colored_polygon(thumb,Color("24635d"))
+		draw_polyline(thumb,green,2,true)
+		draw_rect(cuff,Color("203343"))
+		draw_rect(cuff,green,false,3)
+		for bolt in [14,44]:
+			draw_circle(Vector2(bolt,y-57),3,Color("89abb7"))
+		draw_circle(Vector2(29,y-54),9,Color("113141"))
+		draw_circle(Vector2(29,y-54),6,green)
+		draw_circle(Vector2(29,y-54),3,Color.WHITE)
 		for i in 4:
-			draw_rect(Rect2(1 + 14 * i, y - 24, 12, 24), green)
-		draw_line(Vector2(6, y - 32), Vector2(52, y - 32), Color.WHITE, 4)
-	if age < WINDUP:
+			var h := 28+sin(i*PI/3)*5
+			var knuckle := Rect2(2+14*i,y-h,13,h)
+			draw_rect(knuckle,Color("174456"))
+			draw_rect(knuckle,green,false,2)
+			draw_line(knuckle.position+Vector2(3,5),knuckle.position+Vector2(9,5),Color.WHITE,2)
+		draw_line(Vector2(7,y-41),Vector2(50,y-41),green,5)
+	if age<WINDUP:
 		return
-	for i in 8:
-		var x := traveled - i * 21
-		if x < 0:
+	if rich and traveled>2:
+		# Fragmentos presos ao avanço da frente, sem criar corpos físicos.
+		for i in 7:
+			var phase := fposmod(traveled/105.0+i*0.37,1.0)
+			var dx := phase*(62+8*i)
+			if dx>=traveled:
+				continue
+			var h := 4*phase*(1-phase)*skill.wave_height*(0.42+0.07*i)
+			var p := Vector2(traveled-dx,-h-4)
+			var edge := Vector2.from_angle(phase*6+i)*(3+i%3)
+			var cross_edge := edge.orthogonal()*0.65
+			var opacity := green.a*(1-phase)
+			draw_colored_polygon(PackedVector2Array([p-edge,p+cross_edge,p+edge,p-cross_edge]),Color("223855",opacity))
+			draw_line(p+cross_edge,p+edge,Color("caffd6",opacity),1.5,true)
+	for i in 9:
+		var x := traveled-i*18
+		if x<1:
 			break
-		var h := skill.wave_height * (1.0 - i * 0.11)
-		draw_colored_polygon(PackedVector2Array([Vector2(x-21,0), Vector2(x-4,-h), Vector2(x,0)]), green)
-	draw_line(Vector2(maxf(0, traveled-165),-3), Vector2(traveled,-3), Color.WHITE, 5)
+		var h := skill.wave_height*(1.0-i*0.1)*(0.82+0.17*cos(i*4))
+		var tip := Vector2(x,-h)
+		var base := Vector2(maxf(0,x-24),0)
+		var joint := Vector2(maxf(0,x-6),-h*0.39)
+		draw_colored_polygon(PackedVector2Array([base,tip,Vector2(x,0)]),Color("193c4d",green.a))
+		draw_colored_polygon(PackedVector2Array([base,tip,joint]),Color(green,green.a*0.7))
+		draw_line(base,tip,green,2.5,true)
+		if rich:
+			draw_line(tip,tip+Vector2(-3,-6),Color(Color.WHITE,green.a),2,true)
+	draw_line(Vector2(maxf(0,traveled-165),-3),Vector2(traveled,-3),green,4)

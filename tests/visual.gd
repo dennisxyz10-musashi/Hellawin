@@ -44,6 +44,8 @@ func run() -> void:
 			await physics_frame
 			fighter.get_node("Combat/Skills").cast(1,Vector2.RIGHT)
 			await snap("grip")
+			if OS.get_cmdline_user_args().has("battle"):
+				await hero_gallery(fighter)
 			for kit in range(9,13):
 				fighter.get_node("Combat")._select(kit)
 				fighter.position = Vector2(520,506)
@@ -132,6 +134,8 @@ func run() -> void:
 			level.overview = false
 			level.hero.position = Vector2(1580,1296)
 			await snap("jungle")
+			if OS.get_cmdline_user_args().has("battle"):
+				await unit_gallery(level)
 			level.hero.position = Vector2(1270,696)
 			await snap("fog")
 			for outer in [true,false]:
@@ -151,3 +155,65 @@ func run() -> void:
 	root.get_node("Music").stop()
 	await create_timer(0.3).timeout
 	quit()
+
+# Galeria opcional de poses em combate. Só altera o estado das cenas de teste.
+func hero_gallery(fighter) -> void:
+	var combat = fighter.get_node("Combat")
+	var skills = combat.get_node("Skills")
+	for kit in combat.roster.size():
+		combat._select(kit)
+		fighter.position = Vector2(530,506)
+		fighter.velocity = Vector2.ZERO
+		await physics_frame
+		combat.remaining = 0
+		combat.command(Vector2.RIGHT,true,false)
+		for tick in 3:
+			await physics_frame
+		combat.command(Vector2.RIGHT,false,false)
+		skills.cooldowns.clear()
+		skills.cast(0,Vector2.RIGHT)
+		await snap("spell_"+str(kit))
+		skills.cast(1,Vector2.RIGHT)
+		await snap("second_"+str(kit))
+		skills.cast(2,Vector2.RIGHT)
+		for tick in 7:
+			await physics_frame
+		await snap("ult_"+str(kit))
+		for tick in 24:
+			await physics_frame
+
+func unit_gallery(level) -> void:
+	var settings = root.get_node("Music")
+	var previous := [settings.detail,settings.reduced_motion]
+	var actors := []
+	for unit in level.units:
+		if unit.kind==level.Kind.NEUTRAL or unit.kind==level.Kind.TOWER or unit.kind==level.Kind.CORE:
+			actors.append(unit)
+	for i in 4:
+		actors.append(level.spawn(i%2,i/2,0,Vector2(985+55*i,720)))
+	for a in actors:
+		a.set_physics_process(false)
+		a.flash = 0.14
+		a.beam = a.position+Vector2.RIGHT*(68 if a.team==0 else -68)
+		if a.is_structure():
+			a.beam = a.position+Vector2((190 if a.team==0 else -190),a.size.y/2-24)
+		a.queue_redraw()
+	for mode in [2,1,0]:
+		settings.detail = mode
+		settings.reduced_motion = mode==0
+		for a in actors:
+			a.queue_redraw()
+		for spot in [Vector2(1650,1296),Vector2(1040,696),Vector2(560,1156)]:
+			level.hero.position = spot
+			level.hero.velocity = Vector2.ZERO
+			for a in actors:
+				if a.kind==level.Kind.CORE:
+					a.marked = a.beam
+					a.flash = 0
+					a.slam_left = 0.23
+					a.queue_redraw()
+			await snap("units_%d_%d"%[mode,spot.x])
+	settings.detail = previous[0]
+	settings.reduced_motion = previous[1]
+	for a in actors:
+		a.set_physics_process(true)

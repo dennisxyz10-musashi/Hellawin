@@ -55,7 +55,7 @@ func run() -> void:
 	w.hero.position = Vector2(1600,696)
 	s.hp = int(p.max_hp*0.15)
 	var retreat = b.think(w,p,0.3)
-	check(retreat.move_x>0 and not b.recalling and not retreat.attack,"recua diante do adversário")
+	check(retreat.move_x>0 and not b.recalling and retreat.attack and retreat.aim.x<0,"Vesper recua atirando no adversário visível fora das torres")
 	w.hero.position = w.SPAWN
 	var recall = b.think(w,p,0.3)
 	check(b.recalling and recall.move_x==0,"canaliza retorno fora do perigo")

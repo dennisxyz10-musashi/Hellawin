@@ -86,7 +86,7 @@ func _build_map() -> void:
 			_surface(_mirror(side,590),y,180,0,false)
 			_surface(_mirror(side,755),y,150,460 if not top else 0,top)
 			_surface(_mirror(side,890),y,120,0,false)
-			if top and not egyptian:
+			if top:
 				continue # A travessia superior inteira usa uma única colisão.
 			_surface(_mirror(side,1025),y,150,440 if not top else 0,top)
 			_surface(bridge,y,340,440 if not top else 0,top,true)
@@ -95,14 +95,12 @@ func _build_map() -> void:
 		_surface(_mirror(side,890),MIDDLE,120,0,false)
 		_surface(_mirror(side,1025),MIDDLE,150,460,true)
 		_surface(_mirror(side,1180),MIDDLE,160,280,true)
+		_surface(_mirror(side,1105),1370,216 if egyptian else 128,190,true)
+		_surface(_mirror(side,1170),908,204 if egyptian else 164,188,true)
 		if egyptian:
-			_surface(_mirror(side,1416),1320,232,0,false)
-		_surface(_mirror(side,1105),1370,128,190,true)
-		_surface(_mirror(side,1170),908,128 if egyptian else 164,188,true)
-		if egyptian:
-			_surface(_mirror(side,1340),1010,96,290,true)
+			_surface(_mirror(side,1385),1010,250,290,true)
 		var shuttle := AnimatableBody2D.new()
-		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(148 if egyptian else 184,14), Color("55346c"))
+		_block(shuttle, Vector2(_mirror(side,830),949),Vector2(204 if egyptian else 184,14), Color("55346c"))
 		shuttle.get_child(0).one_way_collision = true
 		shuttle.add_to_group("one_way")
 		shuttle.set_meta("jump_height",229 + rules.jump_clearance)
@@ -116,12 +114,11 @@ func _build_map() -> void:
 		_surface(WIDTH/2,1320,JUNGLE_WIDTH,310,true)
 		_surface(WIDTH/2,FLOORS[1],464,300,false)
 		return
-	_surface(WIDTH/2 - 161,720,142,0,false)
-	_surface(WIDTH/2,720,180,0,true)
-	_surface(WIDTH/2 + 161,720,142,0,false)
-	_surface(WIDTH/2,1010,220,310,true)
-	_surface(WIDTH/2,1320,520,320,true)
-	_surface(WIDTH/2,1620,464,300,false)
+	# Galeria do templo com duas aberturas laterais de 52 px.
+	_surface(WIDTH/2,FLOORS[0],WIDTH-1900,0,true)
+	_surface(WIDTH/2,1010,220,290,true)
+	_surface(WIDTH/2,1320,JUNGLE_WIDTH,310,true)
+	_surface(WIDTH/2,FLOORS[1],464,300,false)
 
 func _surface(x: float, y: float, width: float, rise: float, drop: bool, _fog := false) -> void:
 	var body := StaticBody2D.new()
@@ -148,9 +145,7 @@ func _teleport() -> void:
 	hero.rooted = 0
 	skills._end_rush()
 	skills.previous = SPAWN
-	if is_instance_valid(hero.ignored_floor):
-		hero.remove_collision_exception_with(hero.ignored_floor)
-		hero.ignored_floor = null
+	hero.reset_passage()
 	recall = 0
 
 func _return_home(delta: float) -> void:
@@ -370,6 +365,16 @@ func _hit_player(_player,amount: int) -> void:
 		respawn = minf(progress.rules.return_cap, rules.respawn_delay + (progress.level()-1)*progress.rules.return_per_level)
 		hero.hide()
 		hero.process_mode = Node.PROCESS_MODE_DISABLED
+
+# Saída horizontal mais curta que não termina atrás do portão invulnerável.
+func slam_exit(core, body: Node2D) -> float:
+	var shape = body.get_node("CollisionShape2D").shape
+	var margin: float = SAFE_GATE+5+shape.size.x*0.5
+	var outward := 1.0 if core.team==0 else -1.0
+	if _mirror(core.team,core.marked.x)-SLAM_RADIUS <= margin:
+		return outward
+	var side := signf(body.position.x-core.marked.x)
+	return side if side!=0 else outward
 
 func slam(unit, point: Vector2) -> void:
 	for enemy in units.duplicate() + players_in_world():

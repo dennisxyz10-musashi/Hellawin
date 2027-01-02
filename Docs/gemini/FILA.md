@@ -73,3 +73,75 @@ Para cada entrada registre data, ID, estado, arquivo, commit consultado, evidên
   - `assets/art/jack_vfx.png` (arco flamejante laranja/dourado/roxo)
   - `assets/art/cerberus_vfx.png` (três feixes elementais: fogo, gelo e raio)
 - **Status do elenco (13/13):** todos os 13 heróis (Lycan, Vesper, Frank, Saci, Phantom, Ankh, Banshee, Jack, Cerberus, Medusa, Taurus, Boitatá e Yeti) agora possuem spritesheet de movimento, retrato `128×128` e spritesheet de VFX em `assets/art/`. Nenhum script ou cena do Codex foi modificado.
+
+
+### 01/01/2027 · Cenário visual do segundo mapa (`Pharaoh.exe`) · Commit `ceaa687`
+- **Criado:** `assets/art/pharaoh_exe.png` (`1672×940`, mesma escala 1:2 de `neon_graveyard.png`), com céu noturno de eclipse cibernético, pirâmides com circuitos dourados/turquesa, bases azul/vermelha com brilho de obeliscos, duas rotas (`y = 360` e `810`), corredor central (`y = 590`), pontes holográficas e cripta central da jungle (`y = 505` e `660`) alinhados às coordenadas de `world.gd`.
+- Nenhum script ou cena em uso pelo Codex foi modificado.
+
+
+### 01/01/2027 · Arte atualizada de `Pharaoh.exe` com 8 torres + prévia no menu
+- **Atualizado:** `assets/art/pharaoh_exe.png` (`2000×857`) usando a arte ilustrada fornecida pelo criador e adicionada a **segunda torre interna em cada uma das 4 rotas** (2 torres azuis e 2 vermelhas por lane, total 8 torres).
+- **Atualizado:** `scripts/pharaoh_preview.gd` agora exibe `assets/art/pharaoh_exe.png` com destaque interativo das áreas (`Obeliscos`, `Ritual`, `Nilo`, `Esfinges`) e partículas de tempestade de areia no ritual central.
+
+
+### 01/01/2027 · Auditoria de balanceamento dos 13 heróis + Exclusivos Leva 3 · Commit `56ef420`
+- **Criado:** `Docs/gemini/BALANCEAMENTO_13_HEROIS.md` — tabela comparativa real (HP, DPS básico, alcance, velocidade, salto e TTK teórico dos 13 `.tres` em `data/heroes/`), destacando outliers para o playtest (ex.: Medusa com `39,7 DPS`, Taurus `45,6 DPS` / `745` salto, Yeti `78 px` alcance, Lycan `88,9 DPS`).
+- **Criado:** `Docs/gemini/EXCLUSIVOS_LEVA3.md` — proposta **EM ABERTO** de 24 exclusivos para Medusa, Taurus, Boitatá e Yeti, fechando a meta conceitual do GDD §6.1 (**78 exclusivos** no total para os 13 heróis).
+- Nenhum script, cena ou `.tres` foi alterado.
+
+
+### 01/01/2027 · Pesquisa de assets livres no GitHub (CC0 / MIT / OFL)
+- **Criado:** `Docs/gemini/GITHUB_ASSETS_LIVRES.md` — catálogo curado de repositórios GitHub com licenças comerciais seguras (**MIT**, **CC0**, **SIL OFL 1.1**) cobrindo VFX/shaders nativos para Godot 4 (`GODOT-VFX-LIBRARY`, `godot-4-free-vfx`, `godot-stylized-2d-vfx-lite`), SFX CC0 (`plinkfx`, amostras Kenney) e fontes cyberpunk/góticas (`cyberpunkfonts`, `general-gothic`, `fonts-cc0`).
+- Nenhum arquivo de código ou asset externo foi baixado automaticamente; verificar o `LICENSE` no commit antes da importação.
+
+
+### 01/01/2027 · Aquisição seletiva de assets 100% livres (CC0 / MIT / ISC / OFL)
+- **Baixado (`1,86 MB` total em `assets/third_party/` + cópias em `assets/shared/`):**
+  - **18 texturas de partícula** (`Calinou/kenney-particle-pack`, commit `ab70866`, **CC0 1.0**)
+  - **2 fontes tipográficas** (`Oxanium.ttf` e `Exo2.ttf` de `google/fonts`, commit `d50d12f`, **SIL OFL 1.1**)
+  - **12 ícones SVG de UI** (`lucide-icons/lucide`, commit `3a60c05`, **ISC**)
+  - **5 SFX WAV 16-bit** (`receptron/jinglescript`, commit `be349f6`, **MIT / Kenney CC0**)
+  - **4 shaders VFX Godot 4** (`kai777123/godot-4-free-vfx`, commit `30d1276`, **MIT**)
+- **Proveniência:** cada pasta em `assets/third_party/` contém `LICENSE`/`OFL.txt` original + `SOURCE.txt`. Documentado em `Docs/ASSET_CATALOG.md`, `Docs/ASSET_LICENSES.md`, `Docs/THIRD_PARTY_NOTICES.md`, `Docs/VFX_REUSE_PLAN.md` e `Docs/ASSET_PIPELINE.md`.
+- **Verificação Godot 4.8:** `--import` concluído sem erros e `tests/sfx.gd` passou **37/37 OK** (saída `0`). Nenhum arquivo de gameplay ou arte oficial foi modificado.
+
+
+### 01/01/2027 · Nova arte definitiva de referência de `Pharaoh.exe` aplicada
+- **Atualizado:** `assets/art/pharaoh_exe.png` (`1920×819`) com a nova arte fornecida pelo criador (Faraós Colossais nas bases azul/vermelha, 2 torres de Anúbis por rota em cada time, Templo da Esfinge central com múmias/escaravelhos e elevadores de energia).
+- **Atualizado:** `scripts/pharaoh_preview.gd` com legendas e retângulos de destaque realinhados aos novos pontos do cenário (`Obeliscos`, `Ritual`/Esfinge, `Nilo`/Catacumbas e `Bases`/Faraós).
+
+
+### 01/01/2027 · 3 módulos isolados do roadmap criados e validados na Godot 4.8 (zero conflito com Codex)
+- **M04-06 (Biblioteca Modular de VFX — 20 famílias):** `scripts/systems/vfx_style.gd` + `scripts/systems/vfx_spawner.gd` (usando os 18 PNGs **Kenney CC0** de `assets/shared/vfx/textures/`, 100% desacoplado de dano/colisão, com perfis de qualidade `100% / 65% Steam Deck / 30% reduced_motion`) + `tests/vfx_library.gd` (**6/6 OK**, saída `0`).
+- **M04-07 (Tema Global de UI HELLAWIN):** `scripts/systems/hellawin_theme.gd` (carregando as fontes **SIL OFL 1.1** `Oxanium.ttf` e `Exo2.ttf` de `assets/shared/ui/fonts/`, estilos de botão, foco de controle e painéis `#120e24` / `#ffab55` / `#52ddff`) + `tests/hellawin_theme.gd` (**6/6 OK**, saída `0`).
+- **M03-08 (Layout estrutural de `Pharaoh.exe`):** `scripts/systems/pharaoh_layout.gd` (coordenadas espelhadas das 8 torres de Anúbis, 2 Faraós Living Core, 3 neutros da Esfinge e elevadores de energia alinhados a `assets/art/pharaoh_exe.png`) + `tests/pharaoh_layout.gd` (**4/4 OK**, saída `0`).
+- Nenhum script/cena em uso pelo Codex foi modificado.
+
+
+### 01/01/2027 · 18 presets `.tres` da biblioteca modular de VFX criados e validados (`M04-08` / `M04-09`)
+- **Criados (`assets/shared/vfx/presets/*.tres`, editáveis no Inspetor, UTF-8 sem BOM):**
+  - **14 heróis (incluindo Curupira):** `lycan`, `vesper`, `frank`, `ankh`, `phantom`, `jack`, `banshee`, `cerberus`, `saci`, `curupira`, `taurus`, `medusa`, `yeti`, `boitata`.
+  - **4 eventos de mundo/UI:** `blood_moon`, `sandstorm`, `tower_fall`, `gold_pickup`.
+- **Verificação Godot 4.8:** `tests/vfx_presets.gd` validou carregamento e instanciação dos **18/18 presets** pelo `VfxSpawner` (`EXIT=0`). Nenhum arquivo em uso pelo Codex foi modificado.
+
+
+### 01/01/2027 · Atalhos de mouse para Q (clique do scroll) e E (botão direito)
+- **Atualizado:** `project.godot` — adicionados `InputEventMouseButton` `button_index: 3` (clique do scroll) em `skill_a` (`Q`) e `button_index: 2` (botão direito) em `skill_b` (`E`), preservando `Q`/`E` no teclado e `LB`/`RB` no controle.
+
+
+### 01/01/2027 · Animações de ataque de creeps/neutros nos 2 mapas + refino visual egípcio
+- **Atualizado `scripts/systems/world_unit.gd`:** adicionadas animações distintas de ataque (`flash = 0.22 s`) para **Neon Graveyard** e **Egyptian Eclipse**: avanço direcional + inclinação + squash/stretch; arco de garra + `spark_01.png` (CC0) para melee (`ZOMBIE`/Múmia); projétil luminoso animado com `flare_01.png` para ranged (`SKELETON`/Escaravelho); onda de impacto + `trace_01.png` para monstros da jungle (`NEUTRAL`).
+- **Atualizado `scripts/egypt_art.gd`:** refino cel-shaded com contorno escuro, braço articulado de ataque na Múmia e asas/carapaça energética pulsante nos Escaravelhos.
+- **Inventário:** `graveyard_units.png` já contém a arte cel-shaded mais fiel do acervo atual para Neon Graveyard (sem sprites soltos melhores no acervo).
+- **Verificação Godot 4.8:** `tests/world.gd` passou integralmente (`EXIT=0`).
+
+
+### 01/01/2027 · Refino da HUD de partida inspirada em Heroes of the Storm (13 heróis + retrato clicável + Teleporte F)
+- **Criado `scripts/ability_icons.gd`:** biblioteca visual leve com representações próprias (paleta, geometria vetorial cel-shaded, ícones Lucide ISC e texturas Kenney CC0) para **todos os 13 heróis** (`Ataque básico`, `Q`, `E`, `Ultimate` e `Passiva`) além do ícone de **Teleporte de volta para a base (`F`)**.
+- **Atualizado `scripts/match_hud.gd`:**
+  - Layout flutuante no estilo HotS (oculta a faixa sólida `$Bottom`), mantendo a identidade visual HELLAWIN (`#110c24`, `#ffab55`, `#59dcff`, fontes `Oxanium.ttf` e `Exo2.ttf`).
+  - **Canto inferior esquerdo:** retrato hexagonal do herói + distintivo de nível + medalhão pulsante de talento + barras inclinadas de Vida (segmentada) e XP. **Clicar no retrato abre/fecha um menu suspenso de seleção de talentos** logo acima, sem pausar a tela inteira e com trilha dos 5 marcos (`3 · 6 · 9 · 12 · 15`).
+  - **Canto inferior central:** dock hexagonal de habilidades com `LMB` (Ataque), `Q / M3`, `E / RMB`, `Ultimate` (`ESP`, com cadeado roxo e progresso até o Nv. 12), `Passiva` (`P`, com carga/elemento/ressonância ao vivo) e, no lugar da runa `B`, o **Teleporte para a base (`F`)** com portal luminoso, arco de canalização durante o retorno e aviso dourado `LOJA` quando na base — mais tooltip flutuante ao passar o mouse sem bloquear cliques na arena.
+  - **Canto inferior direito:** faixa compacta de Ouro + 6 slots da HELLSHOP encaixada sob o Minimapa, sem sobreposição em `1280×800`.
+- **Verificação Godot 4.8:** `tests/hud_hots.gd` (**22/22 OK**, `EXIT=0`) e `tests/progression.gd` (**20/20 OK**, `EXIT=0`); todos os checks de HUD em `tests/presentation.gd` passaram sem erros de script. Nenhum arquivo de gameplay do Codex foi alterado.

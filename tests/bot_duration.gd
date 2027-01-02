@@ -65,7 +65,15 @@ func run() -> void:
 	var defense := [0,0]
 	var joint := [0,0]
 	var changes := [0,0]
-	var lanes := [0,0,0,1,1,0]
+	var lanes := [-1,-1,-1,-1,-1,-1]
+	var after_death := [false,false,false,false,false,false]
+	var last_switch := [-100,-100,-100,-100,-100,-100]
+	var respawn_changes := [0,0]
+	var quick_returns := [0,0]
+	var transit := [0,0]
+	var traveling := [false,false,false,false,false,false]
+	var threatened := [0,0]
+	var covered := [0,0]
 	var retreats := [0,0]
 	var deaths := [0,0]
 	var last_dead := [0,0,0,0,0,0]
@@ -86,9 +94,27 @@ func run() -> void:
 			var team: int = i%2
 			var hero = w.fighters[i]
 			var brain = w.brains[i]
-			if lanes[i]!=brain.lane:
-				changes[team] += 1
+			if w.seats[i].deaths != last_dead[i]:
+				after_death[i] = true
+				last_switch[i] = -100
+				traveling[i] = false
+			if w.living(hero):
+				if lanes[i] >= 0 and lanes[i] != brain.lane:
+					if after_death[i]:
+						respawn_changes[team] += 1
+					else:
+						changes[team] += 1
+						if second - last_switch[i] <= 8:
+							quick_returns[team] += 1
+						last_switch[i] = second
+						traveling[i] = true
 				lanes[i] = brain.lane
+				after_death[i] = false
+				if traveling[i]:
+					if absf(hero.position.y-w.FLOORS[brain.lane]) <= 130:
+						traveling[i] = false
+					else:
+						transit[team] += 1
 			if brain.defending and w.living(hero):
 				defense[team] += 1
 			if w.open_core(1-team) and w._mirror(team,hero.position.x)>w.WIDTH-1040:
@@ -100,6 +126,24 @@ func run() -> void:
 						retreats[team] += 1
 				deaths[team] += w.seats[i].deaths-last_dead[i]
 			last_dead[i] = w.seats[i].deaths
+		# Uma amostra por torre externa com herói inimigo no alcance.
+		for tower in w.units:
+			if tower.kind != w.Kind.TOWER or not tower.outer or tower.hp <= 0:
+				continue
+			var enemy_near := false
+			var ally_near := false
+			for slot in w.fighters.size():
+				var fighter = w.fighters[slot]
+				if not w.living(fighter) or fighter.position.distance_to(tower.position) > tower.reach:
+					continue
+				if slot % 2 == tower.team:
+					ally_near = true
+				else:
+					enemy_near = true
+			if enemy_near:
+				threatened[tower.team] += 1
+				if ally_near:
+					covered[tower.team] += 1
 		for side in 2:
 			if attackers[side]>=2:
 				joint[side] += 1
@@ -118,6 +162,8 @@ func run() -> void:
 		if w.finished:
 			break
 	print("COORD dupla_s=",joint," defesa_s=",defense," trocas=",changes)
+	print("ROTAS mesma_vida=",changes," apos_morte=",respawn_changes," retornos_8s=",quick_returns," transito_jogador_s=",transit)
+	print("TORRES externas_ameacadas_s=",threatened," com_aliado_s=",covered)
 	print("PRESENCA por posição em segundos=",pressure)
 	print("INVASAO equipes [azul, vermelha] jogador-segundos=",approaches," em recuo=",retreats," mortes observadas=",deaths)
 	print("CERCO bases [azul, vermelha] janelas de 1s expostas=",exposed," com dano=",siege," vida=",previous)

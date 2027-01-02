@@ -170,3 +170,13 @@ A composição recuperada preserva posições. O resumo agrupa os três aliados 
 A defesa do núcleo fica com o apoio ou, na ausência dele, com o bot vivo mais próximo da linha de fundo. O jogador nunca recebe uma ordem automática. Só ameaças visíveis contam. Uma tropa na rota aberta ainda contribui para calcular a pressão da rota. Para antecipar a defesa do núcleo pela rota, a IA exige um herói rival. Uma invasão central visível continua sendo um alerta direto.
 
 Ao sair da base, a cobertura considera aliados já presentes e heróis inimigos. Para antecipar a participação no cerco, o aliado que normalmente ficaria na outra rota consulta a pressão local e a rota de um atacante vivo que não esteja recuando. Não há bônus de atributos. O raio de defesa é ajustável no Inspetor de bot_world. A interface Tab consulta a decisão já tomada, sem alterar os comandos.
+
+## 01/01/2027 · v0.0.31 · Efeitos de combate
+
+Reutilizar as texturas Kenney CC0, os efeitos de cada herói e a arte graveyard_units do projeto. O atlas de unidades representa uma pose por criatura. A animação combina movimento, partes do atlas, silhuetas e texturas. Suavização em escalas menores só para as unidades. As imagens originais não foram alteradas. Nenhum pacote adicional. Os shaders locais do Vulnalux são 3D e dependem de caminhos de outro projeto.
+
+Mira confirmada apenas após dano positivo visível. A transmissão de um golpe do núcleo diferencia aviso e impacto pelo sinal do tempo restante, sem revelar alvos ocultos. O fim visual do golpe usa 0,14 s, sem prolongar o acerto ou a recarga. Atualizar as duas pontas da sala antes de jogar.
+
+## v0.0.32 · duelo privado
+
+Compactar os estados periódicos com FastLZ para reduzir o tamanho dos pacotes. A restauração confiável aplica o estado diretamente. Manter a mesma versão nas duas pontas.

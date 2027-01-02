@@ -36,6 +36,7 @@ func run() -> void:
 	check(combat.definition.hero_name == "Lycan" and target.hp == 400, "treino inicial")
 	combat.command(Vector2.RIGHT, true, false)
 	check(target.hp == 400, "alcance limitado")
+	check(combat.hit_time==0,"errar não confirma dano na mira")
 	await frames(25)
 	hero.position.x = 550
 	await frames(2)
@@ -51,6 +52,7 @@ func run() -> void:
 	await frames(6)
 	click.pressed = false
 	send(click)
+	check(combat.hit_time>0,"mira confirma dano aplicado")
 	var after_lycan: int = 400-combat.definition.damage
 	check(combat.definition.damage==31,"dano base experimental de Lycan")
 	check(target.hp == after_lycan and combat.remaining > 0, "clique e bloqueio por recarga")

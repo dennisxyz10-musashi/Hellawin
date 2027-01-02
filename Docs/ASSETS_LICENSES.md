@@ -2,6 +2,10 @@
 
 Documento de controle para a etapa **M10** (validação comercial antes da publicação), conforme `AGENTS.md`.
 
+## Efeitos de batalha
+
+[REEBOO Stylized 2D VFX Lite](https://github.com/REEBO0/godot-stylized-2d-vfx-lite/tree/0fb078c21e463fe16e93ee25dbb8ca970196e2d3) · © 2026 REEBOO Labs, MIT. Subconjunto em `addons/reeboo_fx2d` com slash, flash, blob, swirl, funções compartilhadas e texturas quad e noise. Licença preservada no diretório e em `assets/shared/CREDITS.txt`. O funil de vento do HELLAWIN usa as funções compartilhadas.
+
 ## Inventário atual de assets
 
 | Arquivo | Tipo | Procedência | Status comercial |

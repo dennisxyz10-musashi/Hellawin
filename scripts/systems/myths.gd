@@ -200,42 +200,145 @@ func _impact(s,t,spec: AbilityDefinition,snow: bool,fraction: float) -> void:
 	if s._deal(t,roundi(spec.damage*(1+fraction if snow else 1)))>0 and snow:
 		slow(s,t,spec.duration,spec.bonus)
 
+const Ink = preload("res://scripts/battle_ink.gd")
+
 func paint(s) -> void:
+	var detail: int = 0 if s.fx_settings.reduced_motion else s.fx_settings.detail
 	var kit: int = s.hero.kit
 	var color: Color = s.hero.color
+	if s.extra.flash > 0 and kit == K.TAURUS and s.extra.effect_slot == 1:
+		var pull := clampf(s.extra.flash/0.32,0,1)
+		var reach: float = s.hero.skill_b.reach
+		s.draw_arc(Vector2.ZERO,reach,0,TAU,52,Color(color,pull),2,true)
+		if detail>0:
+			for i in 10:
+				var a := i*TAU/10
+				var ray := Vector2.from_angle(a)
+				var tip := ray*reach*pull
+				var wing := ray.orthogonal()*5
+				var base := tip+ray*minf(14,reach*(1-pull))
+				s.draw_polyline(PackedVector2Array([base-wing,tip,base+wing]),Color("ffda8d",pull),2,true)
 	if zone_left>0:
 		var point: Vector2 = s.to_local(zone)
 		if kit==K.YETI:
 			for i in 5:
-				var base := point+Vector2(i*5-10,24)
-				var tip := base+Vector2(0,-76-sin(i*2)*13)
-				s.draw_line(base,tip,color,6,true)
-				s.draw_line(base,tip,Color.WHITE,2,true)
+				var base := point+Vector2(i*4-8,24)
+				var tip := base+Vector2((i-2)*2,-90+absi(i-2)*9)
+				var left := base+Vector2(-4,-55)
+				var right := base+Vector2(4,-55)
+				s.draw_colored_polygon(PackedVector2Array([base+Vector2(-3,0),left,tip,right,base+Vector2(3,0)]),color.darkened(0.24))
+				s.draw_colored_polygon(PackedVector2Array([base,left,tip]),color.lightened(0.45))
+				s.draw_line(tip,right,Color.WHITE,1.6,true)
+				if detail==2 and i%2==0:
+					Ink.FX.stamp(s,Ink.STAR,tip,9,Color.WHITE,s.effect_time)
 		elif kit==K.BOITATA:
 			var start: Vector2 = s.to_local(zone_start)
-			s.draw_line(start,point,Color(color,0.24),s.hero.skill_a.area_radius*2)
+			var width: float = s.hero.skill_a.area_radius
+			var offset := start.direction_to(point).orthogonal()*width
+			s.draw_line(start,point,Color(color,0.18),width*2)
+			var remaining := clampf(zone_left/s.hero.skill_a.duration,0,1)
+			for side in [-1,1]:
+				var a: Vector2 = start+offset*side
+				var b: Vector2 = point+offset*side
+				s.draw_line(a,b,Color(color,0.5),1.5,true)
+				s.draw_line(a,a.lerp(b,remaining),Color("ffdf90"),2,true)
 			for i in 18:
 				var foot := start.lerp(point,i/17.0)+Vector2.DOWN*21
-				s.draw_line(foot,foot+Vector2.UP*(20+12*sin(i+s.effect_time*7)),color,6,true)
+				if detail>0:
+					var h: float = 23+7*sin(i+s.effect_time*7)
+					Ink.FX.stamp(s,Ink.FLAME,foot+Vector2.UP*15,h,color,sin(i+s.effect_time*4)*0.22)
+				else:
+					s.draw_line(foot,foot+Vector2.UP*20,color,4,true)
 				s.draw_circle(foot,4,Color("75ffdb"))
 		else:
+			if detail>0:
+				Ink.FX.stamp(s,Ink.SIGIL,point,s.hero.skill_b.area_radius,color,s.effect_time*0.5)
 			s.draw_circle(point,s.hero.skill_b.area_radius,Color(color,0.24))
-			s.draw_arc(point,s.hero.skill_b.area_radius,0,TAU,48,color,2,true)
+			var pool: float = s.hero.skill_b.area_radius
+			var remaining := clampf(zone_left/s.hero.skill_b.duration,0,1)
+			s.draw_arc(point,pool,0,TAU,48,Color(color,0.55),2,true)
+			s.draw_arc(point,pool,-PI/2,-PI/2+TAU*remaining,48,Color("ddff81"),2.5,true)
+			if detail == 2:
+				for i in 7:
+					var phase := fposmod(s.effect_time*1.4+i*0.43,1.0)
+					var bubble := point+Vector2.from_angle(i*2.4)*pool*(0.32+0.08*i)
+					s.draw_arc(bubble+Vector2.UP*phase*8,1+phase*4,0,TAU,10,Color("cbff89",1-phase),1.4,true)
 	for shot in shots:
 		var pos: Vector2 = s.to_local(shot.pos)
 		var r := 7.0
 		if kit==K.YETI:
 			r = lerpf(10,s.hero.skill_a.area_radius,1-shot.left/s.hero.skill_a.reach)
-		s.draw_line(pos,pos-shot.dir*22,Color(color,0.6),r,true)
-		s.draw_circle(pos,r,color)
-		s.draw_circle(pos,r*0.65,Color.WHITE)
+		var axis: Vector2 = shot.dir
+		var normal := axis.orthogonal()
+		s.draw_line(pos,pos-axis*24,Color(color,0.32),r,true)
+		if kit == K.YETI:
+			var spin: float = s.effect_time * 4 if detail > 0 else 0.0
+			for i in 8:
+				var a := pos + Vector2.from_angle(spin+i*TAU/8)*r
+				var b := pos + Vector2.from_angle(spin+(i+1)*TAU/8)*r
+				var facet := Color("e3ffff").lerp(Color("3183e9"),0.5+0.47*sin(spin+i*PI/4))
+				s.draw_colored_polygon(PackedVector2Array([pos,a,b]),facet)
+				s.draw_line(a,b,Color("adfaff"),1.3,true)
+			if detail > 0:
+				Ink.FX.stamp(s,Ink.STAR,pos,r*1.25,Color.WHITE,spin)
+		else:
+			for side in [-1,1]:
+				var barb: Vector2 = pos-axis*12+normal*r*side
+				s.draw_colored_polygon(PackedVector2Array([pos+axis*11,barb,pos-axis*4]),Color("bdff73") if side==1 else Color("21b88d"))
+				s.draw_line(barb,pos-axis*22,Color("b375ed"),1.6,true)
+			s.draw_line(pos-axis*7,pos+axis*10,Color("fff1ad"),2,true)
 	if s.ultimate>0 and kit!=K.TAURUS:
 		var radius: float = s.hero.ultimate.reach
 		s.draw_circle(Vector2.ZERO,radius,Color(color,0.11))
 		s.draw_arc(Vector2.ZERO,radius,0,TAU,64,color,2,true)
 		if kit==K.MEDUSA:
+			s.draw_string_outline(ThemeDB.fallback_font,Vector2(-110,-94),"DESVIE O OLHAR",HORIZONTAL_ALIGNMENT_CENTER,220,16,4,Color("150d25"))
 			s.draw_string(ThemeDB.fallback_font,Vector2(-110,-94),"DESVIE O OLHAR",HORIZONTAL_ALIGNMENT_CENTER,220,16,Color("ffdb66"))
+			var eye := Vector2(-96,-100)
+			var age: float = s.hero.ultimate.duration-s.ultimate
+			var charge := clampf(age/s.hero.ultimate.interval,0,1)
+			s.draw_line(Vector2(-78,-87),Vector2(78,-87),Color("180e2a"),5)
+			s.draw_line(Vector2(-78,-87),Vector2(-78+156*charge,-87),Color("ffda68"),3)
+			if detail>0:
+				s.draw_arc(eye,21,-PI/2,-PI/2+TAU*charge,32,Color("ffda68"),2,true)
+			s.draw_arc(eye+Vector2.DOWN*12,20,-2.5,-0.65,20,Color.GOLD,2,true)
+			s.draw_arc(eye+Vector2.UP*12,20,0.65,2.5,20,Color.GOLD,2,true)
+			s.draw_circle(eye,5,Color.GOLD)
+			s.draw_line(eye+Vector2.UP*4,eye+Vector2.DOWN*4,Color.BLACK,2)
+		elif detail>0:
+			_storm(s,kit,radius,detail)
+
+func _storm(s,kit: int,radius: float,detail: int) -> void:
+	var spec: AbilityDefinition = s.hero.ultimate
+	var age: float = maxf(0,spec.duration-s.ultimate)
+	var tick_phase := fposmod(age,maxf(0.05,spec.interval))/maxf(0.05,spec.interval)
+	var cold := kit==K.YETI
+	var accent := Color("a6f7ff") if cold else Color("ffd464")
+	var edge := Color("528dff") if cold else Color("ff5316")
+	var direction := -1.0 if cold else 1.0
+	var count := 12 if detail==2 else 6
+	# Ondas visuais seguem o intervalo dos pulsos, sem alterar a área atingida.
+	var front := radius*lerpf(0.35,0.98,tick_phase)
+	s.draw_arc(Vector2.ZERO,front,0,TAU,48,Color(accent,0.48*(1-tick_phase)),2.5,true)
+	for i in count:
+		var a := i*TAU/count+direction*age*1.4
+		var axis := Vector2.from_angle(a)
+		var tangent := axis.orthogonal()*direction
+		var phase := fposmod(age*1.4+i*0.37,1)
+		var alpha := sin(phase*PI)
+		var p := axis*radius*(0.44+0.42*phase)
+		if cold:
+			var tip := p+tangent*(6+4*alpha)
+			var base := p-tangent*7
+			var wing := axis*3.5
+			s.draw_colored_polygon(PackedVector2Array([base,p+wing,tip,p-wing]),Color(edge,alpha))
+			s.draw_colored_polygon(PackedVector2Array([base,p+wing,tip]),Color(accent,alpha))
+			s.draw_line(p,tip,Color(Color.WHITE,alpha),1.3,true)
 		else:
-			for i in 16:
-				var dir := Vector2.from_angle(i*TAU/16+s.effect_time)
-				s.draw_circle(dir*radius*(0.45+0.5*absf(sin(i))),3,color)
+			var tail := PackedVector2Array()
+			for j in 6:
+				var u := j/5.0
+				tail.append(p.rotated(-u*0.32)*(1-0.17*u))
+			s.draw_polyline(tail,Color(edge,0.65*alpha),4,true)
+			s.draw_polyline(tail.slice(0,4),Color(accent,alpha),1.8,true)
+			s.draw_circle(p,2.6,Color("fff8c6",alpha))

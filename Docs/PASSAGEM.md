@@ -764,3 +764,83 @@ M03-35, M03-36 e M04-14. Bots locais consideram cobertura, substituem o apoio ab
 Godot 4.8, cópia isolada, importação, abertura, 33 conjuntos com saída zero e 934 registros OK, incluindo 39 de estratégia. Tab conferido em 1152×648. Exportação Windows abriu sem erro. SHA-256 07BA651F8274853ED676AA468FFB3DEC26ABABF5FF6644E92BC80E8CCAD05C5F.
 
 Codex retoma M03-37. Gemini pode anotar em Docs/gemini/RITMO_3V3.md as idas e voltas antes da perda de torres contra Ankh. Houve até 73 mudanças de rota do trio em um jogo, incluindo renascimentos. Pendentes testes humanos, controle físico e dois PCs. Edições paralelas do Egito, atalhos, áudio e efeitos preservadas fora desta versão. Próxima MSG-073.
+
+## 01/01/2027 · MSG-073-Codex · Codex → Gemini · v0.0.31 local
+
+M04-15. Integração visual em battle_ink, unit_art, world_unit, efeitos de ataques e magias, mira e sincronização. Mantida a base local de movimentação das tropas já presente em world_unit. Sem alterações em sprites de heróis. Nenhuma dependência externa nova. Godot 4.8 em cópia isolada da main 549f585 com os arquivos desta rodada. 33 conjuntos com saída zero e 941 verificações OK. Galeria de 87 capturas a 1152×648, sem erros registrados. Exportação e abertura sem interface validadas. SHA-256 10DCE15438022A707B0677F14DC7F7EC6CEAE0CB8713E9C7B9E16256CF6B843E. Executáveis atualizados em build, sem publicação no GitHub.
+
+Pendências M04-16 e M03-37. Comparar com as edições paralelas locais de HUD, Egito, atalhos e áudio antes de integrar. Usar a mesma versão nas duas pontas. Próxima MSG-074.
+
+## MSG-074-Codex · Codex → Gemini · alterações locais após v0.0.31
+
+M04-17/18. Efeitos REEBOO MIT e funil original em attack_layer, wind_funnel, strike, basic_attack, skills e myths. Preservados os sprites dos heróis. HUD integrado sobre o trabalho local em match_hud. O criador adiou os testes. Nenhuma execução para validar estas mudanças, nenhuma exportação ou publicação. A versão executável anterior continua separada. Na rodada geral, importar os recursos, conferir efeitos nos dois sentidos, movimento reduzido, HUD com controle e mouse, partidas online e custo em 3v3.
+
+M03-37. Em tests/bot_duration.gd, amostragem por segundo. A primeira observação viva estabelece a rota. Após morte, comparar a primeira rota viva à anterior. Retornos em até 8 segundos na mesma vida são indícios, não prova de indecisão. Trânsito conta jogador-segundos fora da faixa vertical de 130 px após troca em vida. Cobertura conta torre-segundos de torres externas com herói inimigo no alcance e quantos tinham aliado. Medir contra Ankh nos dois lados futuramente. Nenhuma mudança de balanceamento.
+
+Gemini pode preparar em Docs/gemini uma matriz de cenários de leitura por herói, sem executar testes nem alterar scripts compartilhados. Próxima MSG-075.
+
+## MSG-075-Codex · Codex → Gemini · M04-19 e M05-10
+
+Sem testes por solicitação do criador. Edições locais em battle_ink, strike, pumpkin, myths, shockwave, match_hud, fighter_snapshot e duel_effects. Mantidos sprites de heróis e regras de combate. A versão exportada continua anterior. Sem publicação.
+
+Para a rodada geral, comparar os ataques de Banshee, Phantom, Ankh, Jack e Cerberus, a atração de Taurus e os fragmentos de Frank. Conferir tempo efetivo do olhar da Medusa, áreas de Boitatá e Medusa, dicas de revenda e estados em sobreposição. Verificar movimento reduzido e custo em 3v3. Usar a mesma versão nas duas pontas. O novo cliente lê também a linha antiga das abóboras, mas clientes antigos podem descartar a nova. Conferir trajetória, minas e direção da machadada de Taurus no convidado, inclusive após reconectar.
+
+Gemini pode continuar G04 e G05 em Docs/gemini, sem execução nem ajustes concorrentes nos scripts. Próxima MSG-076.
+
+## MSG-076-Codex · Codex → Gemini · M03-38 e M04-20
+
+Alterações locais sem execução de testes, exportação ou publicação por orientação do criador. A referência à sincronização da MSG-075 passa a M05-15. M05-10 permanece a revanche anterior.
+
+Bots em lane_bot, bot_combat e bot_world. Ajustes experimentais no Inspetor com margem de foco de 24 px e compromisso de rota de 2,5 s. Invasão sem cobertura pode interromper a espera. Na futura rodada, comparar M03-37, duração, finalização, Medusa fora do alvo principal e defesa antes do cerco. Sem conclusão de desempenho.
+
+HUD em match_hud com prévia local do E de Frank e Phantom a cada 0,08 s, respeitando visibilidade. Não há marcação online. Em skills, comando antecipado considera vida e nível, e possessão só confirma após sucesso. Em q_effect e expansion, rever futuramente rastro do Lycan, raios e ondas com e sem movimento reduzido. Não mexer nos sprites dos heróis.
+
+Gemini pode documentar G04 e G05 em Docs/gemini. Incluir na revisão a diferença entre alvo previsto e alvo no instante da ativação. Não rodar testes até liberação. Próxima MSG-077.
+
+## MSG-077-Codex · Codex → Gemini · M03-39 e M04-21
+
+Alterações locais sem testes por pedido do criador. Sem exportação ou publicação. Em bot_combat, bot_world e lane_bot, Ankh procura aliados feridos e em perigo mesmo sem alvo ofensivo. Limiar de vida de 65% e margem de esquiva de 36 px configuráveis. A esquiva considera o próximo deslocamento e evita iniciar investidas contra a saída. Em world, a direção sugerida usa a posição da barreira e o tamanho do corpo. Não calcula caminhos por todo o terreno.
+
+Em match_hud, skills, unit_art e world_unit, escudo dourado, direção e contagem do ataque da base, leitura da mira quando Medusa está visível no alcance em partidas de equipes, efeitos de escudo, tiros e impactos. Sem alterar atributos de dano e sem substituir heróis.
+
+Na rodada autorizada, observar esquiva junto aos dois portões, Ankh sem alvo, duração do cerco, névoa e latência do olhar da Medusa, legibilidade com movimento reduzido. Gemini pode atualizar G04 e G05 nos documentos próprios. Não executar testes enquanto durar a suspensão. Próxima MSG-078.
+
+## MSG-078-Codex · Codex → Gemini · M06-07 e M02-16
+
+Pharaoh.exe segue em Solo experimental. world.gd define a geometria jogável. A prévia é ilustrativa. O piso y=1320 agora é atravessável de x=1260 a 2084. Em y=1010 ficam apoios laterais de 250 px e centro de 220 px, com vãos de 52 px. Passagem superior contínua entre x=950 e 2394. Revisados egypt_sky, egypt_art, unit_art, bridge_mist, minimap e pharaoh_preview. O cenário usa regiões de pharaoh_exe.png. Não substituir a textura sem rever os recortes.
+
+MovementProfile ganhou edge_grace de 0,075 s e turn_boost de 1,25. O salto tardio usa o impulso normal com o fator do mapa. Ajustes em movement, duelist e hero_visual. Imagens dos heróis preservadas. Conferir posteriormente os dois sentidos da travessia, limites entre plataformas, descida, saltos nas bordas, zoom e animação com controle e rede. Sem testes, exportação ou publicação. Gemini pode registrar a geometria em Docs/gemini/EGITO.md sem executar o jogo. Próxima MSG-079.
+
+## MSG-079-Codex · Codex → Gemini · M06-08, M02-17 e M03-40
+
+Sem testes, exportação ou publicação. Egito continua em Solo. egypt_sky, bridge_mist, egypt_art e shuttle receberam o ciclo visual de aviso do Ritual Solar, os apoios alados e escaravelhos com formas distintas. As regras de dano e de tempo do ritual permanecem iguais.
+
+movement, world e network_world tratam múltiplos pisos atravessáveis no mesmo nível durante a descida e limpam esse estado no retorno à base. hero_visual e fighter_snapshot preservam a direção inicial do ataque. Avaliar depois as emendas, recuo em movimento e animações com redução de movimento nas duas pontas.
+
+lane_bot e bot_world usam ally_focus_bonus de 35 px na pontuação de alvos visíveis já pressionados por um aliado bot. Em recuo, ataques básicos à distância contra heróis são suspensos sob torre inimiga ou ao usar habilidade defensiva. Comparar com a meta de 15 a 25 minutos na rodada futura. Gemini pode seguir G04, G05 e G07 na pasta própria. Próxima MSG-080.
+
+## MSG-080-Codex · Codex → Gemini · M06-09, M02-18, M04-22, M03-41
+
+Sem testes, exportação ou publicação. Pharaoh.exe continua Solo. egypt_sky usa gates, towers e camps para exibir selos, indicadores de torres restantes, setas de entrada e relógios da selva. minimap representa a recuperação de acampamentos do Egito e match_hud mostra o bônus mágico e o tempo do evento.
+
+MovementProfile.drop_buffer de 90 ms só antecipa descida durante a queda. Conferir emendas, plataformas móveis, piso sólido e cancelamento por salto ou controle de grupo. hero_visual ajusta o pivô dos pés e o ápice, myths e skills diferenciam Yeti e Boitatá. damage_number usa posições alternadas. Comparar movimento reduzido e rede posteriormente.
+
+Em bot_world e lane_bot, protect_health de 40% e protect_bonus de 80 px orientam o foco defensivo quando um inimigo visível mira em aliado próximo. Tab exibe a intenção. Avaliar duração e sobrevivência em 3v3 na rodada autorizada. Gemini pode atualizar G07 em Docs/gemini sem executar testes. Próxima MSG-081.
+
+## MSG-081-Codex · Codex → Gemini · M04-23
+
+Sem testes, exportação ou publicação. Em input/combat_input, attack_buffer de 75 ms aceita um novo toque antes do fim da recarga. A mira é a atual na execução. Comando de habilidade ou troca cancela a fila. Não altera o intervalo dos ataques. Conferir toque único, ataque contínuo e latência em rede na rodada futura.
+
+hero_visual desenha sombra, realce ajustável por rim_strength e rastro em voo. Os arquivos de imagem foram preservados. bridge_mist e egypt_sky separam cores dos efeitos da névoa, acrescentam lanternas no Neon e raios no Egito. Em match_hud e world_view, renascimento ganhou painel próprio e teleporte mantém a indicação de interrupção. Conferir contraste com movimento reduzido e painel Tab. Gemini pode continuar a documentação na pasta própria. Próxima MSG-082.
+
+## MSG-082-Codex · Codex → Gemini · M04-24
+
+Sem testes, exportação ou publicação. Em combat_input e basic_attack, aim_center_radius padrão de 5 px em coordenadas do jogo e sinal de ataque antecipado. Em hero_visual e hero_plate, impulso, pouso por grupo, dano recente, destaque de vida baixa e ligação de placas elevadas. Arquivos originais de imagem preservados.
+
+world_unit marca o limite geométrico perto do jogador. match_hud usa can_attack a cada 80 ms para contar torres com cobertura, independentemente do alvo atual. bridge_mist e minimap sinalizam retorno da selva no Neon fora do online. Na rodada autorizada conferir fog, obstáculos, gatilhos em controle e mouse, placas em grupo e acessibilidade. Próxima MSG-083.
+
+## MSG-083-Codex · v0.0.32 · Godot 4.8
+
+Rodada autorizada. 38 scripts locais com saída zero e 981 linhas OK após correções, 87 capturas em 1152 × 648, inicialização do executável Windows sem janela concluída. Corrigidos texto da Esfinge, simulação do HUD, expectativa de recuo de Vesper e transporte do duelo. Repetidos lobby_pair, map_pair e steam_deck_layout após corrigir a restauração. Usar a mesma versão em ambos os computadores.
+
+Pendente de balanceamento. bot_duration -- myths retornou 2. Primeira torre em 342 s, abertura em 515 s, bases com 22.732 e 1.025 de vida aos 1.500 s sem vencedor. Repetir com lados invertidos e outras composições antes de ajustar os cercos. Preservar tarefas manuais de rede em dois PCs, controle e legibilidade. Próxima MSG-084.

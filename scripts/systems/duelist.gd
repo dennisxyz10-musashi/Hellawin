@@ -64,8 +64,10 @@ func step_movement(delta: float, axis: float, jump: bool, down: bool, held: bool
 				if not active or hp<=0:
 					return
 	if pull_time > 0:
+		drop_pending = 0.0
 		jump_pending = 0.0
 		pull_time -= delta
+		edge_time = 0.0
 		velocity = (goal-position).limit_length(pull_speed*delta)/delta
 		move_and_slide()
 		return

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Spectral"
+primary_color = Color(0.604, 0.42, 1, 1)
+secondary_color = Color(0.431, 0.961, 0.922, 1)
+intensity = 1.15
+duration = 0.70
+speed = 140.0
+particle_amount = 16
+loop = true

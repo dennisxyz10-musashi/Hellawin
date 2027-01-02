@@ -85,13 +85,44 @@ func explode(direct = null) -> void:
 			source._deal(target,damage,true,source.hero.ultimate if mode==Mode.HAVOC else null)
 
 func _draw() -> void:
+	var ink = preload("res://scripts/battle_ink.gd")
+	var settings = get_node("/root/Music")
 	if burst:
 		var t := minf(1,age/0.19)
+		if settings.detail>0 and not settings.reduced_motion:
+			ink.FX.stamp(self,ink.FIRE,Vector2.ZERO,radius*(0.65+t*0.45),Color(1,0.52,0.1,1-t),t)
+			ink.burst(self,Vector2.ZERO,Color("ffbe43"),radius*0.72,t,settings.detail)
 		draw_circle(Vector2.ZERO,radius*t,Color(1,0.36,0.03,0.35*(1-t)))
 		draw_arc(Vector2.ZERO,radius*t,0,TAU,28,Color(1,0.85,0.2,1-t),4)
 		return
 	if mode==Mode.MINE:
-		draw_arc(Vector2.ZERO,radius*0.7,0,TAU,24,Color(0.45,1,0.85,0.6),1)
+		var trigger := radius*0.7
+		var armed := age>0.15
+		var tint := Color("ff8960") if armed else Color("8ce6eb")
+		draw_circle(Vector2.ZERO,trigger,Color(tint,0.09))
+		draw_arc(Vector2.ZERO,trigger,0,TAU,40,Color(tint,0.62),1.5,true)
+		var left := clampf(1-age/maxf(0.05,seconds),0,1)
+		if seconds>0 and left>0:
+			draw_arc(Vector2.ZERO,trigger,-PI/2,-PI/2+TAU*left,40,tint,2.5,true)
+		if armed:
+			for i in 4:
+				var axis := Vector2.from_angle(PI/4+i*PI/2)
+				draw_line(axis*(trigger-4),axis*(trigger+3),Color("ffdb94"),2,true)
+	elif settings.detail>0 and not settings.reduced_motion and seconds>0 and not travel.is_zero_approx():
+		# Reconstituir só o trecho já percorrido da parábola, sem antecipar colisões.
+		var last := Vector2.ZERO
+		for i in range(1,7):
+			var u := clampf((age-i*0.012)/seconds,0,1)
+			var p := to_local(origin+travel*u+Vector2.UP*(4*height*u*(1-u)))
+			ink.ray(self,last,p,Color("ff9434"),(7-i)/8.0,7-i)
+			last = p
+			if u<=0:
+				break
+	if settings.detail>0:
+		var size := 14.0 if mode==Mode.MINE else 16.0
+		ink.FX.stamp(self,ink.FX.flash,Vector2.ZERO,size*1.65,Color("ff873a"))
+		draw_texture_rect_region(preload("res://assets/art/graveyard_units.png"),Rect2(-size,-size,size*2,size*2),Rect2(870,870,320,328))
+		return
 	draw_circle(Vector2.ZERO,11,Color("33122a"))
 	draw_circle(Vector2.ZERO,9,Color("ff7419"))
 	draw_line(Vector2(0,-8),Vector2(3,-14),Color("85ffc9"),3)

@@ -65,7 +65,7 @@ func _process(delta: float) -> void:
 			if route>=0:
 				$Hint.text = "Aliados em cerco   •   Rota %s   •   Ataque o Coveiro pela passagem central"%("superior" if route==0 else "inferior")
 	if absf(world.hero.position.x - world.WIDTH/2) < 380 and absf(world.hero.position.y-1296)<105:
-		$Hint.text = "Caverna   •   %d XP e %d Gold por criatura   •   Retorno em %d s" % [
+		$Hint.text = "Caverna   •   %d XP e %d de ouro por criatura   •   Retorno em %d s" % [
 			progress.rules.neutral_xp,progress.rules.neutral_gold,world.rules.neutral_return]
 	var zone: int = world.zone_at(world.hero.position)
 	if zone >= 0:
@@ -80,12 +80,12 @@ func _process(delta: float) -> void:
 	if world.egyptian:
 		$Hint.text = $Hint.text.replace("o Coveiro","a Esfinge Eterna").replace("Caverna","Templo do Nilo").replace("Ponte na névoa","Passagem de areia")
 	if world.recall > 0:
-		$Hint.text = "Retornando à base em %.1f s    •    Mantenha F / View pressionado" % (world.rules.recall_seconds-world.recall)
+		$Hint.text = "Mantenha F / View pressionado. Sofrer dano interrompe o retorno."
 	elif timer > 0:
 		$Hint.text = message
 	$Result.text = ""
-	if world.respawn > 0:
-		$Result.text = "Retorno à base em %d" % ceili(world.respawn)
+	if world.respawn>0:
+		$Hint.text = "Tab   Equipamentos das equipes     •     M   Visão geral"
 	if world.finished:
 		if not $Summary.visible:
 			$Summary/Heading.hide()

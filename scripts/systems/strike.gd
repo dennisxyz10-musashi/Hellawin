@@ -4,7 +4,6 @@ const MAX_BASIC_REACH := 310.0
 const VESPER_Q_ART = preload("res://assets/art/vesper_q.png")
 const VESPER_ATK_ART = preload("res://assets/art/vesper_attack.png")
 const LYCAN_ATK_ART = preload("res://assets/art/lycan_attack.png")
-const SACI_VFX_ART = preload("res://assets/art/saci_vfx.png")
 const FRANK_VFX_ART = preload("res://assets/art/frank_vfx.png")
 
 var excluded: Array[RID] = []
@@ -18,7 +17,9 @@ var stats: HeroDefinition
 var distance_left: float
 var end := Vector2.ZERO
 var effect_time := 0.0
-var fade_left := 0.09
+const Ink = preload("res://scripts/battle_ink.gd")
+const FADE := 0.14
+var fade_left := FADE
 
 static func basic_reach(actor: Node, definition: HeroDefinition) -> float:
 	var limit := MAX_BASIC_REACH
@@ -87,20 +88,38 @@ func _advance(distance: float) -> void:
 		end = destination - global_position
 	queue_redraw()
 
+const Layer = preload("res://scripts/attack_layer.gd")
+@onready var accent := Layer.new()
+
+func _ready() -> void:
+	add_child(accent)
+
+func _wake(mid: Color, edge: Color) -> void:
+	var side := direction.orthogonal()
+	for signum in [-1,1]:
+		var path := PackedVector2Array()
+		for i in 17:
+			var u := i / 16.0
+			var wave := sin(u * 6.2 - effect_time * 19) * 7.0 * u
+			path.append(-direction * u * 52 + side * (wave + signum * sin(u * PI) * 5))
+		for i in 16:
+			var u := i / 16.0
+			draw_line(path[i], path[i+1], Color(mid.lerp(edge,u),1-u),3.8-3*u,true)
+
 func _draw() -> void:
-	if speed>0 and not tornado and not get_node("/root/Music").reduced_motion:
-		var tint := Color(stats.color,0.24)
-		for i in 4:
-			var offset := -direction*(9+i*8)+direction.orthogonal()*sin(effect_time*31+i)*3
-			draw_circle(offset,6.0-i,tint)
-		draw_circle(Vector2.ZERO,10,Color(stats.color,0.18))
+	accent.hide()
+	var settings = get_node("/root/Music")
+	var detail: int = 0 if settings.reduced_motion else settings.detail
+	if speed>0 and distance_left<=0:
+		if detail > 0:
+			accent.paint(Layer.FLASH,Vector2.ZERO,Vector2(68,68),direction.angle(),1-fade_left/FADE,stats.color,stats.color.darkened(0.4))
+		Ink.burst(self,Vector2.ZERO,stats.color,22,clampf(1-fade_left/FADE,0,1),detail)
+		return
 	if tornado:
-		var frame := int(effect_time * 1000.0 / 55) % 8
-		var cell := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
-		var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
-		draw_set_transform(Vector2.ZERO, direction.angle())
-		draw_texture_rect_region(SACI_VFX_ART, Rect2(-46, -42, 92, 84), region)
-		draw_set_transform(Vector2.ZERO)
+		if detail > 0:
+			accent.paint(Layer.WIND,Vector2(0,-6),Vector2(80,90),0,effect_time,Color("45ffd8"),Color("3562ee"))
+		else:
+			draw_arc(Vector2.ZERO,21,0,TAU,24,stats.color,3,true)
 	elif pierces:
 		if stats.kit == HeroDefinition.Kit.VESPER:
 			var frame := int(effect_time * 1000.0 / 65) % 8
@@ -122,52 +141,59 @@ func _draw() -> void:
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(VESPER_ATK_ART, Rect2(-32, -16, 42, 32), region)
 			draw_set_transform(Vector2.ZERO)
-		elif stats.kit == HeroDefinition.Kit.MEDUSA:
-			var wing := direction.orthogonal()*5
-			draw_line(-direction*30,Vector2.ZERO,Color("fcda87"),2,true)
-			draw_colored_polygon(PackedVector2Array([direction*7,-direction*6+wing,-direction*6-wing]),stats.color)
-			for i in 3:
-				draw_line(-direction*(17+i*4),-direction*(22+i*4)+wing,stats.color,2,true)
-		elif stats.kit == HeroDefinition.Kit.BOITATA:
-			for i in 6:
-				draw_circle(-direction*i*5,9-i,Color(stats.color,0.88-i*0.12))
-			draw_circle(Vector2.ZERO,5,Color("80ffe1"))
-		elif stats.kit == HeroDefinition.Kit.SACI:
-			var frame := int(effect_time * 1000.0 / 50) % 8
-			var cell := SACI_VFX_ART.get_size() / Vector2(4.0, 2.0)
-			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
-			draw_set_transform(Vector2.ZERO, direction.angle())
-			draw_texture_rect_region(SACI_VFX_ART, Rect2(-34, -20, 48, 40), region)
+		elif detail > 0 and stats.kit == HeroDefinition.Kit.MEDUSA:
+			_wake(Color("baff52"),Color("b642ff"))
+			draw_set_transform(Vector2.ZERO,direction.angle())
+			draw_colored_polygon(PackedVector2Array([Vector2(12,0),Vector2(-13,-8),Vector2(-6,0),Vector2(-13,8)]),Color("5ee868"))
+			draw_line(Vector2(-12,0),Vector2(11,0),Color("fff0a0"),2,true)
 			draw_set_transform(Vector2.ZERO)
+		elif detail > 0 and stats.kit == HeroDefinition.Kit.SACI:
+			_wake(Color("95fff5"),Color("3975ff"))
+			accent.paint(Layer.VORTEX,Vector2.ZERO,Vector2(50,36),direction.angle(),effect_time,Color("43ffd9"),Color("176aff"))
+		elif detail > 0 and stats.kit == HeroDefinition.Kit.BOITATA:
+			_wake(Color("ffdb51"),Color("ff3415"))
+			accent.paint(Layer.FIRE,Vector2.ZERO,Vector2(58,46),direction.angle(),0.29+0.06*sin(effect_time*27),Color("ffad24"),Color("ec2519"))
 		else:
-			draw_line(-direction * 16, Vector2.ZERO, stats.color, 5.0)
-			draw_circle(Vector2.ZERO, 4.0, Color.WHITE)
+			Ink.projectile(self,direction,stats.kit,stats.color,effect_time,detail)
 	else:
+		if stats.kit in [HeroDefinition.Kit.LYCAN,HeroDefinition.Kit.FRANK] and detail>0:
+			Ink.burst(self,end,stats.color,24,clampf(1-fade_left/FADE,0,1),detail)
 		if stats.kit == HeroDefinition.Kit.LYCAN:
-			var frame := int(effect_time * 1000.0 / 45) % 8
+			var frame := clampi(int(effect_time*8/FADE),0,7)
 			var cell := LYCAN_ATK_ART.get_size() / Vector2(4.0, 2.0)
 			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(LYCAN_ATK_ART, Rect2(4, -34, 78, 68), region)
 			draw_set_transform(Vector2.ZERO)
 		elif stats.kit == HeroDefinition.Kit.FRANK:
-			var frame := int(effect_time * 1000.0 / 45) % 8
+			var frame := clampi(int(effect_time*8/FADE),0,7)
 			var cell := FRANK_VFX_ART.get_size() / Vector2(4.0, 2.0)
 			var region := Rect2(Vector2((frame % 4) * cell.x, (frame / 4) * cell.y), cell)
 			draw_set_transform(Vector2.ZERO, direction.angle())
 			draw_texture_rect_region(FRANK_VFX_ART, Rect2(4, -38, 86, 76), region)
 			draw_set_transform(Vector2.ZERO)
-		elif stats.kit == HeroDefinition.Kit.JACK:
-			var angle := direction.angle()
-			var r := maxf(36.0, end.length() * 0.72)
-			draw_arc(direction * 14.0, r, angle - 0.85, angle + 0.85, 18, Color("ff4d1a"), 11.0)
-			draw_arc(direction * 14.0, r - 3.0, angle - 0.72, angle + 0.72, 16, Color("ffbe33"), 6.0)
-			draw_arc(direction * 14.0, r - 5.0, angle - 0.55, angle + 0.55, 14, Color("fff7c2"), 2.5)
 		else:
-			var f := clampf(fade_left/0.09,0,1)
-			var angle := direction.angle()
-			var length := maxf(12,end.length())
-			for i in 3:
-				draw_arc(Vector2.ZERO,length-4*i,angle-0.64*f,angle+0.64*f,22,Color(stats.color,0.8*f/(i+1)),3,true)
-			draw_line(direction*12,end,Color(stats.color,f),4,true)
-			draw_circle(end,3*f,Color.WHITE)
+			var t := clampf(1-fade_left/FADE,0,1)
+			var length := maxf(14,end.length())
+			var color := stats.color
+			if settings.reduced_motion:
+				draw_line(Vector2.ZERO,end,Color(color,1-t),3,true)
+				return
+			if detail > 0 and stats.kit == HeroDefinition.Kit.CERBERUS:
+				Ink.jaws(self,end,direction.angle(),t,color)
+			elif detail > 0 and stats.kit == HeroDefinition.Kit.JACK:
+				accent.paint(Layer.SLASH,Vector2.ZERO,Vector2.ONE*length*2.4,direction.angle(),t,Color("ffc03f"),Color("d42a11"))
+				if detail == 2:
+					for i in 4:
+						var v := direction.rotated(-0.96+0.48*i+t*0.5)
+						Ink.FX.stamp(self,Ink.FLAME,v*length,16,Color("ffa43a",1-t),v.angle()+PI/2)
+			elif detail > 0 and stats.kit == HeroDefinition.Kit.YETI:
+				accent.paint(Layer.SLASH,Vector2.ZERO,Vector2.ONE*length*2.4,direction.angle(),t,Color("92faff"),Color("264bff"))
+			else:
+				Ink.slash(self,Vector2.ZERO,direction.angle(),length,t,color)
+			if detail>0:
+				Ink.burst(self,end,color,22,t,detail)
+			if detail>0 and stats.kit==HeroDefinition.Kit.YETI:
+				for i in [-1,0,1]:
+					var p: Vector2 = end+direction.orthogonal()*i*13
+					Ink.FX.stamp(self,Ink.STAR,p,12,Color(color,1-t),t)

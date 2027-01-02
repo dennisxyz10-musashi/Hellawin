@@ -1,0 +1,4 @@
+Source: https://github.com/kai777123/godot-4-free-vfx
+Commit: 30d1276
+License: MIT License
+Date: 2027-01-01

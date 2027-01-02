@@ -100,6 +100,8 @@ func run() -> void:
 	var mob = w.spawn(w.Kind.ZOMBIE,0,0,Vector2(1330,720))
 	var gold: int = w.progress.wallets[red]
 	red_s._deal(mob,9999)
+	check(w.snapshot(1).actors[1][0].back()>0,"acerto confirmado ao autor remoto")
+	check(w.snapshot(0).actors[1][0].back()==0,"rival não recebe confirmação da mira")
 	check(w.progress.wallets[red]>gold and w.seats[1].kills==1,"crédito de tropas para o convidado")
 	w._hit_player(red,9999)
 	await frames(9)
@@ -127,6 +129,19 @@ func run() -> void:
 	check(b.round_id==round_id and v.progress.talents.has(3) and v.skills.inventory.sales==1 and v.progress.wallets[v.hero]==w.progress.wallets[red],"reconexão restaura progressão")
 	var core = w.units.filter(func(u): return u.kind==w.Kind.CORE and u.team==0)[0]
 	check(core.take_damage(99999)==0,"guardião selado")
+	red.get_node("Combat").hit_time = 0
+	red_s._deal(core,10)
+	check(red.get_node("Combat").hit_time==0,"guardião selado não confirma acerto")
+	core.marked = Vector2(630,1156)
+	core.slam_left = 0.22
+	v._sync_units(w.snapshot(1).units)
+	var replica = v.replicas[core.network_id]
+	check(is_equal_approx(replica.slam_left,0.22) and replica.warning==0,"impacto do núcleo replicado sem duplicar aviso")
+	core.marked = w.FOG[0].get_center()
+	red.position = Vector2(2900,1156)
+	v._sync_units(w.snapshot(1).units)
+	check(replica.slam_left==0 and replica.marked==Vector2.ZERO,"impacto oculto não vaza posição")
+	core.slam_left = 0
 	for outer in [true,false]:
 		for unit in w.units.duplicate():
 			if unit.kind==w.Kind.TOWER and unit.team==0 and unit.lane==0 and unit.outer==outer:

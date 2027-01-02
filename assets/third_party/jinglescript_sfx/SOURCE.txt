@@ -1,0 +1,4 @@
+Source: https://github.com/receptron/jinglescript
+Commit: be349f6
+License: MIT (Kenney CC0-derived 16-bit WAV samples)
+Date: 2027-01-01

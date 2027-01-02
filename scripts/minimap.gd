@@ -79,9 +79,17 @@ func _draw() -> void:
 		var x: float = world._mirror(side,755)
 		draw_line(map_to_mini(Vector2(x,720)),map_to_mini(Vector2(x,1620)),Color("524368"),2)
 		draw_line(map_to_mini(Vector2(world._mirror(side,120),1180)),map_to_mini(Vector2(world._mirror(side,1240),1180)),Color("695483"),2)
+	if world.egyptian:
+		var sand := Color("ffc56f")
+		for y in [1010,1320]:
+			draw_line(map_to_mini(Vector2(1260,y)),map_to_mini(Vector2(2084,y)),sand,1.5)
+		for x in [1025,1672,2319]:
+			draw_line(map_to_mini(Vector2(x,720)),map_to_mini(Vector2(x,1620)),Color("68e9de92"),1.5)
+		for x in [1536,1808]:
+			draw_circle(map_to_mini(Vector2(x,1010)),2,INK)
 	for fog in world.FOG:
 		var tl := map_to_mini(fog.position)
-		draw_rect(Rect2(tl,map_to_mini(fog.end)-tl),Color("ac65fb7a"))
+		draw_rect(Rect2(tl,map_to_mini(fog.end)-tl),Color("ffad547a") if world.egyptian else Color("ac65fb7a"))
 	var camera: Camera2D = world.hero.get_node("Camera2D")
 	var half := get_viewport_rect().size/camera.zoom*0.5
 	var center := camera.get_screen_center_position()
@@ -90,6 +98,13 @@ func _draw() -> void:
 	if frame.has_area():
 		draw_rect(frame,Color("dfecff12"))
 		draw_rect(frame,Color("dfecff70"),false,1)
+	if not world.online_match:
+		for home in world.camps:
+			var point := map_to_mini(home)
+			var remaining: float = world.camps[home]
+			var ready := 1-clampf(remaining/maxf(0.01,world.rules.neutral_return),0,1)
+			draw_circle(point,5,INK)
+			draw_arc(point,4,-PI/2,-PI/2+TAU*ready,16,Color("ffcc79") if world.egyptian else Color("83fff0"),1.6,true)
 	var faces := []
 	for m in visible_markers():
 		var col: Color = TEAMS[m.team]

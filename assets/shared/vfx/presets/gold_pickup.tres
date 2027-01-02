@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Impact"
+primary_color = Color(1, 0.847, 0.349, 1)
+secondary_color = Color(1, 0.957, 0.722, 1)
+intensity = 0.9
+duration = 0.35
+speed = 160.0
+particle_amount = 10
+loop = false

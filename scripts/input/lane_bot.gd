@@ -11,9 +11,12 @@ var lane: int
 const DECISION_INTERVAL := 0.22
 var reaction := 0.0
 var target: Node2D
+var protecting := false
 const Tactics = preload("res://scripts/input/bot_combat.gd")
 const Strike = preload("res://scripts/systems/strike.gd")
 var cast_delay := 2.0
+var route_lock := 0.0
+var support_wait := 0.0
 
 func _init(slot: int) -> void:
 	slot_id = slot
@@ -22,6 +25,7 @@ func _init(slot: int) -> void:
 	reaction = slot*0.025
 
 func reset() -> void:
+	protecting = false
 	target = null
 	fallback = false
 	recalling = false
@@ -30,6 +34,8 @@ func reset() -> void:
 	pushing = false
 	reaction = 0
 	cast_delay = 2.0
+	route_lock = 0.0
+	support_wait = 0.0
 
 func _valid(w,p,u) -> bool:
 	if not is_instance_valid(u) or u.is_queued_for_deletion() or not w.valid_hit(p,u):
@@ -46,16 +52,32 @@ func _valid(w,p,u) -> bool:
 	return w.clear_path(p.position,u.position)
 
 func _pick(w,p) -> Node2D:
+	protecting = false
 	var best: Node2D
 	var score := INF
-	var melee: bool = p.get_node("Combat").definition.projectile_speed<=0
+	var definition: HeroDefinition = p.get_node("Combat").definition
+	var melee := definition.projectile_speed<=0
+	var reach := Strike.basic_reach(p,definition)
 	for u in w.fighters+w.units:
 		var d: float = p.position.distance_to(u.position)
 		if d>475 or not _valid(w,p,u):
 			continue
 		var value := d
+		var rescue := false
+		# Preserve o foco em alcance, sem perseguir um alvo que já escapou.
+		if is_instance_valid(target) and u==target and d<=reach:
+			value -= w.focus_margin
 		if w.is_fighter(u):
 			value -= 65 if u.hp*3<u.max_hp else 20
+			if w.protect_bonus>0 and d<=reach+95 and not fallback and not pushing and w.threatens_ally(p,u):
+				rescue = true
+				value -= w.protect_bonus
+			if d<=reach+55 and w.ally_pressuring(p,u):
+				value -= w.ally_focus_bonus
+			if d<=reach and u.hp<=definition.damage:
+				value -= 110
+			elif not melee and d<reach*0.55 and u.get_node("Combat").definition.projectile_speed<=0:
+				value -= 75
 			if melee and d<280:
 				value -= 65
 		elif u.kind==w.Kind.CORE:
@@ -63,11 +85,12 @@ func _pick(w,p) -> Node2D:
 		elif u.kind==w.Kind.TOWER:
 			if u.hp*4<u.max_hp:
 				value -= 150
-		elif u.hp<=p.get_node("Combat").definition.damage:
+		elif u.hp<=definition.damage:
 			value -= 42
 		if value<score:
 			score = value
 			best = u
+			protecting = rescue
 	return best
 
 func _shop(w,p) -> void:
@@ -119,26 +142,37 @@ func _strategy(w,p) -> void:
 		var covered: Array = w.covered_routes(team,slot_id)
 		for route in 2:
 			under_attack[route] += invaders[route]*2 - covered[route]*2
-		if slot_id==2 and not w.brains.has(0):
-			# Cubra a rota superior enquanto o jogador não puder ocupá-la.
-			lane = int(w.living(w.hero) and w.hero.position.y<w.MIDDLE-200 and under_attack[1]>under_attack[0])
-		elif under_attack[0]!=under_attack[1]:
-			lane = int(under_attack[1]>under_attack[0])
-		elif w.towers(1-team,0)!=w.towers(1-team,1):
-			lane = int(w.towers(1-team,1)<w.towers(1-team,0))
+		var urgent: bool = invaders[1-lane]>0 and covered[1-lane]==0 and invaders[lane]==0
+		var previous := lane
+		if route_lock<=0 or urgent:
+			if urgent:
+				lane = 1-lane
+			elif slot_id==2 and not w.brains.has(0):
+				# Cubra a rota superior enquanto o jogador não puder ocupá-la.
+				lane = int(w.living(w.hero) and w.hero.position.y<w.MIDDLE-200 and under_attack[1]>under_attack[0])
+			elif under_attack[0]!=under_attack[1]:
+				lane = int(under_attack[1]>under_attack[0])
+			elif w.towers(1-team,0)!=w.towers(1-team,1):
+				lane = int(w.towers(1-team,1)<w.towers(1-team,0))
+		if lane!=previous:
+			route_lock = w.route_commitment
 	# Reagrupar ao sair da base evita virar no meio de um salto.
 	var rival := 1-team
 	var can_push: bool = w.elapsed>=w.siege_start and w.open_core(rival) and not defending
 	if not can_push:
 		pushing = false
 	elif x<930 and absf(p.position.y-w.MIDDLE)<100:
-		var rally: int = w.siege_route(team)
-		pushing = rotates or w.elapsed>=w.siege_commit or w.towers(rival,lane)==0
-		if rally>=0 and (pushing or under_attack[lane]<=0):
-			pushing = true
-			lane = rally
-		if pushing and w.towers(rival,lane)>0:
-			lane = 1-lane
+		var must_cover: bool = invaders[lane]>0 and w.covered_routes(team,slot_id)[lane]==0 and w.elapsed<w.siege_commit
+		if must_cover:
+			pushing = false
+		else:
+			var rally: int = w.siege_route(team)
+			pushing = rotates or w.elapsed>=w.siege_commit or w.towers(rival,lane)==0
+			if rally>=0 and (pushing or under_attack[lane]<=0):
+				pushing = true
+				lane = rally
+			if pushing and w.towers(rival,lane)>0:
+				lane = 1-lane
 	elif w.towers(rival,lane)==0 and x>1700:
 		pushing = true
 	if w.at_base(p):
@@ -160,16 +194,45 @@ func _strategy(w,p) -> void:
 
 func think(w,p,delta: float) -> InputFrame:
 	var frame := _decide(w,p,delta)
-	if p.can_act() and not recalling and _valid(w,p,target) and w.is_fighter(target):
-		var threat = target.get_node("Combat/Skills")
-		if threat.hero.kit==HeroDefinition.Kit.MEDUSA and threat.ultimate>0 and threat.pulse<=threat.hero.ultimate.interval-w.danger_reaction and p.position.distance_to(target.position)<=threat.hero.ultimate.reach:
-			# Desvie o olhar durante o aviso, mesmo quando isso custar um ataque.
-			frame.aim = target.position.direction_to(p.position)
+	support_wait -= delta
+	if p.can_act() and not recalling and support_wait<=0 and cast_delay<=0 and frame.skills==0:
+		support_wait = 0.12
+		var skills = p.get_node("Combat/Skills")
+		if skills.hero.kit==HeroDefinition.Kit.ANKH and skills.silence<=0:
+			var blessing: AbilityDefinition = skills.hero.skill_b
+			if skills.cooldowns.get(blessing,0)<=0 and skills.hp>skills.health_cost(blessing) and Tactics.needs_blessing(w,p,blessing.reach):
+				frame.set_skill(1,true)
+				cast_delay = w.skill_interval
+	if p.can_act() and not recalling:
+		# O aviso pode vir de fora do alvo atual. Priorize o pulso mais próximo.
+		var soonest := INF
+		for enemy in w.fighters:
+			if enemy==p or not w.living(enemy) or w.progress.teams[enemy]==team:
+				continue
+			var threat = enemy.get_node("Combat/Skills")
+			if threat.hero.kit!=HeroDefinition.Kit.MEDUSA or threat.ultimate<=0 or threat.pulse>=soonest:
+				continue
+			if threat.pulse>threat.hero.ultimate.interval-w.danger_reaction:
+				continue
+			if p.position.distance_to(enemy.position)>threat.hero.ultimate.reach or not _valid(w,p,enemy):
+				continue
+			soonest = threat.pulse
+			frame.aim = enemy.position.direction_to(p.position)
 			frame.attack = false
-			frame.skills = 0
+			if not (frame.has_skill(1) and p.get_node("Combat").definition.kit==HeroDefinition.Kit.ANKH):
+				frame.skills = 0
 	if p.can_act() and p.rooted<=0 and p.is_on_floor() and w.open_core(1-team):
-		var escape := Tactics.evade(w,p,team)
+		var escape := Tactics.evade(w,p,team,frame.move_x)
 		if escape!=0:
+			var kit: int = p.get_node("Combat").definition.kit
+			if frame.aim.x*escape<0:
+				# Não dispare uma investida de volta ao impacto.
+				if kit in [HeroDefinition.Kit.LYCAN,HeroDefinition.Kit.TAURUS]:
+					frame.set_skill(0,false)
+				if kit==HeroDefinition.Kit.BOITATA:
+					frame.set_skill(1,false)
+				if kit in [HeroDefinition.Kit.JACK,HeroDefinition.Kit.TAURUS]:
+					frame.set_skill(2,false)
 			frame.move_x = escape
 			frame.jump = false
 			frame.down = false
@@ -181,6 +244,7 @@ func _decide(w,p,delta: float) -> InputFrame:
 	f.jump_held = p.lift_top != INF
 	if not p.can_act():
 		return f
+	route_lock = maxf(0,route_lock-delta)
 	reaction -= delta
 	cast_delay -= delta
 	if reaction<=0:
@@ -191,6 +255,17 @@ func _decide(w,p,delta: float) -> InputFrame:
 	if fallback:
 		if not recalling and not w.at_base(p):
 			f.move_x = -forward
+			# Atire sem interromper a fuga, sem provocar torres no caminho de volta.
+			if _valid(w,p,target) and w.is_fighter(target):
+				var kit: HeroDefinition = p.get_node("Combat").definition
+				var offset: Vector2 = target.position-p.position
+				if kit.projectile_speed>0 and offset.length()<=Strike.basic_reach(p,kit):
+					f.attack = true
+					for tower in w.units:
+						if tower.kind==w.Kind.TOWER and tower.team!=team and tower.hp>0 and w.tower_covers(tower,p.position):
+							f.attack = false
+							break
+					f.aim = Tactics.aim(offset,target.velocity,kit.projectile_speed,w.aim_prediction)
 			# Proteja a retirada mesmo quando uma tropa for o alvo principal.
 			if cast_delay<=0:
 				cast_delay = 0.10
@@ -202,6 +277,7 @@ func _decide(w,p,delta: float) -> InputFrame:
 						f.aim = p.position.direction_to(enemy.position)
 						if f.aim.is_zero_approx():
 							f.aim = Vector2(forward,0)
+						f.attack = false
 						f.set_skill(defensive,true)
 						cast_delay = w.skill_interval
 						break
@@ -274,7 +350,7 @@ func _decide(w,p,delta: float) -> InputFrame:
 			var slot := Tactics.choose(w,p,target,w.is_fighter(target))
 			if slot>=0:
 				f.set_skill(slot,true)
-				if slot==0 and combat.definition.kit in [HeroDefinition.Kit.VESPER,HeroDefinition.Kit.ANKH,HeroDefinition.Kit.SACI]:
+				if slot==0 and combat.definition.kit in [HeroDefinition.Kit.VESPER,HeroDefinition.Kit.ANKH,HeroDefinition.Kit.SACI,HeroDefinition.Kit.MEDUSA,HeroDefinition.Kit.YETI]:
 					f.aim = Tactics.aim(offset,target.velocity,combat.definition.skill_a.speed,w.aim_prediction)
 				elif not offset.is_zero_approx():
 					f.aim = offset.normalized()

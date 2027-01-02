@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="VfxStyle" format=3]
+
+[ext_resource type="Script" path="res://scripts/systems/vfx_style.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+family = &"Plasma"
+primary_color = Color(1, 0.239, 0.431, 1)
+secondary_color = Color(1, 0.702, 0.776, 1)
+intensity = 1.1
+duration = 0.45
+speed = 210.0
+particle_amount = 16
+loop = false

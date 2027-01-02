@@ -243,3 +243,13 @@ Cada par da linha COORD está em ordem azul / vermelho. dupla_s soma segundos co
 Lycan cobre, Boitatá inicia no topo e Yeti na rota inferior. O trio perdeu os quatro jogos novos. Contra Banshee, o total de presença individual somada na área de invasão passou de 167 a 446 jogador-segundos no azul e de 288 a 531 no vermelho. Contra Ankh ainda não houve cerco simultâneo pelo trio. Não confundir o tempo de presença com dano efetivo nem a quantidade de trocas com tempo perdido. As repetições em azul com outras sementes reproduziram os tempos e resultados e não contam como formações independentes.
 
 Na comparação instrumental da v0.0.29 com a v0.0.30 no azul, tempo conjunto do trio contra Banshee 25 → 144 s e tempo sob ordem de defesa 499 → 222 s. Contra Ankh 0 → 0 s e 372 → 280 s, respectivamente. Os dois ensaios da v0.0.29 contra Banshee no azul saíram com código 2, sem vitória no limite.
+
+## v0.0.31 · Galeria de combate
+
+    godot --resolution 1152x648 --fixed-fps 60 --quit-after 3600 --script res://tests/visual.gd -- battle
+
+Use uma cópia de teste. As imagens vão para ../build. A galeria solicita ataques e habilidades nos 13 heróis em treino e posiciona unidades para inspecionar os efeitos em detalhe alto, médio e baixo com movimento reduzido no último. São poses de teste, sem garantia de que cada tentativa de magia satisfaz os requisitos de alvo ou posição. Compare com os testes combat, skills, myths e map_pair. Em uma partida, confira a mira ao errar e acertar, tente atingir um núcleo selado e verifique se o aviso de petrificação fica livre da barra de vida.
+
+## v0.0.32 · validação em dois computadores
+
+Use a mesma versão nos dois lados. Interrompa a conexão durante um projétil no duelo e confira a primeira imagem após voltar, a posição, a vida e as recargas. No mapa, compare HUD, fog e minimapa. Repita com controle e movimento reduzido.
